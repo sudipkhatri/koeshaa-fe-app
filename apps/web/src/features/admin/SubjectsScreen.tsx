@@ -3,25 +3,24 @@
 import type { components } from "@keoshaa/api-client";
 import { useState } from "react";
 
-import { ChoiceField } from "@/components/ui/ChoiceField";
 import { useMessages } from "@/lib/locale";
 
 import { AdminIcon } from "./AdminIcon";
-import { AdminButton, ApiNote } from "./admin-ui";
+import { AdminButton } from "./admin-ui";
 import { AdminPage } from "./AdminPage";
 import { AvailabilityEditor } from "./AvailabilityEditor";
 import { useGradeLevels, useStreams } from "./curriculum-api";
-import { ColumnCell, ColumnHead, DataTable, StatusPill } from "./DataTable";
-import { formatDay } from "./format";
-import { membership, usePublishedPools } from "./pool-api";
+import { ColumnHead, DataTable } from "./DataTable";
 import { QueryGate } from "./QueryGate";
+import { SubjectEditForm } from "./SubjectEditForm";
+import { SubjectFilters } from "./SubjectFilters";
 import { SubjectForm } from "./SubjectForm";
-import { useAvailability, useSubjects } from "./subjects-api";
+import { SubjectRow } from "./SubjectRow";
+import { useAvailability, useSubjects, type ListedSubject } from "./subjects-api";
 import { TablePager, type RowChoice } from "./TablePager";
 
 type Grade = components["schemas"]["GradeLevelRead"];
 type Stream = components["schemas"]["StreamRead"];
-type Subject = components["schemas"]["SubjectRead"];
 
 function preferredGrade(grades: Grade[] | undefined): string {
   if (!grades?.length) return "";
@@ -43,21 +42,27 @@ function preferredStream(
   return streams?.[0]?.id ?? "";
 }
 
+function poolLabel(subject: ListedSubject): "compulsory" | "optional" | "none" {
+  if (!subject.in_pool) return "none";
+  return subject.pool_kind ?? "none";
+}
+
 export function SubjectsScreen() {
   const { locale, translate } = useMessages();
   const grades = useGradeLevels();
   const streams = useStreams();
   const [gradeChoice, setGradeChoice] = useState<string | null>(null);
   const [streamChoice, setStreamChoice] = useState<string | null>(null);
+  const [showRetired, setShowRetired] = useState(false);
   const [rows, setRows] = useState<RowChoice>(20);
   const [offset, setOffset] = useState(0);
   const [adding, setAdding] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const gradeId = gradeChoice ?? preferredGrade(grades.data);
   const streamId = streamChoice ?? preferredStream(gradeId, grades.data, streams.data);
-  const subjects = useSubjects(gradeId, streamId, rows, offset);
+  const subjects = useSubjects(gradeId, streamId, showRetired, rows, offset);
   const availability = useAvailability(gradeId);
-  const pools = usePublishedPools(gradeId, streamId);
   const grade = grades.data?.find((item) => item.id === gradeId);
   const showStream = gradeId === "all" || Boolean(grade?.has_streams);
   const items = [...(subjects.data?.items ?? [])].sort(
@@ -67,6 +72,7 @@ export function SubjectsScreen() {
   const start = items.length === 0 ? 0 : offset + 1;
   const end = offset + items.length;
   const selected = items.find((item) => item.id === selectedId) ?? null;
+  const editing = items.find((item) => item.id === editingId) ?? null;
 
   return (
     <AdminPage
@@ -79,10 +85,7 @@ export function SubjectsScreen() {
         </AdminButton>
       }
     >
-      <section className="flex gap-3 rounded-xl border border-reward bg-reward-tint p-4 text-on-reward-tint">
-        <AdminIcon name="alert" className="mt-0.5 size-5" />
-        <p>{translate("admin.subjectPermanent")}</p>
-      </section>
+      <p className="text-caption text-admin-soft">{translate("admin.subjectEditable")}</p>
       {adding && grades.data && streams.data ? (
         <SubjectForm
           grades={[...grades.data].sort((left, right) => left.sort_order - right.sort_order)}
@@ -92,20 +95,29 @@ export function SubjectsScreen() {
           onDone={() => setAdding(false)}
         />
       ) : null}
+      {editing ? (
+        <SubjectEditForm key={editing.id} subject={editing} onDone={() => setEditingId(null)} />
+      ) : null}
       <SubjectFilters
         grades={grades.data ?? []}
         streams={streams.data ?? []}
         gradeId={gradeId}
         streamId={streamId}
         showStream={showStream}
+        showRetired={showRetired}
         onGrade={(next) => {
           setGradeChoice(next);
           setStreamChoice(null);
           setOffset(0);
           setSelectedId(null);
+          setEditingId(null);
         }}
         onStream={(next) => {
           setStreamChoice(next);
+          setOffset(0);
+        }}
+        onShowRetired={(next) => {
+          setShowRetired(next);
           setOffset(0);
         }}
       />
@@ -159,7 +171,7 @@ export function SubjectsScreen() {
               <SubjectRow
                 key={subject.id}
                 subject={subject}
-                kind={pools.isSuccess ? (membership(pools.data, subject) ?? "none") : "unknown"}
+                kind={poolLabel(subject)}
                 availability={
                   availability.data?.find(
                     (item) =>
@@ -168,7 +180,15 @@ export function SubjectsScreen() {
                   ) ?? null
                 }
                 locale={locale}
-                onChange={() => setSelectedId(subject.id)}
+                onChange={() => {
+                  setSelectedId(subject.id);
+                  setEditingId(null);
+                }}
+                onEdit={() => {
+                  setEditingId(subject.id);
+                  setSelectedId(null);
+                  setAdding(false);
+                }}
               />
             ))}
           </tbody>
@@ -183,135 +203,7 @@ export function SubjectsScreen() {
       ) : (
         <p className="text-caption text-admin-soft">{translate("admin.chooseReadiness")}</p>
       )}
-      <ApiNote what={translate("admin.subjectFixedNote")} />
+      <p className="text-caption text-admin-soft">{translate("admin.subjectListNote")}</p>
     </AdminPage>
-  );
-}
-
-function SubjectFilters({
-  grades,
-  streams,
-  gradeId,
-  streamId,
-  showStream,
-  onGrade,
-  onStream,
-}: {
-  grades: Grade[];
-  streams: Stream[];
-  gradeId: string;
-  streamId: string;
-  showStream: boolean;
-  onGrade: (gradeId: string) => void;
-  onStream: (streamId: string) => void;
-}) {
-  const { translate } = useMessages();
-  const ordered = [...grades].sort((left, right) => left.sort_order - right.sort_order);
-  return (
-    <div className="flex flex-wrap items-end gap-3.5 rounded-xl border border-admin-border bg-admin-surface px-4.5 py-3.5">
-      <ChoiceField
-        label={translate("admin.grade")}
-        value={gradeId}
-        onChange={(event) => onGrade(event.target.value)}
-      >
-        <option value="all">{translate("admin.allGrades")}</option>
-        {ordered.map((grade) => (
-          <option key={grade.id} value={grade.id}>
-            {grade.name}
-          </option>
-        ))}
-      </ChoiceField>
-      {showStream ? (
-        <ChoiceField
-          label={translate("admin.stream")}
-          value={streamId}
-          onChange={(event) => onStream(event.target.value)}
-        >
-          <option value="all">{translate("admin.allStreams")}</option>
-          {streams.map((stream) => (
-            <option key={stream.id} value={stream.id}>
-              {stream.name}
-            </option>
-          ))}
-        </ChoiceField>
-      ) : null}
-      <p className="mb-2 min-w-0 grow basis-70 text-caption text-admin-soft">
-        {translate("admin.subjectFiltersNote")}
-      </p>
-    </div>
-  );
-}
-
-function SubjectRow({
-  subject,
-  kind,
-  availability,
-  locale,
-  onChange,
-}: {
-  subject: Subject;
-  kind: "compulsory" | "optional" | "none" | "unknown";
-  availability: components["schemas"]["AvailabilityRead"] | null;
-  locale: "en" | "ne";
-  onChange: () => void;
-}) {
-  const { translate } = useMessages();
-  const readiness =
-    availability?.status === "coming_soon" && availability.expected_on
-      ? translate("admin.availabilityFrom", { date: formatDay(availability.expected_on, locale) })
-      : availability
-        ? translate(
-            availability.status === "partial"
-              ? "admin.availabilityPartial"
-              : availability.status === "coming_soon"
-                ? "admin.availabilitySoon"
-                : "admin.availabilityAvailable",
-          )
-        : "—";
-  const tone =
-    availability?.status === "partial"
-      ? "reward"
-      : availability?.status === "coming_soon"
-        ? "sky"
-        : "success";
-  return (
-    <tr className="border-b border-admin-rule last:border-b-0">
-      <ColumnCell>
-        <span className="text-caption text-admin-soft tabular-nums">
-          {subject.curriculum_order}
-        </span>
-      </ColumnCell>
-      <ColumnCell>
-        <span className="font-semibold">{subject.name}</span>
-      </ColumnCell>
-      <ColumnCell>
-        <span className="text-caption text-admin-soft">{subject.code}</span>
-      </ColumnCell>
-      <ColumnCell>
-        <span
-          className={
-            kind === "none" || kind === "unknown" ? "text-caption text-admin-soft" : "text-caption"
-          }
-        >
-          {kind === "unknown"
-            ? "—"
-            : translate(
-                kind === "compulsory"
-                  ? "admin.poolCompulsory"
-                  : kind === "optional"
-                    ? "admin.poolOptional"
-                    : "admin.notInPool",
-              )}
-        </span>
-      </ColumnCell>
-      <ColumnCell>
-        {availability ? <StatusPill tone={tone}>{readiness}</StatusPill> : "—"}
-      </ColumnCell>
-      <ColumnCell align="right">
-        <AdminButton tone="quiet" size="sm" onClick={onChange}>
-          {translate("admin.change")}
-        </AdminButton>
-      </ColumnCell>
-    </tr>
   );
 }

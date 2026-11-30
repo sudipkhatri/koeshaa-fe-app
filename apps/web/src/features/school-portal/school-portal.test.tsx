@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -10,6 +10,8 @@ import { SchoolDetailsScreen } from "./SchoolDetailsScreen";
 import { SchoolHomeScreen } from "./SchoolHomeScreen";
 import { SchoolPeopleScreen } from "./SchoolPeopleScreen";
 import { SchoolPickerScreen } from "./SchoolPickerScreen";
+import { SchoolProgressScreen } from "./SchoolProgressScreen";
+import { SchoolStudentsScreen } from "./SchoolStudentsScreen";
 import { canDoLabel } from "./school-api";
 
 const ORG = LEAD_ID;
@@ -73,6 +75,7 @@ function mockMeAndSchools(schools = [school()]) {
           source: "self",
           locale: "en",
           mfa_required: false,
+          must_change_password: false,
           under_13: false,
           identifiers: [],
           created_at: "2026-01-02T04:15:00Z",
@@ -128,13 +131,372 @@ describe("school picker", () => {
 });
 
 describe("school overview", () => {
-  it("shows the API note and does not invent seat numbers", async () => {
+  it("shows seats and quiet counts from the live APIs", async () => {
     mockMeAndSchools();
+    server.use(
+      http.get(`${API}/api/v1/organisations/${ORG}/seats`, () =>
+        ok({
+          academic_year: { id: "01J9Z8Y7X6W5V4T3S2R1Q0P9Y1", label: "2083" },
+          seats: 120,
+          used: 118,
+          free: 2,
+        }),
+      ),
+      http.get(`${API}/api/v1/organisations/${ORG}/contracts`, () =>
+        ok([
+          {
+            id: "01J9Z8Y7X6W5V4T3S2R1Q0P9C1",
+            organisation_id: ORG,
+            academic_year_id: "01J9Z8Y7X6W5V4T3S2R1Q0P9Y1",
+            seats: 120,
+            used: 118,
+            free: 2,
+            price_per_seat_paisa: 150000,
+            status: "active",
+            created_at: "2026-04-01T04:00:00Z",
+          },
+        ]),
+      ),
+      http.get(`${API}/api/v1/organisations/${ORG}/progress`, () =>
+        ok({
+          refreshed_at: "2026-10-20T04:00:00Z",
+          classes: [
+            {
+              grade_level_id: "01J9Z8Y7X6W5V4T3S2R1Q0P9G9",
+              grade_name: "Class 9",
+              section: null,
+              students: 32,
+              figures: { ideas_learnt: 40, chapters_done: 3, active_days_per_week: 2.5 },
+              inactive_students: 5,
+              weak_topics: [
+                {
+                  topic_id: "01J9Z8Y7X6W5V4T3S2R1Q0P9T1",
+                  topic_name: "Pressure in liquids",
+                  chapter_number: 4,
+                  chapter_name: "Fluids",
+                  mistake_ideas: 12,
+                },
+              ],
+            },
+          ],
+        }),
+      ),
+    );
     renderSchool(<SchoolHomeScreen organisationId={ORG} />);
-    expect(await screen.findByText(/no students, seats, contracts or progress/i)).toBeTruthy();
+    expect(await screen.findByText("2 seats left of 120")).toBeTruthy();
+    expect(screen.getByText("118")).toBeTruthy();
+    expect(screen.getByText("5")).toBeTruthy();
+    expect(screen.getByText("Pressure in liquids")).toBeTruthy();
+    expect(screen.getByText(/Signed in and studied this week have no endpoint/i)).toBeTruthy();
     expect(screen.getAllByText("API to be added").length).toBeGreaterThan(0);
-    expect(document.body.textContent).not.toMatch(/\b118\b/);
-    expect(document.body.textContent).not.toMatch(/\b120\b/);
+  });
+
+  it("shows no connection when seats fail", async () => {
+    mockMeAndSchools();
+    server.use(
+      http.get(`${API}/api/v1/organisations/${ORG}/seats`, () => HttpResponse.error()),
+      http.get(`${API}/api/v1/organisations/${ORG}/contracts`, () => ok([])),
+      http.get(`${API}/api/v1/organisations/${ORG}/progress`, () =>
+        ok({ refreshed_at: "2026-10-20T04:00:00Z", classes: [] }),
+      ),
+    );
+    renderSchool(<SchoolHomeScreen organisationId={ORG} />);
+    expect(await screen.findByRole("heading", { name: "No connection" })).toBeTruthy();
+  });
+});
+
+describe("school students", () => {
+  it("lists students with seats from the same response", async () => {
+    mockMeAndSchools();
+    server.use(
+      http.get(`${API}/api/v1/curriculum/grade-levels`, () =>
+        ok([
+          {
+            id: "01J9Z8Y7X6W5V4T3S2R1Q0P9G9",
+            code: "9",
+            name: "Class 9",
+            sort_order: 9,
+            has_streams: false,
+            final_exam_name: "",
+            retired_at: null,
+          },
+        ]),
+      ),
+      http.get(`${API}/api/v1/curriculum/streams`, () => ok([])),
+      http.get(`${API}/api/v1/organisations/${ORG}/students`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            students: [
+              {
+                user_id: "01J9Z8Y7X6W5V4T3S2R1Q0P9S1",
+                enrollment_id: "01J9Z8Y7X6W5V4T3S2R1Q0P9E1",
+                name: "Asha Shrestha",
+                grade_level_id: "01J9Z8Y7X6W5V4T3S2R1Q0P9G9",
+                grade_level: "Class 9",
+                section: "A",
+                added_at: "2026-04-14T04:00:00Z",
+              },
+            ],
+            seats: {
+              academic_year: { id: "01J9Z8Y7X6W5V4T3S2R1Q0P9Y1", label: "2083" },
+              seats: 120,
+              used: 118,
+              free: 2,
+            },
+          },
+          meta: { pagination: { limit: 50, next_cursor: null, has_more: false } },
+        }),
+      ),
+    );
+    renderSchool(<SchoolStudentsScreen organisationId={ORG} />);
+    expect(await screen.findByText("Asha Shrestha")).toBeTruthy();
+    expect(screen.getByText(/118 of 120 seats/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Asha Shrestha/ }).getAttribute("href")).toBe(
+      `/school/${ORG}/students/01J9Z8Y7X6W5V4T3S2R1Q0P9S1`,
+    );
+  });
+
+  it("creates a student and shows the temporary password once", async () => {
+    mockMeAndSchools();
+    const gradeId = "01J9Z8Y7X6W5V4T3S2R1Q0P9G9";
+    server.use(
+      http.get(`${API}/api/v1/curriculum/grade-levels`, () =>
+        ok([
+          {
+            id: gradeId,
+            code: "9",
+            name: "Class 9",
+            sort_order: 9,
+            has_streams: false,
+            final_exam_name: "",
+            retired_at: null,
+          },
+        ]),
+      ),
+      http.get(`${API}/api/v1/curriculum/streams`, () => ok([])),
+      http.get(`${API}/api/v1/organisations/${ORG}/students`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            students: [],
+            seats: {
+              academic_year: { id: "01J9Z8Y7X6W5V4T3S2R1Q0P9Y1", label: "2083" },
+              seats: 120,
+              used: 118,
+              free: 2,
+            },
+          },
+          meta: { pagination: { limit: 50, next_cursor: null, has_more: false } },
+        }),
+      ),
+      http.post(`${API}/api/v1/organisations/${ORG}/students`, async ({ request }) => {
+        const body = await request.json();
+        expect(body).toMatchObject({
+          name: "Mina Rai",
+          grade_level_id: gradeId,
+          date_of_birth: "2012-05-01",
+        });
+        return ok({
+          user_id: "01J9Z8Y7X6W5V4T3S2R1Q0P9S2",
+          enrollment_id: "01J9Z8Y7X6W5V4T3S2R1Q0P9E2",
+          username: "mina.rai",
+          temporary_password: "Tmp-Pass-9",
+        });
+      }),
+    );
+    renderSchool(<SchoolStudentsScreen organisationId={ORG} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Add a student" }));
+    const form = await screen.findByRole("form", { name: "Add a student" });
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Mina Rai" } });
+    fireEvent.change(screen.getByLabelText("Date of birth"), {
+      target: { value: "2012-05-01" },
+    });
+    fireEvent.submit(form);
+    expect(await screen.findByText("mina.rai")).toBeTruthy();
+    expect(screen.getByText("Tmp-Pass-9")).toBeTruthy();
+  });
+
+  it("shows empty when there are no students", async () => {
+    mockMeAndSchools();
+    server.use(
+      http.get(`${API}/api/v1/curriculum/grade-levels`, () => ok([])),
+      http.get(`${API}/api/v1/curriculum/streams`, () => ok([])),
+      http.get(`${API}/api/v1/organisations/${ORG}/students`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            students: [],
+            seats: {
+              academic_year: { id: "01J9Z8Y7X6W5V4T3S2R1Q0P9Y1", label: "2083" },
+              seats: 120,
+              used: 0,
+              free: 120,
+            },
+          },
+          meta: { pagination: { limit: 50, next_cursor: null, has_more: false } },
+        }),
+      ),
+    );
+    renderSchool(<SchoolStudentsScreen organisationId={ORG} />);
+    expect(await screen.findByRole("heading", { name: "No students" })).toBeTruthy();
+  });
+
+  it("shows no connection when the students list fails", async () => {
+    mockMeAndSchools();
+    server.use(
+      http.get(`${API}/api/v1/curriculum/grade-levels`, () => ok([])),
+      http.get(`${API}/api/v1/curriculum/streams`, () => ok([])),
+      http.get(`${API}/api/v1/organisations/${ORG}/students`, () => HttpResponse.error()),
+    );
+    renderSchool(<SchoolStudentsScreen organisationId={ORG} />);
+    expect(await screen.findByRole("heading", { name: "No connection" })).toBeTruthy();
+  });
+
+  it("keeps typed values when create is offline and blocks a second submit", async () => {
+    mockMeAndSchools();
+    const gradeId = "01J9Z8Y7X6W5V4T3S2R1Q0P9G9";
+    server.use(
+      http.get(`${API}/api/v1/curriculum/grade-levels`, () =>
+        ok([
+          {
+            id: gradeId,
+            code: "9",
+            name: "Class 9",
+            sort_order: 9,
+            has_streams: false,
+            final_exam_name: "",
+            retired_at: null,
+          },
+        ]),
+      ),
+      http.get(`${API}/api/v1/curriculum/streams`, () => ok([])),
+      http.get(`${API}/api/v1/organisations/${ORG}/students`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            students: [],
+            seats: {
+              academic_year: { id: "01J9Z8Y7X6W5V4T3S2R1Q0P9Y1", label: "2083" },
+              seats: 120,
+              used: 118,
+              free: 2,
+            },
+          },
+          meta: { pagination: { limit: 50, next_cursor: null, has_more: false } },
+        }),
+      ),
+      http.post(`${API}/api/v1/organisations/${ORG}/students`, () => HttpResponse.error()),
+    );
+    renderSchool(<SchoolStudentsScreen organisationId={ORG} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Add a student" }));
+    const form = await screen.findByRole("form", { name: "Add a student" });
+    fireEvent.change(within(form).getByLabelText("Name"), { target: { value: "Mina Rai" } });
+    fireEvent.change(within(form).getByLabelText("Date of birth"), {
+      target: { value: "2012-05-01" },
+    });
+    fireEvent.submit(form);
+    expect(await within(form).findByRole("button", { name: "No connection" })).toBeTruthy();
+    expect((within(form).getByLabelText("Name") as HTMLInputElement).value).toBe("Mina Rai");
+    expect((within(form).getByLabelText("Date of birth") as HTMLInputElement).value).toBe(
+      "2012-05-01",
+    );
+  });
+
+  it("shows client validation when name and date are missing", async () => {
+    mockMeAndSchools();
+    server.use(
+      http.get(`${API}/api/v1/curriculum/grade-levels`, () =>
+        ok([
+          {
+            id: "01J9Z8Y7X6W5V4T3S2R1Q0P9G9",
+            code: "9",
+            name: "Class 9",
+            sort_order: 9,
+            has_streams: false,
+            final_exam_name: "",
+            retired_at: null,
+          },
+        ]),
+      ),
+      http.get(`${API}/api/v1/curriculum/streams`, () => ok([])),
+      http.get(`${API}/api/v1/organisations/${ORG}/students`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            students: [],
+            seats: {
+              academic_year: { id: "01J9Z8Y7X6W5V4T3S2R1Q0P9Y1", label: "2083" },
+              seats: 120,
+              used: 118,
+              free: 2,
+            },
+          },
+          meta: { pagination: { limit: 50, next_cursor: null, has_more: false } },
+        }),
+      ),
+    );
+    renderSchool(<SchoolStudentsScreen organisationId={ORG} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Add a student" }));
+    fireEvent.submit(await screen.findByRole("form", { name: "Add a student" }));
+    expect(await screen.findByText("Enter a name.")).toBeTruthy();
+    expect(screen.getByText("Enter a date as YYYY-MM-DD.")).toBeTruthy();
+  });
+});
+
+describe("school progress", () => {
+  it("lists class cards from the progress overview", async () => {
+    mockMeAndSchools();
+    server.use(
+      http.get(`${API}/api/v1/organisations/${ORG}/progress`, () =>
+        ok({
+          refreshed_at: "2026-10-20T04:00:00Z",
+          classes: [
+            {
+              grade_level_id: "01J9Z8Y7X6W5V4T3S2R1Q0P9G9",
+              grade_name: "Class 9",
+              section: "A",
+              students: 32,
+              figures: { ideas_learnt: 40, chapters_done: 3, active_days_per_week: 2.5 },
+              inactive_students: 5,
+              weak_topics: [
+                {
+                  topic_id: "01J9Z8Y7X6W5V4T3S2R1Q0P9T1",
+                  topic_name: "Pressure in liquids",
+                  chapter_number: 4,
+                  chapter_name: "Fluids",
+                  mistake_ideas: 12,
+                },
+              ],
+            },
+          ],
+        }),
+      ),
+    );
+    renderSchool(<SchoolProgressScreen organisationId={ORG} />);
+    expect(await screen.findByText("Class 9 · A")).toBeTruthy();
+    expect(screen.getByText("Pressure in liquids")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Open class" }).getAttribute("href")).toBe(
+      `/school/${ORG}/progress/01J9Z8Y7X6W5V4T3S2R1Q0P9G9?section=A`,
+    );
+  });
+
+  it("shows empty when there are no classes", async () => {
+    mockMeAndSchools();
+    server.use(
+      http.get(`${API}/api/v1/organisations/${ORG}/progress`, () =>
+        ok({ refreshed_at: "2026-10-20T04:00:00Z", classes: [] }),
+      ),
+    );
+    renderSchool(<SchoolProgressScreen organisationId={ORG} />);
+    expect(await screen.findByRole("heading", { name: "No class progress" })).toBeTruthy();
+  });
+
+  it("shows no connection when progress fails", async () => {
+    mockMeAndSchools();
+    server.use(http.get(`${API}/api/v1/organisations/${ORG}/progress`, () => HttpResponse.error()));
+    renderSchool(<SchoolProgressScreen organisationId={ORG} />);
+    expect(await screen.findByRole("heading", { name: "No connection" })).toBeTruthy();
   });
 });
 

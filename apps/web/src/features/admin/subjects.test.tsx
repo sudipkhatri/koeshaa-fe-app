@@ -13,6 +13,7 @@ const STREAM = "01J9Z8Y7X6W5V4T3S2R1Q0P9M6";
 const PHY = "01J9Z8Y7X6W5V4T3S2R1Q0P9L1";
 const CHE = "01J9Z8Y7X6W5V4T3S2R1Q0P9L2";
 const MAT = "01J9Z8Y7X6W5V4T3S2R1Q0P9L3";
+const OLD = "01J9Z8Y7X6W5V4T3S2R1Q0P9L4";
 
 const grades = [
   {
@@ -22,6 +23,7 @@ const grades = [
     sort_order: 8,
     has_streams: false,
     final_exam_name: "BLE",
+    retired_at: null,
   },
   {
     id: GRADE_11,
@@ -30,37 +32,63 @@ const grades = [
     sort_order: 11,
     has_streams: true,
     final_exam_name: "",
+    retired_at: null,
   },
 ];
 
-const streams = [{ id: STREAM, code: "SCI", name: "Science" }];
+const streams = [{ id: STREAM, code: "sci", name: "Science", retired_at: null }];
 
 const subjects = [
   {
     id: MAT,
     grade_level_id: GRADE_11,
     stream_id: STREAM,
-    code: "MAT11",
+    code: "mat11",
     name: "Mathematics",
     curriculum_order: 4,
+    retired_at: null,
+    in_pool: false,
+    pool_kind: null,
+    availability: "available",
   },
   {
     id: PHY,
     grade_level_id: GRADE_11,
     stream_id: STREAM,
-    code: "PHY11",
+    code: "phy11",
     name: "Physics",
     curriculum_order: 1,
+    retired_at: null,
+    in_pool: true,
+    pool_kind: "compulsory",
+    availability: "available",
   },
   {
     id: CHE,
     grade_level_id: GRADE_11,
     stream_id: STREAM,
-    code: "CHE11",
+    code: "che11",
     name: "Chemistry",
     curriculum_order: 2,
+    retired_at: null,
+    in_pool: true,
+    pool_kind: "optional",
+    availability: "partial",
   },
 ];
+
+const retiredSubject = {
+  id: OLD,
+  grade_level_id: GRADE_11,
+  stream_id: STREAM,
+  code: "old11",
+  name: "Old Science",
+  curriculum_order: 9,
+  retired_at: "2026-09-01T04:00:00Z",
+  in_pool: false,
+  pool_kind: null,
+  availability: "coming_soon",
+};
 
 function listed(data: unknown[], total = Array.isArray(data) ? data.length : 0) {
   return HttpResponse.json({
@@ -70,40 +98,30 @@ function listed(data: unknown[], total = Array.isArray(data) ? data.length : 0) 
   });
 }
 
+function ok(data: unknown) {
+  return HttpResponse.json({ success: true, data });
+}
+
 function mockSubjects(list: unknown[] = subjects) {
   server.use(
     http.get(`${API}/api/v1/curriculum/grade-levels`, () => listed(grades)),
     http.get(`${API}/api/v1/curriculum/streams`, () => listed(streams)),
-    http.get(`${API}/api/v1/curriculum/subjects`, () => listed(list)),
+    http.get(`${API}/api/v1/curriculum/subjects`, ({ request }) => {
+      const retired = new URL(request.url).searchParams.get("retired");
+      if (retired === "false") return listed(list);
+      return listed([...list, retiredSubject]);
+    }),
     http.get(`${API}/api/v1/curriculum/availability`, () =>
       listed([
         { grade_level_id: GRADE_11, subject_id: PHY, status: "available", expected_on: null },
         { grade_level_id: GRADE_11, subject_id: CHE, status: "partial", expected_on: null },
       ]),
     ),
-    http.get(`${API}/api/v1/curriculum/pool-versions`, () =>
-      listed([
-        {
-          id: "01J9Z8Y7X6W5V4T3S2R1Q0P9K1",
-          grade_level_id: GRADE_11,
-          stream_id: STREAM,
-          version: 2,
-          optional_required: 1,
-          published_at: "2026-07-16T04:15:00Z",
-          published_by: null,
-          created_at: "2026-07-01T04:15:00Z",
-          items: [
-            { subject_id: PHY, kind: "compulsory" },
-            { subject_id: CHE, kind: "optional" },
-          ],
-        },
-      ]),
-    ),
   );
 }
 
 describe("admin subjects", () => {
-  it("lists the grade's subjects and joins the published pool", async () => {
+  it("lists subjects using in_pool from the subject row", async () => {
     mockSubjects();
     renderAdmin(<SubjectsScreen />);
     expect(await screen.findByRole("heading", { name: "Subjects" })).toBeTruthy();
@@ -111,14 +129,69 @@ describe("admin subjects", () => {
     const text = document.body.textContent ?? "";
     expect(text.indexOf("Physics")).toBeLessThan(text.indexOf("Chemistry"));
     expect(text.indexOf("Chemistry")).toBeLessThan(text.indexOf("Mathematics"));
-    expect(screen.getByText("PHY11")).toBeTruthy();
+    expect(screen.getByText("phy11")).toBeTruthy();
     expect(screen.getByText("Compulsory")).toBeTruthy();
     expect(screen.getByText("Optional")).toBeTruthy();
     expect(screen.getByText("Not in the pool")).toBeTruthy();
-    expect(screen.getByText("Available")).toBeTruthy();
+    expect(screen.getAllByText("Available").length).toBeGreaterThan(0);
     expect(screen.getByText("Partly ready")).toBeTruthy();
     expect(screen.getByText("1–3 of 3")).toBeTruthy();
-    expect(screen.getByText(/API to be added/)).toBeTruthy();
+    expect(screen.queryByText(/cannot be changed or removed once it exists/)).toBeNull();
+    expect(screen.getByText(/can now be edited and retired/)).toBeTruthy();
+    expect(screen.queryByText("Old Science")).toBeNull();
+  });
+
+  it("shows retired subjects when the toggle is on", async () => {
+    mockSubjects();
+    renderAdmin(<SubjectsScreen />);
+    expect(await screen.findByText("Physics")).toBeTruthy();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Show retired" }));
+    expect(await screen.findByText("Old Science")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Bring back" })).toBeTruthy();
+  });
+
+  it("retires a subject from the row", async () => {
+    mockSubjects();
+    let called = false;
+    server.use(
+      http.post(`${API}/api/v1/curriculum/subjects/${PHY}/retire`, () => {
+        called = true;
+        return ok({
+          ...subjects.find((item) => item.id === PHY),
+          retired_at: "2026-10-01T04:00:00Z",
+        });
+      }),
+    );
+    renderAdmin(<SubjectsScreen />);
+    const retire = await screen.findAllByRole("button", { name: "Retire" });
+    const first = retire[0];
+    if (!first) throw new Error("missing retire");
+    fireEvent.click(first);
+    await waitFor(() => expect(called).toBe(true));
+  });
+
+  it("edits name and order without sending code", async () => {
+    mockSubjects();
+    let body: unknown;
+    server.use(
+      http.patch(`${API}/api/v1/curriculum/subjects/${CHE}`, async ({ request }) => {
+        body = await request.json();
+        return ok({
+          ...subjects.find((item) => item.id === CHE),
+          name: "Chem",
+          curriculum_order: 5,
+        });
+      }),
+    );
+    renderAdmin(<SubjectsScreen />);
+    const chemistryRow = (await screen.findByText("Chemistry")).closest("tr");
+    if (!chemistryRow) throw new Error("missing Chemistry row");
+    fireEvent.click(within(chemistryRow).getByRole("button", { name: "Edit" }));
+    const form = await screen.findByRole("form", { name: "Edit subject" });
+    fireEvent.change(within(form).getByLabelText("Name"), { target: { value: "Chem" } });
+    fireEvent.change(within(form).getByLabelText("Order"), { target: { value: "5" } });
+    fireEvent.click(within(form).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(body).toEqual({ name: "Chem", curriculum_order: 5 }));
   });
 
   it("saves readiness for the subject chosen with Change", async () => {
@@ -158,11 +231,11 @@ describe("admin subjects", () => {
     fireEvent.click(within(form).getByRole("button", { name: "Add a subject" }));
     expect(await within(form).findByText("Enter a name.")).toBeTruthy();
     fireEvent.change(within(form).getByLabelText("Name"), { target: { value: "Biology" } });
-    fireEvent.change(within(form).getByLabelText("Code"), { target: { value: "BIO11" } });
+    fireEvent.change(within(form).getByLabelText("Code"), { target: { value: "bio11" } });
     fireEvent.change(within(form).getByLabelText("Order"), { target: { value: "3" } });
     fireEvent.click(within(form).getByRole("button", { name: "Add a subject" }));
     expect(
-      await within(form).findByText("Add Biology? The name and code cannot be changed afterwards."),
+      await within(form).findByText("Add Biology? The code cannot be changed afterwards."),
     ).toBeTruthy();
     expect(body).toBeUndefined();
     fireEvent.click(within(form).getByRole("button", { name: "Add it" }));
@@ -170,7 +243,7 @@ describe("admin subjects", () => {
       expect(body).toEqual({
         grade_level_id: GRADE_11,
         stream_id: STREAM,
-        code: "BIO11",
+        code: "bio11",
         name: "Biology",
         curriculum_order: 3,
       }),

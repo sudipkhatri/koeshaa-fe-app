@@ -2,21 +2,30 @@ import { z } from "zod";
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "admin.invalidDate" });
 
+const code = z
+  .string()
+  .trim()
+  .min(1, { error: "admin.codeRequired" })
+  .max(40)
+  .regex(/^[a-z0-9_]+$/, { error: "admin.codePattern" });
+
+const order = z
+  .string()
+  .trim()
+  .regex(/^\d+$/, { error: "admin.orderRequired" })
+  .refine(
+    (value) => {
+      const next = Number(value);
+      return next >= 0 && next <= 1000;
+    },
+    { error: "admin.orderRequired" },
+  );
+
 export const subjectSchema = z
   .object({
     name: z.string().trim().min(1, { error: "admin.nameRequired" }).max(80),
-    code: z.string().trim().min(1, { error: "admin.codeRequired" }).max(20),
-    order: z
-      .string()
-      .trim()
-      .regex(/^\d+$/, { error: "admin.orderRequired" })
-      .refine(
-        (value) => {
-          const order = Number(value);
-          return order >= 1 && order <= 999;
-        },
-        { error: "admin.orderRequired" },
-      ),
+    code,
+    order,
     gradeId: z.string().min(1, { error: "admin.gradeRequired" }),
     streamId: z.string(),
     needsStream: z.boolean(),
@@ -27,6 +36,14 @@ export const subjectSchema = z
   });
 
 export type SubjectValues = z.infer<typeof subjectSchema>;
+
+/** Name and order only — the board keeps code fixed after create even though SubjectUpdate allows it. */
+export const subjectEditSchema = z.object({
+  name: z.string().trim().min(1, { error: "admin.nameRequired" }).max(80),
+  order,
+});
+
+export type SubjectEditValues = z.infer<typeof subjectEditSchema>;
 
 export const availabilitySchema = z
   .object({

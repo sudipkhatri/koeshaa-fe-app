@@ -12,7 +12,7 @@ import { AdminButton, AdminTextInput } from "./admin-ui";
 import { availabilitySchema, type AvailabilityValues } from "./subject-schemas";
 import { useSetAvailability } from "./subjects-api";
 
-type Subject = components["schemas"]["SubjectRead"];
+type Subject = components["schemas"]["SubjectRead"] | components["schemas"]["SubjectListRead"];
 type Availability = components["schemas"]["AvailabilityRead"];
 
 const STATUSES = ["available", "partial", "coming_soon"] as const;

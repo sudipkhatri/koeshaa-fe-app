@@ -12,6 +12,7 @@ const NEXT = "01J9Z8Y7X6W5V4T3S2R1Q0P9N2";
 const PAST = "01J9Z8Y7X6W5V4T3S2R1Q0P9N1";
 const GRADE_8 = "01J9Z8Y7X6W5V4T3S2R1Q0P9M8";
 const GRADE_11 = "01J9Z8Y7X6W5V4T3S2R1Q0P9M7";
+const GRADE_13 = "01J9Z8Y7X6W5V4T3S2R1Q0P9M5";
 const STREAM = "01J9Z8Y7X6W5V4T3S2R1Q0P9M6";
 
 function ok(data: unknown) {
@@ -42,7 +43,7 @@ const years = [
   },
 ];
 
-const grades = [
+const activeGrades = [
   {
     id: GRADE_11,
     code: "11",
@@ -50,6 +51,7 @@ const grades = [
     sort_order: 11,
     has_streams: true,
     final_exam_name: "",
+    retired_at: null,
   },
   {
     id: GRADE_8,
@@ -58,15 +60,30 @@ const grades = [
     sort_order: 8,
     has_streams: false,
     final_exam_name: "BLE",
+    retired_at: null,
   },
 ];
 
-const streams = [{ id: STREAM, code: "SCI", name: "Science" }];
+const retiredGrade = {
+  id: GRADE_13,
+  code: "c13",
+  name: "Class 13 (bridge)",
+  sort_order: 13,
+  has_streams: true,
+  final_exam_name: "",
+  retired_at: "2026-10-19T04:00:00Z",
+};
 
-function mockCurriculum(list: unknown[] = years) {
+const streams = [{ id: STREAM, code: "sci", name: "Science", retired_at: null }];
+
+function mockCurriculum(list: unknown[] = years, grades: unknown[] = activeGrades) {
   server.use(
     http.get(`${API}/api/v1/curriculum/academic-years`, () => ok(list)),
-    http.get(`${API}/api/v1/curriculum/grade-levels`, () => ok(grades)),
+    http.get(`${API}/api/v1/curriculum/grade-levels`, ({ request }) => {
+      const include = new URL(request.url).searchParams.get("include_retired");
+      if (include === "true") return ok([...grades, retiredGrade]);
+      return ok(grades);
+    }),
     http.get(`${API}/api/v1/curriculum/streams`, () => ok(streams)),
   );
 }
@@ -88,17 +105,103 @@ describe("admin curriculum", () => {
     expect(screen.getByText("BLE")).toBeTruthy();
     expect(screen.getByText("—")).toBeTruthy();
     expect(screen.getByText("Science")).toBeTruthy();
-    expect(screen.getByText("SCI")).toBeTruthy();
+    expect(screen.getByText("sci")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Subjects" }).getAttribute("href")).toBe(
       "/admin/subjects",
     );
     expect(screen.getByRole("link", { name: "Subject pools" }).getAttribute("href")).toBe(
       "/admin/pools",
     );
-    expect(
-      screen.getByRole("heading", { name: "Grade levels and streams cannot be added from here" }),
-    ).toBeTruthy();
-    expect(screen.getByText(/Next and Past are not fields/)).toBeTruthy();
+    expect(screen.queryByText(/cannot be added from here/)).toBeNull();
+    expect(screen.getByText(/Retire stamps retired_at/)).toBeTruthy();
+  });
+
+  it("hides retired grades until Show retired is checked", async () => {
+    mockCurriculum();
+    renderAdmin(<CurriculumScreen />);
+    expect(await screen.findByText("Class 8")).toBeTruthy();
+    expect(screen.queryByText("Class 13 (bridge)")).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Show retired" }));
+    expect(await screen.findByText("Class 13 (bridge)")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Bring back" })).toBeTruthy();
+  });
+
+  it("creates a grade with a lowercase code", async () => {
+    mockCurriculum();
+    let body: unknown;
+    server.use(
+      http.post(`${API}/api/v1/curriculum/grade-levels`, async ({ request }) => {
+        body = await request.json();
+        return ok({
+          id: "01J9Z8Y7X6W5V4T3S2R1Q0P9M4",
+          code: "c9",
+          name: "Class 9",
+          sort_order: 9,
+          has_streams: false,
+          final_exam_name: "SEE",
+          retired_at: null,
+        });
+      }),
+    );
+    renderAdmin(<CurriculumScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: "Add a grade" }));
+    const form = screen.getByRole("form", { name: "Add a grade" });
+    fireEvent.change(within(form).getByLabelText("Name"), { target: { value: "Class 9" } });
+    fireEvent.change(within(form).getByLabelText("Code"), { target: { value: "C9" } });
+    fireEvent.change(within(form).getByLabelText("Order"), { target: { value: "9" } });
+    fireEvent.change(within(form).getByLabelText("Final exam"), { target: { value: "SEE" } });
+    fireEvent.click(within(form).getByRole("button", { name: "Add a grade" }));
+    expect(await within(form).findByText(/lowercase letters/)).toBeTruthy();
+    fireEvent.change(within(form).getByLabelText("Code"), { target: { value: "c9" } });
+    fireEvent.click(within(form).getByRole("button", { name: "Add a grade" }));
+    await waitFor(() =>
+      expect(body).toEqual({
+        code: "c9",
+        name: "Class 9",
+        sort_order: 9,
+        has_streams: false,
+        final_exam_name: "SEE",
+      }),
+    );
+  });
+
+  it("retires a grade from the row", async () => {
+    mockCurriculum();
+    let called = false;
+    server.use(
+      http.post(`${API}/api/v1/curriculum/grade-levels/${GRADE_8}/retire`, () => {
+        called = true;
+        return ok({ ...activeGrades[1], retired_at: "2026-11-01T04:00:00Z" });
+      }),
+    );
+    renderAdmin(<CurriculumScreen />);
+    const retire = await screen.findAllByRole("button", { name: "Retire" });
+    const first = retire[0];
+    if (!first) throw new Error("missing retire");
+    fireEvent.click(first);
+    await waitFor(() => expect(called).toBe(true));
+  });
+
+  it("keeps delete behind edit with a warning", async () => {
+    mockCurriculum();
+    let deleted = false;
+    server.use(
+      http.delete(`${API}/api/v1/curriculum/grade-levels/${GRADE_8}`, () => {
+        deleted = true;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    renderAdmin(<CurriculumScreen />);
+    const edit = await screen.findAllByRole("button", { name: "Edit" });
+    const gradeEdit = edit.find((button) => button.closest("tr")?.textContent?.includes("Class 8"));
+    if (!gradeEdit) throw new Error("missing Class 8 edit");
+    fireEvent.click(gradeEdit);
+    const form = await screen.findByRole("form", { name: "Edit grade" });
+    expect(within(form).getByText(/console cannot tell/)).toBeTruthy();
+    expect(deleted).toBe(false);
+    fireEvent.click(within(form).getByRole("button", { name: "Delete this grade" }));
+    fireEvent.click(within(form).getByRole("button", { name: "Delete grade" }));
+    await waitFor(() => expect(deleted).toBe(true));
   });
 
   it("asks before making a year current", async () => {

@@ -6,6 +6,24 @@ import type { Locale, MessageKey } from "@keoshaa/i18n";
 
 import { errorMessage, formatRetryTime } from "./errors";
 
+/**
+ * Maps OpenAPI / snake_case VALIDATION_ERROR fields onto camelCase form paths
+ * used by RHF schemas in this app.
+ */
+const API_FIELD_TO_FORM: Record<string, string> = {
+  sort_order: "order",
+  final_exam_name: "finalExamName",
+  has_streams: "hasStreams",
+  curriculum_order: "order",
+  grade_level_id: "gradeId",
+  stream_id: "streamId",
+  date_of_birth: "dateOfBirth",
+  parent_phone: "parentPhone",
+  contact_phone: "contact_phone",
+  academic_year_id: "academic_year_id",
+  price_per_seat_paisa: "price_rupees",
+};
+
 /** Puts VALIDATION_ERROR onto the matching fields. The server's message text is not shown. */
 export function applyFieldErrors<T extends FieldValues>(
   error: unknown,
@@ -15,8 +33,8 @@ export function applyFieldErrors<T extends FieldValues>(
   if (!(error instanceof ApiError) || error.code !== "VALIDATION_ERROR") return;
   for (const detail of error.details) {
     if (!detail.field) continue;
-    // Forms use the API field names, so the server's field maps onto the input.
-    setError(detail.field as FieldPath<T>, { message: translate("errors.VALIDATION_ERROR") });
+    const path = (API_FIELD_TO_FORM[detail.field] ?? detail.field) as FieldPath<T>;
+    setError(path, { message: translate("errors.VALIDATION_ERROR") });
   }
 }
 

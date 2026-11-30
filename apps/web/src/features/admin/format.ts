@@ -87,6 +87,15 @@ export function formatPhone(phone: string): string {
   return phone.startsWith("+977") ? `+977 ${phone.slice(4)}` : phone;
 }
 
+/** Paisa → NPR string for the active language. */
+export function formatPaisa(paisa: number, locale: Locale): string {
+  return new Intl.NumberFormat(locale === "ne" ? "ne-NP" : "en", {
+    style: "currency",
+    currency: "NPR",
+    maximumFractionDigits: 2,
+  }).format(paisa / 100);
+}
+
 /** How long something has been waiting ("2 days", "6 hours"), in the active language. */
 export function formatWait(iso: string, locale: Locale, now: Date = new Date()): string {
   const date = parse(iso);

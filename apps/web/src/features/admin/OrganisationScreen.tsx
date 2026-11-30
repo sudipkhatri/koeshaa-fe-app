@@ -144,7 +144,7 @@ function SchoolDetail({
           <OrganisationPeople organisationId={organisation.id} />
         </div>
         <div className="flex min-w-0 grow basis-70 flex-col gap-5">
-          <OrganisationSide />
+          <OrganisationSide organisationId={organisation.id} />
         </div>
       </div>
     </AdminPage>

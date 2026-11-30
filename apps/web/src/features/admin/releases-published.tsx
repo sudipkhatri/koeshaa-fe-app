@@ -13,6 +13,7 @@ import { ColumnCell, ColumnHead, DataTable, StatusPill } from "./DataTable";
 import { formatDay } from "./format";
 import { usePinCourse, type Course, type Release } from "./releases-api";
 import { TablePager, type RowChoice } from "./TablePager";
+import { UnpublishForm } from "./UnpublishForm";
 
 export function PublishedTable({
   subjectId,
@@ -34,7 +35,6 @@ export function PublishedTable({
   const end = offset + slice.length;
   const pageCount = total === 0 ? 0 : Math.ceil(total / rows);
   const pageIndex = Math.floor(offset / rows);
-  const pinnedIds = new Set(courses.map((course) => course.content_release_id));
 
   if (total === 0) {
     return (
@@ -95,7 +95,6 @@ export function PublishedTable({
             subjectId={subjectId}
             courses={courses}
             coursesReady={coursesReady}
-            pinned={pinnedIds.has(release.id)}
           />
         ))}
       </tbody>
@@ -108,13 +107,11 @@ function PublishedRow({
   subjectId,
   courses,
   coursesReady,
-  pinned,
 }: {
   release: Release;
   subjectId: string;
   courses: Course[];
   coursesReady: boolean;
-  pinned: boolean;
 }) {
   const { locale, translate } = useMessages();
   const publisher = useAdminUser(release.published_by ?? "", Boolean(release.published_by));
@@ -122,7 +119,9 @@ function PublishedRow({
   const [courseId, setCourseId] = useState(courses[0]?.id ?? "");
   const [error, setError] = useState("");
   const [offline, setOffline] = useState(false);
+  const [unpublishing, setUnpublishing] = useState(false);
   const chosen = courses.find((course) => course.id === courseId) ?? courses[0];
+  const pinned = release.is_pinned;
 
   return (
     <tr className={`border-b border-admin-rule last:border-b-0 ${pinned ? "bg-primary-tint" : ""}`}>
@@ -148,60 +147,80 @@ function PublishedRow({
         <span className="text-caption text-admin-soft">{release.notes?.trim() || "—"}</span>
       </ColumnCell>
       <ColumnCell align="right">
-        {pinned ? (
-          <span className="text-caption text-admin-soft">{translate("admin.inUse")}</span>
-        ) : !coursesReady ? (
-          "—"
-        ) : courses.length === 0 ? (
-          <span className="inline-flex items-center gap-2 text-caption text-admin-soft">
-            {translate("admin.noCourseToPin")}
-            <ApiTag />
-          </span>
-        ) : (
-          <div className="flex flex-col items-end gap-2">
-            {courses.length > 1 ? (
-              <ChoiceField
-                label={translate("admin.pinCourse")}
-                value={chosen?.id ?? ""}
-                onChange={(event) => setCourseId(event.target.value)}
-              >
-                {courses.map((course) => (
-                  <option key={course.id} value={course.id}>
-                    {course.id.slice(-8)}
-                  </option>
-                ))}
-              </ChoiceField>
-            ) : null}
+        <div className="flex flex-col items-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {pinned ? (
+              <span className="text-caption text-admin-soft">{translate("admin.inUse")}</span>
+            ) : !coursesReady ? (
+              "—"
+            ) : courses.length === 0 ? (
+              <span className="inline-flex items-center gap-2 text-caption text-admin-soft">
+                {translate("admin.noCourseToPin")}
+                <ApiTag />
+              </span>
+            ) : (
+              <>
+                {courses.length > 1 ? (
+                  <ChoiceField
+                    label={translate("admin.pinCourse")}
+                    value={chosen?.id ?? ""}
+                    onChange={(event) => setCourseId(event.target.value)}
+                  >
+                    {courses.map((course) => (
+                      <option key={course.id} value={course.id}>
+                        {course.id.slice(-8)}
+                      </option>
+                    ))}
+                  </ChoiceField>
+                ) : null}
+                <AdminButton
+                  tone="quiet"
+                  size="sm"
+                  pending={pin.isPending}
+                  disabled={pin.isPending || !chosen}
+                  onClick={() => {
+                    if (!chosen) return;
+                    setError("");
+                    setOffline(false);
+                    void pin
+                      .mutateAsync({
+                        courseId: chosen.id,
+                        contentReleaseId: release.id,
+                        subjectId,
+                      })
+                      .catch((failure) => {
+                        setOffline(failure instanceof NetworkError);
+                        setError(
+                          errorMessage(failure, translate, (seconds) =>
+                            formatRetryTime(seconds, locale),
+                          ),
+                        );
+                      });
+                  }}
+                >
+                  {translate(offline ? "common.noConnection" : "admin.pinThis")}
+                </AdminButton>
+              </>
+            )}
             <AdminButton
-              tone="quiet"
+              tone="dangerQuiet"
               size="sm"
-              pending={pin.isPending}
-              disabled={pin.isPending || !chosen}
-              onClick={() => {
-                if (!chosen) return;
-                setError("");
-                setOffline(false);
-                void pin
-                  .mutateAsync({
-                    courseId: chosen.id,
-                    contentReleaseId: release.id,
-                    subjectId,
-                  })
-                  .catch((failure) => {
-                    setOffline(failure instanceof NetworkError);
-                    setError(
-                      errorMessage(failure, translate, (seconds) =>
-                        formatRetryTime(seconds, locale),
-                      ),
-                    );
-                  });
-              }}
+              aria-expanded={unpublishing}
+              onClick={() => setUnpublishing((open) => !open)}
             >
-              {translate(offline ? "common.noConnection" : "admin.pinThis")}
+              {translate("admin.unpublish")}
             </AdminButton>
-            {error ? <p className="text-micro text-admin-danger">{error}</p> : null}
           </div>
-        )}
+          {unpublishing ? (
+            <UnpublishForm
+              releaseId={release.id}
+              subjectId={subjectId}
+              version={release.version}
+              onDone={() => setUnpublishing(false)}
+            />
+          ) : null}
+          {error ? <p className="text-micro text-admin-danger">{error}</p> : null}
+        </div>
       </ColumnCell>
     </tr>
   );

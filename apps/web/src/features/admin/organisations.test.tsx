@@ -8,6 +8,7 @@ import { LocaleProvider } from "@/lib/locale";
 import { setAccessToken } from "@/lib/session";
 import { API, server } from "@/test/server";
 
+import { organisationSeatHandlers } from "./organisation-seats-msw";
 import { OrganisationScreen } from "./OrganisationScreen";
 
 const ORG_ID = "01J9Z8Y7X6W5V4T3S2R1Q0P9N8";
@@ -46,6 +47,7 @@ describe("schools", () => {
           meta: { pagination: { limit: 20, next_cursor: null, has_more: false } },
         }),
       ),
+      ...organisationSeatHandlers(),
     );
   });
 

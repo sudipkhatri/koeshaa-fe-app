@@ -63,7 +63,11 @@ export function SubjectForm({
           return;
         }
         try {
-          await create.mutateAsync({ ...values, needsStream });
+          await create.mutateAsync({
+            ...values,
+            code: values.code.trim().toLowerCase(),
+            needsStream,
+          });
           onDone();
         } catch (error) {
           setConfirming(false);

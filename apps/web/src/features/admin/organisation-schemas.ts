@@ -44,10 +44,32 @@ export const memberRemoveSchema = z.object({
   user_id: ulid,
 });
 
+export const contractCreateSchema = z.object({
+  academic_year_id: ulid,
+  seats: z
+    .number({ error: "admin.seatsRequired" })
+    .int({ error: "admin.seatsRequired" })
+    .min(1, { error: "admin.seatsRequired" })
+    .max(5000, { error: "admin.seatsTooMany" }),
+  price_rupees: z
+    .number({ error: "admin.priceRequired" })
+    .min(0, { error: "admin.priceRequired" })
+    .max(10_000_000_000, { error: "admin.priceRequired" }),
+});
+
 export type OrganisationFormValues = z.infer<typeof organisationFormSchema>;
 export type OrganisationStatusValues = z.infer<typeof organisationStatusSchema>;
 export type MemberAddValues = z.infer<typeof memberAddSchema>;
 export type MemberRemoveValues = z.infer<typeof memberRemoveSchema>;
+export type ContractCreateValues = z.infer<typeof contractCreateSchema>;
+
+export function contractCreateBody(values: ContractCreateValues) {
+  return {
+    academic_year_id: values.academic_year_id,
+    seats: values.seats,
+    price_per_seat_paisa: Math.round(values.price_rupees * 100),
+  };
+}
 
 export function organisationBody(values: OrganisationFormValues) {
   const address = {

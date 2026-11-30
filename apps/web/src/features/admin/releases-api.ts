@@ -79,6 +79,33 @@ export function usePublishRelease() {
   });
 }
 
+export function useUnpublishRelease() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      releaseId,
+      subjectId,
+      reason,
+    }: {
+      releaseId: string;
+      subjectId: string;
+      reason: string;
+    }) => {
+      const { data } = await api.POST("/api/v1/content/releases/{release_id}/unpublish", {
+        params: { path: { release_id: releaseId } },
+        body: { reason: reason.trim() },
+      });
+      return { release: requireData(data), subjectId };
+    },
+    onSuccess: (result) => {
+      void queryClient.invalidateQueries({ queryKey: ["admin", "releases"] });
+      void queryClient.invalidateQueries({ queryKey: contentKeys.releases(result.subjectId) });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "releases", "courses"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "content", "courses"] });
+    },
+  });
+}
+
 export function usePinCourse() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -106,7 +133,7 @@ export function usePinCourse() {
 
 export function openRelease(releases: Release[]): Release | undefined {
   return [...releases]
-    .filter((release) => release.published_at === null)
+    .filter((release) => release.is_open)
     .sort((left, right) => right.version - left.version)[0];
 }
 

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
@@ -32,7 +32,14 @@ const openRow = {
   notes: "Quadratic extras",
   published_at: null,
   published_by: null,
+  unpublished_at: null,
   created_at: "2026-10-20T04:15:00Z",
+  is_open: true,
+  is_pinned: false,
+  pinned_course_count: 0,
+  item_count: 0,
+  approved_count: 0,
+  pending_count: 0,
 };
 
 const liveRow = {
@@ -42,7 +49,14 @@ const liveRow = {
   notes: "Board set",
   published_at: "2026-10-19T04:15:00Z",
   published_by: PUBLISHER,
+  unpublished_at: null,
   created_at: "2026-10-01T04:15:00Z",
+  is_open: false,
+  is_pinned: true,
+  pinned_course_count: 1,
+  item_count: 0,
+  approved_count: 0,
+  pending_count: 0,
 };
 
 const oldRow = {
@@ -52,7 +66,14 @@ const oldRow = {
   notes: null,
   published_at: "2026-09-01T04:15:00Z",
   published_by: null,
+  unpublished_at: null,
   created_at: "2026-08-01T04:15:00Z",
+  is_open: false,
+  is_pinned: false,
+  pinned_course_count: 0,
+  item_count: 0,
+  approved_count: 0,
+  pending_count: 0,
 };
 
 function mockReleases(releases: unknown[] = [openRow, liveRow, oldRow]) {
@@ -77,6 +98,7 @@ function mockReleases(releases: unknown[] = [openRow, liveRow, oldRow]) {
           sort_order: 9,
           has_streams: false,
           final_exam_name: "",
+          retired_at: null,
         },
       ]),
     ),
@@ -86,9 +108,13 @@ function mockReleases(releases: unknown[] = [openRow, liveRow, oldRow]) {
           id: MATH,
           grade_level_id: GRADE,
           stream_id: null,
-          code: "MAT9",
+          code: "mat9",
           name: "Mathematics",
           curriculum_order: 1,
+          retired_at: null,
+          in_pool: false,
+          pool_kind: null,
+          availability: "available",
         },
       ]),
     ),
@@ -124,6 +150,7 @@ function mockReleases(releases: unknown[] = [openRow, liveRow, oldRow]) {
           source: "staff",
           locale: "en",
           mfa_required: false,
+          must_change_password: false,
           under_13: null,
           identifiers: [],
           created_at: "2026-01-01T00:00:00Z",
@@ -160,10 +187,46 @@ describe("admin releases", () => {
     expect(await screen.findByText("Maya Rai")).toBeTruthy();
     expect(screen.getByText("In use")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Pin this" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Unpublish" }).length).toBe(2);
+    expect(screen.getByText(/Publishing can be undone/i)).toBeTruthy();
+    expect(screen.queryByText(/There is no unpublish/i)).toBeNull();
     expect((screen.getByRole("button", { name: /Start v9/ }) as HTMLButtonElement).disabled).toBe(
       true,
     );
     expect(screen.getAllByText(/API to be added/).length).toBeGreaterThan(0);
+  });
+
+  it("asks for a reason before unpublishing a published release", async () => {
+    const bodies: unknown[] = [];
+    mockReleases([liveRow, oldRow]);
+    server.use(
+      http.post(`${API}/api/v1/content/releases/${LIVE}/unpublish`, async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json({
+          success: true,
+          data: {
+            ...liveRow,
+            is_open: true,
+            is_pinned: false,
+            unpublished_at: "2026-10-22T04:15:00Z",
+          },
+        });
+      }),
+    );
+    renderAdmin(<ReleasesScreen />);
+    const buttons = await screen.findAllByRole("button", { name: "Unpublish" });
+    const pinnedUnpublish = buttons[0];
+    if (!pinnedUnpublish) throw new Error("missing unpublish");
+    fireEvent.click(pinnedUnpublish);
+    const form = await screen.findByRole("form", { name: "Unpublish v7" });
+    fireEvent.click(within(form).getByRole("button", { name: "Unpublish it" }));
+    expect(await within(form).findByText("Enter a reason.")).toBeTruthy();
+    expect(bodies).toEqual([]);
+    fireEvent.change(within(form).getByLabelText("Reason"), {
+      target: { value: "Wrong sign-off" },
+    });
+    fireEvent.click(within(form).getByRole("button", { name: "Unpublish it" }));
+    await waitFor(() => expect(bodies).toEqual([{ reason: "Wrong sign-off" }]));
   });
 
   it("starts a release when none is open", async () => {
@@ -175,12 +238,8 @@ describe("admin releases", () => {
         return HttpResponse.json({
           success: true,
           data: {
-            id: OPEN,
-            subject_id: MATH,
-            version: 8,
+            ...openRow,
             notes: null,
-            published_at: null,
-            published_by: null,
             created_at: "2026-10-21T04:15:00Z",
           },
         });

@@ -1,4 +1,4 @@
-import { SchoolStubScreen } from "@/features/school-portal/SchoolStubScreen";
+import { SchoolStudentsScreen } from "@/features/school-portal/SchoolStudentsScreen";
 
 export const instant = false;
 
@@ -8,11 +8,5 @@ export default async function SchoolStudentsPage({
   params: Promise<{ organisationId: string }>;
 }) {
   const { organisationId } = await params;
-  return (
-    <SchoolStubScreen
-      organisationId={organisationId}
-      titleKey="school.students"
-      noteKey="school.buildingStudents"
-    />
-  );
+  return <SchoolStudentsScreen organisationId={organisationId} />;
 }

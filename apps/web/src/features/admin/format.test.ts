@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { daysUntil, formatDay, formatPhone, formatTime, formatWait, formatWhen } from "./format";
+import {
+  daysUntil,
+  formatDay,
+  formatPaisa,
+  formatPhone,
+  formatTime,
+  formatWait,
+  formatWhen,
+} from "./format";
 
 const NOW = new Date("2026-11-25T03:00:00Z");
 
@@ -35,5 +43,10 @@ describe("admin dates", () => {
   it("spaces the Nepal country code", () => {
     expect(formatPhone("+9779800000044")).toBe("+977 9800000044");
     expect(formatPhone("01-4000000")).toBe("01-4000000");
+  });
+
+  it("formats paisa as NPR", () => {
+    expect(formatPaisa(150_000, "en")).toMatch(/1,500/);
+    expect(formatPaisa(0, "en")).toMatch(/0/);
   });
 });

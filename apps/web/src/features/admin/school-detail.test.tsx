@@ -6,6 +6,7 @@ import { setAccessToken } from "@/lib/session";
 import { API, server } from "@/test/server";
 
 import { page, renderAdmin } from "./admin-test-utils";
+import { organisationSeatHandlers } from "./organisation-seats-msw";
 import { OrganisationScreen } from "./OrganisationScreen";
 
 const ORG_ID = "01J9Z8Y7X6W5V4T3S2R1Q0P9N8";
@@ -46,10 +47,11 @@ describe("admin school detail", () => {
   beforeEach(() => setAccessToken("access-1"));
   afterEach(() => setAccessToken(null));
 
-  it("shows the profile, the people and the parts still waiting on an API", async () => {
+  it("shows the profile, the people and live seats with remaining API gaps", async () => {
     server.use(
       http.get(ORG, () => HttpResponse.json({ success: true, data: organisation() })),
       http.get(`${ORG}/members`, () => page([member()])),
+      ...organisationSeatHandlers(ORG_ID),
     );
     renderAdmin(<OrganisationScreen organisationId={ORG_ID} />);
     expect(await screen.findByRole("heading", { name: "Everest School" })).toBeTruthy();
@@ -67,9 +69,12 @@ describe("admin school detail", () => {
     expect(row && within(row).getByText("School admin")).toBeTruthy();
     expect(row && within(row).getByText("Principal")).toBeTruthy();
     expect(screen.getByText(/never closes their Keoshaa account/)).toBeTruthy();
-    expect(screen.getByText(/seats, the price and invoices/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Add seats" })).toHaveProperty("disabled", true);
-    expect(screen.queryByText("118")).toBeNull();
+    expect(screen.getByText(/of 0/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Add seats" })).toHaveProperty("disabled", false);
+    expect(screen.getByText(/invoices for this contract/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Open the school's view" }).getAttribute("href")).toBe(
+      `/school/${ORG_ID}`,
+    );
   });
 
   it("changes the status", async () => {
@@ -78,6 +83,7 @@ describe("admin school detail", () => {
     server.use(
       http.get(ORG, () => HttpResponse.json({ success: true, data: current })),
       http.get(`${ORG}/members`, () => page([])),
+      ...organisationSeatHandlers(ORG_ID),
       http.post(`${ORG}/status`, async ({ request }) => {
         body = await request.json();
         current = organisation({ status: "suspended" });
@@ -100,6 +106,7 @@ describe("admin school detail", () => {
     server.use(
       http.get(ORG, () => HttpResponse.json({ success: true, data: organisation() })),
       http.get(`${ORG}/members`, () => page(people)),
+      ...organisationSeatHandlers(ORG_ID),
       http.get(`${API}/api/v1/users`, ({ request }) => {
         const params = new URL(request.url).searchParams;
         expect(params.get("identifier")).toBe("+9779800000071");
@@ -133,6 +140,7 @@ describe("admin school detail", () => {
     server.use(
       http.get(ORG, () => HttpResponse.json({ success: true, data: organisation() })),
       http.get(`${ORG}/members`, () => page([])),
+      ...organisationSeatHandlers(ORG_ID),
       http.get(`${API}/api/v1/users`, () => page([])),
     );
     renderAdmin(<OrganisationScreen organisationId={ORG_ID} />);
@@ -150,6 +158,7 @@ describe("admin school detail", () => {
     server.use(
       http.get(ORG, () => HttpResponse.json({ success: true, data: organisation() })),
       http.get(`${ORG}/members`, () => page([...people])),
+      ...organisationSeatHandlers(ORG_ID),
       http.delete(`${ORG}/members/:userId`, ({ params }) => {
         removed = String(params.userId);
         people.splice(0, people.length);
@@ -167,6 +176,7 @@ describe("admin school detail", () => {
     server.use(
       http.get(ORG, () => HttpResponse.json({ success: true, data: organisation() })),
       http.get(`${ORG}/members`, () => page([])),
+      ...organisationSeatHandlers(ORG_ID),
       http.patch(ORG, () => HttpResponse.error()),
     );
     renderAdmin(<OrganisationScreen organisationId={ORG_ID} />);

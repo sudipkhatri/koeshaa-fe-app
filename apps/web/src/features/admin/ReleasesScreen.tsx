@@ -47,7 +47,7 @@ export function ReleasesScreen() {
   const allReleases = useSubjectReleases(chosen);
   const open = openRelease(allReleases.data ?? []);
   const published = [...(allReleases.data ?? [])]
-    .filter((release) => release.published_at !== null)
+    .filter((release) => !release.is_open)
     .sort((left, right) => right.version - left.version);
   const upcoming = nextVersion(allReleases.data ?? []);
 
@@ -116,9 +116,8 @@ export function ReleasesScreen() {
           </h2>
           <ul className="flex list-disc flex-col gap-1.5 pl-4.5 text-caption text-on-reward-tint">
             <li>{translate("admin.releasesMissingCounts")}</li>
-            <li>{translate("admin.releasesMissingLabels")}</li>
-            <li>{translate("admin.releasesMissingPin")}</li>
           </ul>
+          <p className="text-caption text-admin-soft">{translate("admin.releasesMissingPin")}</p>
         </section>
       </QueryGate>
     </AdminPage>

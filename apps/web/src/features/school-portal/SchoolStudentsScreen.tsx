@@ -1,0 +1,138 @@
+"use client";
+
+import type { components } from "@keoshaa/api-client";
+import Link from "next/link";
+import { useState } from "react";
+
+import { useGradeLevels } from "@/features/admin/curriculum-api";
+import { formatDay } from "@/features/admin/format";
+import { LoadMore, QueryGate } from "@/features/admin/QueryGate";
+import { ChoiceField } from "@/components/ui/ChoiceField";
+import { useDebouncedValue } from "@/lib/useDebouncedValue";
+import { useMessages } from "@/lib/locale";
+
+import { AddStudentForm } from "./AddStudentForm";
+import { SchoolPage } from "./SchoolPage";
+import { flattenSchoolStudents, useSchoolStudents } from "./school-students-api";
+import { Panel, SchoolButton, SchoolTextInput } from "./school-ui";
+
+type Grade = components["schemas"]["GradeLevelRead"];
+
+export function SchoolStudentsScreen({ organisationId }: { organisationId: string }) {
+  const { locale, translate } = useMessages();
+  const grades = useGradeLevels();
+  const [draft, setDraft] = useState("");
+  const [gradeId, setGradeId] = useState("");
+  const [section, setSection] = useState("");
+  const [adding, setAdding] = useState(false);
+  const search = useDebouncedValue(draft.trim(), 300);
+  const students = useSchoolStudents(organisationId, search, gradeId, section, true);
+  const rows = flattenSchoolStudents(students.data);
+  const seats = students.data?.pages[0]?.seats;
+  const orderedGrades = [...(grades.data ?? [])].sort(
+    (left, right) => left.sort_order - right.sort_order,
+  );
+
+  return (
+    <SchoolPage
+      title={translate("school.students")}
+      subtitle={
+        seats
+          ? translate("school.studentsSubtitle", {
+              used: String(seats.used),
+              seats: String(seats.seats),
+              year: seats.academic_year?.label ?? "—",
+            })
+          : undefined
+      }
+      actions={
+        <SchoolButton
+          aria-expanded={adding}
+          onClick={() => setAdding((open) => !open)}
+          disabled={Boolean(seats && seats.free <= 0)}
+        >
+          {translate("school.addAStudent")}
+        </SchoolButton>
+      }
+    >
+      {seats && seats.free <= 0 ? (
+        <p className="text-caption text-admin-danger">{translate("school.noSeatsLeft")}</p>
+      ) : null}
+      {adding ? (
+        <AddStudentForm
+          organisationId={organisationId}
+          grades={orderedGrades}
+          onDone={() => setAdding(false)}
+        />
+      ) : null}
+      <Panel className="flex flex-col gap-3.5 p-4.5">
+        <div className="flex flex-wrap items-end gap-3.5">
+          <SchoolTextInput
+            type="search"
+            maxLength={80}
+            label={translate("school.findStudent")}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            className="min-w-0 grow basis-55"
+          />
+          <ChoiceField
+            label={translate("school.grade")}
+            value={gradeId}
+            onChange={(event) => setGradeId(event.target.value)}
+          >
+            <option value="">{translate("school.allGrades")}</option>
+            {orderedGrades.map((grade: Grade) => (
+              <option key={grade.id} value={grade.id}>
+                {grade.name}
+              </option>
+            ))}
+          </ChoiceField>
+          <SchoolTextInput
+            label={translate("school.section")}
+            maxLength={16}
+            value={section}
+            onChange={(event) => setSection(event.target.value)}
+            className="w-full sm:w-28"
+          />
+        </div>
+      </Panel>
+      <QueryGate
+        query={students}
+        isEmpty={!students.isPlaceholderData && rows.length === 0}
+        emptyTitle={search ? "school.searchEmpty" : "school.emptyStudents"}
+        emptyMessage={search ? "school.searchEmptyBody" : "school.emptyStudentsBody"}
+      >
+        <Panel>
+          <ul className="divide-y divide-admin-rule">
+            {rows.map((student) => (
+              <li key={student.user_id}>
+                <Link
+                  href={`/school/${organisationId}/students/${student.user_id}`}
+                  className="flex flex-wrap items-center justify-between gap-2 px-4.5 py-3.5 hover:bg-admin-page"
+                >
+                  <span className="min-w-0">
+                    <span className="block font-semibold">{student.name}</span>
+                    <span className="text-caption text-admin-soft">
+                      {student.grade_level}
+                      {student.section ? ` · ${student.section}` : ""}
+                    </span>
+                  </span>
+                  <span className="text-caption text-admin-soft tabular-nums">
+                    {formatDay(student.added_at, locale)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="border-t border-admin-rule px-4.5 py-3">
+            <LoadMore
+              hasNextPage={Boolean(students.hasNextPage)}
+              pending={students.isFetchingNextPage}
+              onLoad={() => void students.fetchNextPage()}
+            />
+          </div>
+        </Panel>
+      </QueryGate>
+    </SchoolPage>
+  );
+}
