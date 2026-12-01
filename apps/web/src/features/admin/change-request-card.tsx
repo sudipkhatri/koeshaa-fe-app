@@ -21,7 +21,7 @@ import {
   type ChangeRequest,
 } from "./change-requests-api";
 import { useGradeLevels, useStreams } from "./curriculum-api";
-import { StatusPill } from "./DataTable";
+import { StatusPill } from "@/components/ui/StatusPill";
 import { formatDay } from "./format";
 import { useSubjectDirectory } from "./subjects-api";
 

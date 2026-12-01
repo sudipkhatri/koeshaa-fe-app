@@ -1,11 +1,12 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { API, server } from "@/test/server";
 
 import { renderAdmin } from "./admin-test-utils";
 import { SubjectsScreen } from "./SubjectsScreen";
+import { useSubjectsTableStore } from "./subjects-table-store";
 
 const GRADE_11 = "01J9Z8Y7X6W5V4T3S2R1Q0P9M7";
 const GRADE_8 = "01J9Z8Y7X6W5V4T3S2R1Q0P9M8";
@@ -121,6 +122,8 @@ function mockSubjects(list: unknown[] = subjects) {
 }
 
 describe("admin subjects", () => {
+  beforeEach(() => useSubjectsTableStore.getState().reset());
+
   it("lists subjects using in_pool from the subject row", async () => {
     mockSubjects();
     renderAdmin(<SubjectsScreen />);

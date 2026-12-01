@@ -1,22 +1,38 @@
 "use client";
 
-import type { components } from "@keoshaa/api-client";
-import Link from "next/link";
+import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
+import { useMemo, useState } from "react";
 
+import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
-import { useAdminUser, useEndGuardianship, useGuardianships } from "./account-detail-api";
-import { AdminButton } from "./admin-ui";
-import { BodyRow, ColumnCell, ColumnHead, DataTable, HeadRow, StatusPill } from "./DataTable";
-import { formatDay, formatPhone } from "./format";
+import { useGuardianships } from "./account-detail-api";
+import { accountFamilyColumns, type FamilyRow } from "./account-family-columns";
 import { QueryGate } from "./QueryGate";
 
-type LinkRow = components["schemas"]["GuardianshipRead"];
+const emptyFamily: FamilyRow[] = [];
 
 export function AccountFamily({ userId }: { userId: string }) {
-  const { translate } = useMessages();
+  const { locale, translate } = useMessages();
   const links = useGuardianships(userId);
-  const rows = links.data ?? [];
+  const rows = links.data ?? emptyFamily;
+  const [sorting, setSorting] = useState<SortingState>([]);
+
+  const columns = useMemo(
+    () => accountFamilyColumns({ locale, translate, userId }),
+    [locale, translate, userId],
+  );
+
+  const table = useTable({
+    features: dataTableFeatures,
+    data: rows,
+    columns,
+    state: { sorting },
+    onSortingChange: (updater: Updater<SortingState>) => {
+      setSorting(typeof updater === "function" ? updater(sorting) : updater);
+    },
+    getRowId: (row) => row.id,
+  });
 
   return (
     <section className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
@@ -31,76 +47,14 @@ export function AccountFamily({ userId }: { userId: string }) {
         emptyMessage="admin.emptyFamilyBody"
         inset
       >
-        <DataTable bare minWidth="min-w-160" roomy>
-          <HeadRow>
-            <ColumnHead>{translate("admin.parent")}</ColumnHead>
-            <ColumnHead>{translate("admin.relationship")}</ColumnHead>
-            <ColumnHead>{translate("admin.state")}</ColumnHead>
-            <ColumnHead align="right">
-              <span className="sr-only">{translate("admin.actions")}</span>
-            </ColumnHead>
-          </HeadRow>
-          <tbody>
-            {rows.map((row) => (
-              <FamilyRow key={row.id} userId={userId} row={row} />
-            ))}
-          </tbody>
-        </DataTable>
+        <DataTable
+          table={table}
+          bare
+          roomy
+          minWidth="min-w-160"
+          fetching={links.isFetching && !links.isLoading}
+        />
       </QueryGate>
     </section>
-  );
-}
-
-function FamilyRow({ userId, row }: { userId: string; row: LinkRow }) {
-  const { locale, translate } = useMessages();
-  const end = useEndGuardianship(userId);
-  const open = row.state === "active" || row.state === "pending";
-  return (
-    <BodyRow>
-      <ColumnCell>
-        {row.parent_id ? (
-          <ParentLink id={row.parent_id} />
-        ) : (
-          <span className="text-admin-soft tabular-nums">
-            {row.invited_phone ? formatPhone(row.invited_phone) : "—"}
-          </span>
-        )}
-      </ColumnCell>
-      <ColumnCell muted>{translate(`admin.relationshipOption.${row.relationship}`)}</ColumnCell>
-      <ColumnCell>
-        <StatusPill
-          tone={row.state === "active" ? "success" : row.state === "pending" ? "reward" : "quiet"}
-        >
-          {row.state === "pending" && row.expires_at
-            ? translate("admin.pendingExpires", { date: formatDay(row.expires_at, locale) })
-            : translate(`admin.guardianshipState.${row.state}`)}
-        </StatusPill>
-      </ColumnCell>
-      <ColumnCell align="right">
-        {open ? (
-          <AdminButton
-            type="button"
-            tone="dangerQuiet"
-            size="sm"
-            pending={end.isPending && end.variables === row.id}
-            onClick={() => void end.mutate(row.id)}
-          >
-            {translate("admin.endLink")}
-          </AdminButton>
-        ) : null}
-      </ColumnCell>
-    </BodyRow>
-  );
-}
-
-function ParentLink({ id }: { id: string }) {
-  const parent = useAdminUser(id);
-  return (
-    <Link
-      href={`/admin/accounts/${id}`}
-      className="font-medium text-primary underline hover:text-primary-pressed"
-    >
-      {parent.data?.name ?? id}
-    </Link>
   );
 }

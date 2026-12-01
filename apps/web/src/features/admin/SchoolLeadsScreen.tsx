@@ -1,49 +1,56 @@
 "use client";
 
 import type { components } from "@keoshaa/api-client";
-import Link from "next/link";
-import { useState } from "react";
+import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
+import { useMemo } from "react";
 
+import { DataTable, TablePager, dataTableFeatures } from "@/components/ui/data-table";
 import { ChoiceField } from "@/components/ui/TextField";
 import { useMessages } from "@/lib/locale";
 
 import { AdminButton, AdminTextInput, ApiNote } from "./admin-ui";
 import { AdminPage } from "./AdminPage";
-import {
-  BodyRow,
-  ColumnCell,
-  ColumnHead,
-  DataTable,
-  HeadRow,
-  StatusPill,
-  type PillTone,
-} from "./DataTable";
-import { formatDay, formatPhone } from "./format";
 import { useSchoolLeadsPage } from "./leads-api";
 import { QueryGate } from "./QueryGate";
-import { TablePager, type RowChoice } from "./TablePager";
+import { schoolLeadsColumns, type SchoolLeadRow } from "./school-leads-columns";
+import { useSchoolLeadsTableStore } from "./school-leads-table-store";
 
 type LeadStatus = components["schemas"]["LeadStatus"];
 
 const STATUSES: readonly LeadStatus[] = ["new", "contacted", "won", "lost"];
-
-export function leadTone(status: LeadStatus): PillTone {
-  if (status === "contacted") return "sky";
-  if (status === "won") return "success";
-  if (status === "lost") return "quiet";
-  return "primary";
-}
+const emptyLeads: SchoolLeadRow[] = [];
 
 export function SchoolLeadsScreen() {
   const { locale, translate } = useMessages();
-  const [status, setStatus] = useState<LeadStatus | "">("");
-  const [rows, setRows] = useState<RowChoice>(20);
-  const [cursors, setCursors] = useState<(string | null)[]>([null]);
+  const status = useSchoolLeadsTableStore((s) => s.status);
+  const pageSize = useSchoolLeadsTableStore((s) => s.pageSize);
+  const cursors = useSchoolLeadsTableStore((s) => s.cursors);
+  const sorting = useSchoolLeadsTableStore((s) => s.sorting);
+  const search = useSchoolLeadsTableStore((s) => s.search);
+  const setStatus = useSchoolLeadsTableStore((s) => s.setStatus);
+  const setPageSize = useSchoolLeadsTableStore((s) => s.setPageSize);
+  const setSorting = useSchoolLeadsTableStore((s) => s.setSorting);
+  const setSearch = useSchoolLeadsTableStore((s) => s.setSearch);
+  const pushCursor = useSchoolLeadsTableStore((s) => s.pushCursor);
+  const popCursor = useSchoolLeadsTableStore((s) => s.popCursor);
+
   const cursor = cursors[cursors.length - 1] ?? null;
-  const page = useSchoolLeadsPage(status === "" ? null : status, rows, cursor);
-  const leads = page.data?.items ?? [];
+  const page = useSchoolLeadsPage(status === "" ? null : status, pageSize, cursor);
+  const leads = page.data?.items ?? emptyLeads;
   const nextCursor = page.data?.nextCursor ?? null;
-  const restart = () => setCursors([null]);
+
+  const columns = useMemo(() => schoolLeadsColumns({ locale, translate }), [locale, translate]);
+
+  const table = useTable({
+    features: dataTableFeatures,
+    data: leads,
+    columns,
+    state: { sorting },
+    onSortingChange: (updater: Updater<SortingState>) => {
+      setSorting(typeof updater === "function" ? updater(sorting) : updater);
+    },
+    getRowId: (row) => row.id,
+  });
 
   return (
     <AdminPage title={translate("admin.leads")} gap="gap-4">
@@ -53,21 +60,28 @@ export function SchoolLeadsScreen() {
           type="search"
           label={translate("admin.search")}
           placeholder={translate("admin.searchLeads")}
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
           disabled
         />
         <div className="w-full sm:w-50">
           <ChoiceField
             label={translate("admin.status")}
             value={status}
-            onChange={(event) => {
-              setStatus(event.target.value as LeadStatus | "");
-              restart();
-            }}
+            onChange={(event) => setStatus(event.target.value as LeadStatus | "")}
           >
             <option value="">{translate("admin.allStatuses")}</option>
             {STATUSES.map((item) => (
               <option key={item} value={item}>
-                {translate(`admin.leadStatus.${item}`)}
+                {translate(
+                  item === "new"
+                    ? "admin.leadStatus.new"
+                    : item === "contacted"
+                      ? "admin.leadStatus.contacted"
+                      : item === "won"
+                        ? "admin.leadStatus.won"
+                        : "admin.leadStatus.lost",
+                )}
               </option>
             ))}
           </ChoiceField>
@@ -90,62 +104,21 @@ export function SchoolLeadsScreen() {
         emptyMessage="admin.emptyLeadsBody"
       >
         <DataTable
+          table={table}
+          fetching={page.isFetching && !page.isLoading}
           footer={
             <TablePager
               shown={leads.length}
-              rows={rows}
-              onRows={(next) => {
-                setRows(next);
-                restart();
-              }}
+              pageSize={pageSize}
+              onPageSize={setPageSize}
               hasPrevious={cursors.length > 1}
               hasNext={nextCursor !== null}
               pending={page.isFetching}
-              onPrevious={() => setCursors((stack) => stack.slice(0, -1))}
-              onNext={() => setCursors((stack) => [...stack, nextCursor])}
+              onPrevious={popCursor}
+              onNext={() => pushCursor(nextCursor)}
             />
           }
-        >
-          <HeadRow>
-            <ColumnHead sort="none">{translate("admin.school")}</ColumnHead>
-            <ColumnHead>{translate("admin.contact")}</ColumnHead>
-            <ColumnHead>{translate("admin.phone")}</ColumnHead>
-            <ColumnHead sort="none">{translate("admin.status")}</ColumnHead>
-            <ColumnHead>{translate("admin.assignedTo")}</ColumnHead>
-            <ColumnHead align="right" sort="descending">
-              {translate("admin.created")}
-            </ColumnHead>
-          </HeadRow>
-          <tbody>
-            {leads.map((lead) => (
-              <BodyRow key={lead.id}>
-                <ColumnCell>
-                  <Link
-                    href={`/admin/school-leads/${lead.id}`}
-                    className="font-medium text-primary underline hover:text-primary-pressed"
-                  >
-                    {lead.school_name}
-                  </Link>
-                </ColumnCell>
-                <ColumnCell>{lead.contact_name}</ColumnCell>
-                <ColumnCell muted>
-                  <span className="tabular-nums">{formatPhone(lead.phone)}</span>
-                </ColumnCell>
-                <ColumnCell>
-                  <StatusPill tone={leadTone(lead.status)}>
-                    {translate(`admin.leadStatus.${lead.status}`)}
-                  </StatusPill>
-                </ColumnCell>
-                <ColumnCell muted={!lead.assigned_name}>
-                  {lead.assigned_name || translate("admin.unassigned")}
-                </ColumnCell>
-                <ColumnCell align="right" muted>
-                  {formatDay(lead.created_at, locale)}
-                </ColumnCell>
-              </BodyRow>
-            ))}
-          </tbody>
-        </DataTable>
+        />
       </QueryGate>
     </AdminPage>
   );

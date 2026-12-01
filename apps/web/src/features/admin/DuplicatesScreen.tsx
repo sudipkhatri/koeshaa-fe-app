@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { TablePager, type RowChoice } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
 import { useOpenDuplicateCount } from "./accounts-api";
@@ -10,15 +11,14 @@ import { AdminPage } from "./AdminPage";
 import { DuplicateCard } from "./duplicate-card";
 import { useDuplicatesPage } from "./duplicates-api";
 import { QueryGate } from "./QueryGate";
-import { TablePager, type RowChoice } from "./TablePager";
 
 export function DuplicatesScreen() {
   const { translate } = useMessages();
-  const [rows, setRows] = useState<RowChoice>(20);
+  const [pageSize, setPageSize] = useState<RowChoice>(20);
   const [cursors, setCursors] = useState<(string | null)[]>([null]);
   const [openId, setOpenId] = useState<string | null>(null);
   const cursor = cursors[cursors.length - 1] ?? null;
-  const page = useDuplicatesPage(rows, cursor);
+  const page = useDuplicatesPage(pageSize, cursor);
   const count = useOpenDuplicateCount();
   const items = page.data?.items ?? [];
   const nextCursor = page.data?.nextCursor ?? null;
@@ -73,12 +73,12 @@ export function DuplicatesScreen() {
           <div className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
             <TablePager
               shown={items.length}
-              rows={rows}
+              pageSize={pageSize}
               pending={page.isFetching}
               hasPrevious={cursors.length > 1}
               hasNext={nextCursor !== null}
-              onRows={(next) => {
-                setRows(next);
+              onPageSize={(next) => {
+                setPageSize(next);
                 restart();
               }}
               onPrevious={() => {

@@ -1,11 +1,12 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { API, server } from "@/test/server";
 
 import { renderAdmin } from "./admin-test-utils";
 import { nextVersion, openRelease } from "./releases-api";
+import { useReleasesPublishedStore } from "./releases-published-store";
 import { ReleasesScreen } from "./ReleasesScreen";
 
 const YEAR = "01J9Z8Y7X6W5V4T3S2R1Q0P9Y1";
@@ -174,6 +175,8 @@ describe("openRelease and nextVersion", () => {
 });
 
 describe("admin releases", () => {
+  beforeEach(() => useReleasesPublishedStore.getState().reset());
+
   it("shows the open card, pinned version and publisher", async () => {
     mockReleases();
     renderAdmin(<ReleasesScreen />);

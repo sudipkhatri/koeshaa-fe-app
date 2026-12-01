@@ -6,13 +6,14 @@ Forgot password on that sign-in screen is self-serve: the person asks for a code
 
 `GET /api/v1/me/schools` decides which schools the person can open. One school redirects straight into it; several show a picker.
 
-| Screen         | Path                                | Endpoint                                                                                           |
-| -------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Overview       | `/school/{organisationId}`          | Membership check only; seats, counts and progress are marked "API to be added"                     |
-| People         | `/school/{organisationId}/people`   | `GET`/`POST`/`DELETE` `/api/v1/organisations/{id}/members`, account lookup via `GET /api/v1/users` |
-| School details | `/school/{organisationId}/details`  | `GET`/`PATCH` `/api/v1/organisations/{id}`, school switcher from `GET /api/v1/me/schools`          |
-| Students       | `/school/{organisationId}/students` | Stub until a students API exists                                                                   |
-| Add students   | `/school/{organisationId}/import`   | Stub until an import API exists                                                                    |
-| Progress       | `/school/{organisationId}/progress` | Stub until a progress API exists                                                                   |
+| Screen         | Path                                | Endpoint                                                                                                                                                                                                    |
+| -------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Overview       | `/school/{organisationId}`          | Seats, contracts and progress overview; signed-in / studied-this-week counts, to-do and Ask for more stay "API to be added"                                                                                 |
+| People         | `/school/{organisationId}/people`   | `GET`/`POST`/`DELETE` `/api/v1/organisations/{id}/members`, account lookup via `GET /api/v1/users`. List uses shared TanStack `DataTable` ([ADR 0006](../adr/0006-web-client-stack-table-state-motion.md)). |
+| School details | `/school/{organisationId}/details`  | `GET`/`PATCH` `/api/v1/organisations/{id}`, school switcher from `GET /api/v1/me/schools`                                                                                                                   |
+| Students       | `/school/{organisationId}/students` | `GET`/`POST`/`PATCH`/`…/remove` organisation students                                                                                                                                                       |
+| Add students   | `/school/{organisationId}/import`   | Stub: no bulk upload route yet; add one-by-one from Students                                                                                                                                                |
+| Progress       | `/school/{organisationId}/progress` | `GET …/progress` and `GET …/progress/classes/{grade_level_id}`                                                                                                                                              |
+| Session        | Account menu                        | Sign out (`POST /api/v1/auth/sign-out`) and Sign out of all devices (`POST /api/v1/auth/sign-out-everywhere`)                                                                                               |
 
 Landing **School sign in** points here. Platform staff still use `/admin`.

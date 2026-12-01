@@ -1,28 +1,25 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { errorMessage, formatRetryTime } from "@/lib/errors";
+import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
 import { recordFormFailure, fieldText } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
 
-import { formatDay } from "@/features/admin/format";
-
 import { SchoolPage } from "./SchoolPage";
 import {
-  canDoLabel,
   lookupAccount,
   useAddMember,
-  useMe,
   useMembersPage,
   useMySchools,
-  useRemoveMember,
   type Member,
 } from "./school-api";
-import { ApiTag, Panel, SchoolButton, SchoolTextInput } from "./school-ui";
+import { schoolPeopleColumns } from "./school-people-columns";
+import { Panel, SchoolButton, SchoolTextInput } from "./school-ui";
 
 const addSchema = z.object({
   account: z.string().trim().min(1, { error: "school.accountInvalid" }),
@@ -31,15 +28,36 @@ const addSchema = z.object({
 
 type AddValues = z.infer<typeof addSchema>;
 
+const emptyMembers: Member[] = [];
+
 export function SchoolPeopleScreen({ organisationId }: { organisationId: string }) {
-  const { translate } = useMessages();
+  const { locale, translate } = useMessages();
   const mine = useMySchools();
   const school = mine.data?.find((item) => item.organisation_id === organisationId);
   const [cursorStack, setCursorStack] = useState<(string | null)[]>([null]);
   const cursor = cursorStack[cursorStack.length - 1] ?? null;
   const members = useMembersPage(organisationId, cursor, true);
-  const rows = members.data?.items ?? [];
+  const rows = members.data?.items ?? emptyMembers;
   const [adding, setAdding] = useState(false);
+  const [sorting, setSorting] = useState<SortingState>([]);
+
+  const columns = schoolPeopleColumns({
+    locale,
+    translate,
+    organisationId,
+    onRemoved: () => setCursorStack([null]),
+  });
+
+  const table = useTable({
+    features: dataTableFeatures,
+    data: rows,
+    columns,
+    state: { sorting },
+    onSortingChange: (updater: Updater<SortingState>) => {
+      setSorting(typeof updater === "function" ? updater(sorting) : updater);
+    },
+    getRowId: (row) => row.user_id,
+  });
 
   return (
     <SchoolPage
@@ -82,69 +100,41 @@ export function SchoolPeopleScreen({ organisationId }: { organisationId: string 
             <p className="text-caption text-admin-soft">{translate("school.emptyPeopleBody")}</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-190 border-collapse text-left">
-              <thead>
-                <tr className="bg-admin-subtle">
-                  <th className="px-4.5 py-2.5 text-micro font-semibold tracking-wider text-admin-soft uppercase">
-                    {translate("school.name")}
-                  </th>
-                  <th className="px-4.5 py-2.5 text-micro font-semibold tracking-wider text-admin-soft uppercase">
-                    {translate("school.titleLabel")}
-                  </th>
-                  <th className="px-4.5 py-2.5 text-micro font-semibold tracking-wider text-admin-soft uppercase">
-                    <span className="inline-flex items-center gap-1.5">
-                      {translate("school.canDo")}
-                      <ApiTag />
-                    </span>
-                  </th>
-                  <th className="px-4.5 py-2.5 text-micro font-semibold tracking-wider text-admin-soft uppercase">
-                    {translate("school.since")}
-                  </th>
-                  <th className="px-4.5 py-2.5">
-                    <span className="sr-only">{translate("school.remove")}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((member) => (
-                  <MemberRow
-                    key={member.user_id}
-                    organisationId={organisationId}
-                    member={member}
-                    onRemoved={() => setCursorStack([null])}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            table={table}
+            bare
+            minWidth="min-w-190"
+            fetching={members.isFetching && !members.isLoading}
+            footer={
+              <div className="flex flex-wrap items-center gap-3 border-t border-admin-rule bg-admin-subtle px-4.5 py-3">
+                <p className="text-caption text-admin-soft">
+                  {translate("school.showing", { count: String(rows.length) })}
+                </p>
+                <div className="ml-auto flex gap-1.5">
+                  <SchoolButton
+                    tone="quiet"
+                    size="sm"
+                    disabled={cursorStack.length <= 1 || members.isFetching}
+                    onClick={() => setCursorStack((stack) => stack.slice(0, -1))}
+                  >
+                    {translate("school.previous")}
+                  </SchoolButton>
+                  <SchoolButton
+                    tone="quiet"
+                    size="sm"
+                    disabled={!members.data?.nextCursor || members.isFetching}
+                    onClick={() => {
+                      const next = members.data?.nextCursor;
+                      if (next) setCursorStack((stack) => [...stack, next]);
+                    }}
+                  >
+                    {translate("school.next")}
+                  </SchoolButton>
+                </div>
+              </div>
+            }
+          />
         )}
-        <div className="flex flex-wrap items-center gap-3 border-t border-admin-rule bg-admin-subtle px-4.5 py-3">
-          <p className="text-caption text-admin-soft">
-            {translate("school.showing", { count: String(rows.length) })}
-          </p>
-          <div className="ml-auto flex gap-1.5">
-            <SchoolButton
-              tone="quiet"
-              size="sm"
-              disabled={cursorStack.length <= 1 || members.isFetching}
-              onClick={() => setCursorStack((stack) => stack.slice(0, -1))}
-            >
-              {translate("school.previous")}
-            </SchoolButton>
-            <SchoolButton
-              tone="quiet"
-              size="sm"
-              disabled={!members.data?.nextCursor || members.isFetching}
-              onClick={() => {
-                const next = members.data?.nextCursor;
-                if (next) setCursorStack((stack) => [...stack, next]);
-              }}
-            >
-              {translate("school.next")}
-            </SchoolButton>
-          </div>
-        </div>
       </Panel>
 
       <Panel>
@@ -164,79 +154,6 @@ export function SchoolPeopleScreen({ organisationId }: { organisationId: string 
         <p className="text-caption text-on-reward-tint">{translate("school.canDoNote")}</p>
       </Panel>
     </SchoolPage>
-  );
-}
-
-function MemberRow({
-  organisationId,
-  member,
-  onRemoved,
-}: {
-  organisationId: string;
-  member: Member;
-  onRemoved: () => void;
-}) {
-  const { locale, translate } = useMessages();
-  const me = useMe();
-  const remove = useRemoveMember(organisationId);
-  const isYou = me.data?.user.id === member.user_id;
-  const canDo = canDoLabel(member.roles);
-  const canDoText =
-    canDo === "everything"
-      ? translate("school.canDoEverything")
-      : canDo === "readOnly"
-        ? translate("school.canDoReadOnly")
-        : member.roles.join(", ");
-
-  return (
-    <tr className="border-b border-admin-rule last:border-b-0">
-      <td className="px-4.5 py-3.25">
-        <span className="inline-flex items-center gap-2.5">
-          <span
-            aria-hidden="true"
-            className="grid size-7.5 place-items-center rounded-full bg-primary-tint text-tag font-semibold text-admin-on-tint"
-          >
-            {member.name
-              .split(/\s+/)
-              .filter(Boolean)
-              .slice(0, 2)
-              .map((part) => part.charAt(0))
-              .join("")
-              .toUpperCase() || "?"}
-          </span>
-          <span className="font-semibold">{member.name}</span>
-          {isYou ? (
-            <span className="rounded-full bg-primary-tint px-2 py-px text-tag font-semibold text-admin-on-tint">
-              {translate("school.you")}
-            </span>
-          ) : null}
-        </span>
-      </td>
-      <td className="px-4.5 py-3.25 text-caption">{member.title || translate("school.notSet")}</td>
-      <td className="px-4.5 py-3.25 text-caption text-admin-soft">{canDoText}</td>
-      <td className="px-4.5 py-3.25 text-caption tabular-nums">
-        {formatDay(member.joined_at, locale)}
-      </td>
-      <td className="px-4.5 py-3.25 text-right">
-        {isYou ? (
-          <span className="text-caption text-admin-soft">—</span>
-        ) : (
-          <SchoolButton
-            tone="danger"
-            size="sm"
-            pending={remove.isPending}
-            onClick={() => void remove.mutateAsync(member.user_id).then(onRemoved, () => undefined)}
-          >
-            {translate("school.remove")}
-          </SchoolButton>
-        )}
-        {remove.isError ? (
-          <p role="alert" className="text-micro text-admin-danger">
-            {errorMessage(remove.error, translate, (seconds) => formatRetryTime(seconds, locale))}
-          </p>
-        ) : null}
-      </td>
-    </tr>
   );
 }
 

@@ -70,6 +70,49 @@ describe("admin roles", () => {
     expect(screen.getAllByText("API to be added")).toHaveLength(2);
   });
 
+  it("sorts platform and organisation tables independently", async () => {
+    mockRoles([
+      role(ROLE, { name: "Zebra platform" }),
+      role("01J9Z8Y7X6W5V4T3S2R1Q0P9N4", {
+        name: "Alpha platform",
+        scope_kind: "platform",
+        is_system: false,
+        description: "Second platform",
+        permissions: [],
+      }),
+      role(ORG_ROLE, {
+        name: "Zebra org",
+        account_kind: "member",
+        scope_kind: "organisation",
+        is_system: false,
+        description: "First org",
+        permissions: [],
+      }),
+      role("01J9Z8Y7X6W5V4T3S2R1Q0P9N5", {
+        name: "Alpha org",
+        account_kind: "member",
+        scope_kind: "organisation",
+        is_system: false,
+        description: "Second org",
+        permissions: [],
+      }),
+    ]);
+    renderAdmin(<RolesScreen />);
+    await screen.findByRole("link", { name: "Alpha platform" });
+    const headers = screen.getAllByRole("button", { name: "Role" });
+    fireEvent.click(headers[0]!);
+    const platformLinks = screen
+      .getAllByRole("link")
+      .map((link) => link.textContent)
+      .filter((name) => name?.includes("platform"));
+    const orgLinks = screen
+      .getAllByRole("link")
+      .map((link) => link.textContent)
+      .filter((name) => name?.includes("org"));
+    expect(platformLinks).toEqual(["Zebra platform", "Alpha platform"]);
+    expect(orgLinks).toEqual(["Alpha org", "Zebra org"]);
+  });
+
   it("says when there are no roles", async () => {
     mockRoles([]);
     renderAdmin(<RolesScreen />);

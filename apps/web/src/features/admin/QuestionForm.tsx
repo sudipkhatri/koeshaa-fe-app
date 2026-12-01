@@ -13,7 +13,7 @@ import { useMessages } from "@/lib/locale";
 import { AdminTextInput, ApiNote, FieldLabel } from "./admin-ui";
 import { useCreateQuestion } from "./content-new-api";
 import { questionSchema, type QuestionValues } from "./content-new-schemas";
-import { StatusPill } from "./DataTable";
+import { StatusPill } from "@/components/ui/StatusPill";
 
 const FORM_ID = "add-question";
 

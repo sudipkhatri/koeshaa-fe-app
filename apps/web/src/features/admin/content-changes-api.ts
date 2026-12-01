@@ -32,6 +32,7 @@ function readPage(
 export const changeKeys = {
   list: (status: string, kind: string, limit: number, offset: number) =>
     ["admin", "content", "changes", status, kind, limit, offset] as const,
+  one: (changeId: string) => ["admin", "content", "changes", "one", changeId] as const,
 };
 
 export function useChanges(
@@ -55,6 +56,20 @@ export function useChanges(
         },
       });
       return readPage(data);
+    },
+  });
+}
+
+export function useChange(changeId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: changeKeys.one(changeId),
+    enabled,
+    staleTime: LIST_STALE_MS,
+    queryFn: async (): Promise<Change> => {
+      const { data } = await api.GET("/api/v1/content/changes/{change_id}", {
+        params: { path: { change_id: changeId } },
+      });
+      return requireData(data);
     },
   });
 }

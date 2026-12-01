@@ -96,7 +96,11 @@ function SchoolFrame({ children }: { children: ReactNode }) {
           />
         ) : null}
         <Suspense fallback={null}>
-          <SchoolChrome onClose={closeMenu} onSignOut={() => void session.signOut()} />
+          <SchoolChrome
+            onClose={closeMenu}
+            onSignOut={() => void session.signOut()}
+            onSignOutEverywhere={() => session.signOutEverywhere()}
+          />
         </Suspense>
         <div className="flex min-h-dvh min-w-0 flex-col md:pl-60">{children}</div>
       </div>
@@ -104,7 +108,15 @@ function SchoolFrame({ children }: { children: ReactNode }) {
   );
 }
 
-function SchoolChrome({ onClose, onSignOut }: { onClose: () => void; onSignOut: () => void }) {
+function SchoolChrome({
+  onClose,
+  onSignOut,
+  onSignOutEverywhere,
+}: {
+  onClose: () => void;
+  onSignOut: () => void;
+  onSignOutEverywhere: () => Promise<unknown>;
+}) {
   const params = useParams<{ organisationId?: string }>();
   const organisationId = params.organisationId;
   const { menuOpen } = useSchoolShell();
@@ -117,6 +129,7 @@ function SchoolChrome({ onClose, onSignOut }: { onClose: () => void; onSignOut: 
       organisationId={organisationId}
       school={school}
       onSignOut={onSignOut}
+      onSignOutEverywhere={onSignOutEverywhere}
       menuOpen={menuOpen}
       onClose={onClose}
     />

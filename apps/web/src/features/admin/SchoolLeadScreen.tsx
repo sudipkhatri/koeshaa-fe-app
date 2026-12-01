@@ -10,12 +10,12 @@ import { useMessages } from "@/lib/locale";
 import { AdminButton, AdminButtonLink } from "./admin-ui";
 import { AdminPage } from "./AdminPage";
 import { useSchoolLead, useUpdateSchoolLead } from "./api";
-import { StatusPill } from "./DataTable";
+import { StatusPill } from "@/components/ui/StatusPill";
 import { useCreateSchoolFromLead } from "./lead-detail-api";
 import { LeadEnquiry, LeadNextSteps } from "./LeadEnquiry";
 import { LeadHandling, LeadHistory } from "./LeadHandling";
 import { QueryGate } from "./QueryGate";
-import { leadTone } from "./SchoolLeadsScreen";
+import { leadTone } from "./school-leads-columns";
 import { leadIdSchema } from "./schemas";
 
 type SchoolLead = components["schemas"]["SchoolLeadRead"];

@@ -52,6 +52,19 @@ export async function signOutRequest(): Promise<void> {
   }
 }
 
+/** Clears the local session either way; returns whether the server confirmed every device. */
+export async function signOutEverywhereRequest(): Promise<boolean> {
+  let confirmed = true;
+  try {
+    await api.POST("/api/v1/auth/sign-out-everywhere");
+  } catch {
+    confirmed = false;
+  } finally {
+    setAccessToken(null);
+  }
+  return confirmed;
+}
+
 export type CodeSent = components["schemas"]["CodeSentRead"];
 
 export async function requestResetCode(identifier: string): Promise<CodeSent> {

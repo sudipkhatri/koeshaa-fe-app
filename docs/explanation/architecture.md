@@ -12,4 +12,6 @@ apps/mobile┘                     ├─ packages/i18n        (Nepali, English)
 - **Packages** hold everything both apps need to agree on. Screens are not shared ([ADR 0001](../adr/0001-monorepo-web-and-mobile.md)).
 - **Backend contract**: the OpenAPI snapshot in `packages/api-client` ([ADR 0002](../adr/0002-generated-api-client.md)).
 
-Inside each app, routes live in `src/app/` and only compose feature code from `src/features/<feature>/`; see the [architecture standard](../.claude/skills/frontend-standards/references/architecture.md).
+Inside each app, routes live in `src/app/` and only compose feature code from `src/features/<feature>/`; see the [architecture standard](../../.claude/skills/frontend-standards/references/architecture.md).
+
+**Web UI layers:** `components/ui` holds primitives and composed patterns (including TanStack-backed data tables). Features own screens, column defs and Zustand table stores. Server data stays in TanStack Query; session stays in the session provider ([ADR 0006](../adr/0006-web-client-stack-table-state-motion.md)).

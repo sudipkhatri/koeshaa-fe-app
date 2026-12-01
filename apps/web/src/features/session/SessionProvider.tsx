@@ -12,7 +12,7 @@ import {
 
 import { refreshAccessToken, type RestoreResult } from "@/lib/session";
 
-import { signOutRequest } from "./api";
+import { signOutEverywhereRequest, signOutRequest } from "./api";
 
 type SessionStatus = "restoring" | RestoreResult;
 
@@ -20,6 +20,8 @@ interface SessionValue {
   status: SessionStatus;
   markSignedIn: () => void;
   signOut: () => Promise<void>;
+  /** Clears this browser either way; false when the server did not confirm other devices. */
+  signOutEverywhere: () => Promise<boolean>;
   restore: () => void;
 }
 
@@ -48,9 +50,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     await signOutRequest();
     setStatus("signedOut");
   }, []);
+  const signOutEverywhere = useCallback(async () => {
+    const confirmed = await signOutEverywhereRequest();
+    setStatus("signedOut");
+    return confirmed;
+  }, []);
   const value = useMemo(
-    () => ({ status, markSignedIn, signOut, restore }),
-    [status, markSignedIn, signOut, restore],
+    () => ({ status, markSignedIn, signOut, signOutEverywhere, restore }),
+    [status, markSignedIn, signOut, signOutEverywhere, restore],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

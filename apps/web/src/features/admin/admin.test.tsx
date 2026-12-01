@@ -88,6 +88,10 @@ describe("admin session", () => {
         }),
       ),
       http.post(`${API}/api/v1/auth/sign-out`, () => HttpResponse.json({ success: true })),
+      http.post(
+        `${API}/api/v1/auth/sign-out-everywhere`,
+        () => new HttpResponse(null, { status: 204 }),
+      ),
     );
     render(
       <AdminApp>
@@ -108,8 +112,82 @@ describe("admin session", () => {
     expect(await screen.findByRole("button", { name: /Bina Karki/ })).toBeTruthy();
     expect(screen.queryByRole("menuitem", { name: "Sign out" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Account options/ }));
+    expect(await screen.findByRole("menuitem", { name: "Sign out of all devices" })).toBeTruthy();
     fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out" }));
     expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeTruthy();
+  });
+
+  it("signs out of every device from the account menu", async () => {
+    let everywhere = 0;
+    server.use(
+      http.post(`${API}/api/v1/auth/refresh`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            access_token: "access-1",
+            token_type: "bearer",
+            expires_in: 900,
+            session_id: LEAD_ID,
+          },
+        }),
+      ),
+      http.get(`${API}/api/v1/me`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            user: {
+              id: LEAD_ID,
+              account_kind: "staff",
+              status: "active",
+              name: "Bina Karki",
+              date_of_birth: null,
+              dob_source: null,
+              source: "staff",
+              locale: "en",
+              mfa_required: false,
+              under_13: null,
+              identifiers: [],
+            },
+          },
+        }),
+      ),
+      http.get(`${API}/api/v1/admin/school-leads`, () => page([])),
+      http.get(`${API}/api/v1/notifications/admin/deliveries`, () => page([])),
+      http.get(`${API}/api/v1/enrollment/change-requests`, () =>
+        HttpResponse.json({
+          success: true,
+          data: [],
+          meta: { pagination: { limit: 1, offset: 0, total: 0 } },
+        }),
+      ),
+      http.get(`${API}/api/v1/rbac/users/${LEAD_ID}`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            user_id: LEAD_ID,
+            account_kind: "staff",
+            status: "active",
+            roles: [],
+            direct_permissions: [],
+            effective_platform: [],
+            effective_by_organisation: {},
+          },
+        }),
+      ),
+      http.post(`${API}/api/v1/auth/sign-out-everywhere`, () => {
+        everywhere += 1;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    render(
+      <AdminApp>
+        <AdminPage title="Overview">body</AdminPage>
+      </AdminApp>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: /Account options/ }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out of all devices" }));
+    expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeTruthy();
+    expect(everywhere).toBe(1);
   });
 });
 

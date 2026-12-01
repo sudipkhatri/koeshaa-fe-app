@@ -7,6 +7,7 @@ import { API, server } from "@/test/server";
 
 import { renderAdmin } from "./admin-test-utils";
 import { SettingsScreen } from "./SettingsScreen";
+import { useSettingsTableStore } from "./settings-table-store";
 
 function setting(key: string, description: string, value: number, updatedAt: string | null) {
   return {
@@ -27,7 +28,10 @@ function names(): string[] {
 }
 
 describe("admin settings list", () => {
-  beforeEach(() => setAccessToken("access-1"));
+  beforeEach(() => {
+    setAccessToken("access-1");
+    useSettingsTableStore.getState().reset();
+  });
   afterEach(() => setAccessToken(null));
 
   it("sorts by key, searches the words, and has no pages", async () => {

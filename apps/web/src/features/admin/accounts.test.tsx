@@ -1,11 +1,12 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { API, server } from "@/test/server";
 
 import { LEAD_ID, page, renderAdmin } from "./admin-test-utils";
 import { AccountsScreen } from "./AccountsScreen";
+import { useAccountsTableStore } from "./accounts-table-store";
 
 const LIST = `${API}/api/v1/users`;
 const DUPLICATES = `${API}/api/v1/users/duplicates`;
@@ -43,6 +44,8 @@ function mockLists() {
 }
 
 describe("admin accounts", () => {
+  beforeEach(() => useAccountsTableStore.getState().reset());
+
   it("lists an account and explains that capacity is not stored", async () => {
     server.use(
       http.get(DUPLICATES, () => page([{ id: OTHER_ID }], "more")),
@@ -111,6 +114,19 @@ describe("admin accounts", () => {
     expect(await screen.findByText("Enter a Nepal mobile number.")).toBeTruthy();
     expect(screen.getByLabelText("Phone number")).toHaveProperty("value", "123");
     expect(screen.getByRole("link", { name: "Sita Shrestha" })).toBeTruthy();
+  });
+
+  it("keeps the search row top-aligned when an email is invalid", async () => {
+    mockLists();
+    renderAdmin(<AccountsScreen />);
+    expect(await screen.findByRole("link", { name: "Sita Shrestha" })).toBeTruthy();
+    choose("Find by", "Email");
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "not-an-email" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(await screen.findByText("Enter an email address.")).toBeTruthy();
+    const form = screen.getByLabelText("Email").closest("form");
+    expect(form?.className).toContain("items-start");
+    expect(screen.getByLabelText("Email")).toHaveProperty("value", "not-an-email");
   });
 
   it("sorts the current page by name", async () => {

@@ -4,8 +4,9 @@ import { useId, type ReactNode } from "react";
 
 import { useMessages } from "@/lib/locale";
 
-import { AdminIcon } from "./AdminIcon";
-import { AdminButton } from "./admin-ui";
+import { Button } from "../Button";
+
+import { ROW_CHOICES, type RowChoice } from "./types";
 
 function pageWindow(index: number, count: number): number[] {
   const width = 5;
@@ -14,13 +15,29 @@ function pageWindow(index: number, count: number): number[] {
   return Array.from({ length: Math.max(0, end - start) }, (_, step) => start + step);
 }
 
-export const ROW_CHOICES = [20, 50, 100] as const;
-export type RowChoice = (typeof ROW_CHOICES)[number];
+function Chevron({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      className="size-3.25 shrink-0"
+    >
+      <path
+        d={direction === "left" ? "M7.5 2.5 4 6l3.5 3.5" : "M4.5 2.5 8 6l-3.5 3.5"}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 export function TablePager({
   shown,
-  rows,
-  onRows,
+  pageSize,
+  onPageSize,
   hasPrevious,
   hasNext,
   pending,
@@ -32,21 +49,20 @@ export function TablePager({
   onPage,
 }: {
   shown: number;
-  rows: RowChoice;
-  onRows: (rows: RowChoice) => void;
+  pageSize: RowChoice;
+  onPageSize: (pageSize: RowChoice) => void;
   hasPrevious: boolean;
   hasNext: boolean;
   pending: boolean;
   onPrevious: () => void;
   onNext: () => void;
   summary?: ReactNode;
-  /** Zero-based page, with `pageCount`, draws numbered pages. */
   pageIndex?: number;
   pageCount?: number;
   onPage?: (pageIndex: number) => void;
 }) {
   const { translate } = useMessages();
-  const rowsId = useId();
+  const pageSizeId = useId();
   const [before, after] = translate("admin.showing", { count: "\u0000" }).split("\u0000");
   return (
     <div className="flex flex-wrap items-center gap-3 border-t border-admin-rule px-4.5 py-3">
@@ -57,13 +73,13 @@ export function TablePager({
           {after}
         </p>
       )}
-      <label htmlFor={rowsId} className="flex items-center gap-2 text-caption text-admin-soft">
+      <label htmlFor={pageSizeId} className="flex items-center gap-2 text-caption text-admin-soft">
         {translate("admin.rows")}
         <select
-          id={rowsId}
+          id={pageSizeId}
           aria-label={translate("admin.rowsPerPage")}
-          value={rows}
-          onChange={(event) => onRows(Number(event.target.value) as RowChoice)}
+          value={pageSize}
+          onChange={(event) => onPageSize(Number(event.target.value) as RowChoice)}
           className="min-h-12 cursor-pointer rounded-lg border border-admin-border bg-admin-surface px-2 text-caption text-admin-ink md:h-8 md:min-h-0"
         >
           {ROW_CHOICES.map((choice) => (
@@ -74,36 +90,46 @@ export function TablePager({
         </select>
       </label>
       <nav aria-label={translate("admin.pages")} className="ml-auto flex items-center gap-1">
-        <AdminButton tone="quiet" size="sm" disabled={!hasPrevious || pending} onClick={onPrevious}>
-          <AdminIcon name="chevronLeft" className="size-3.25" strokeWidth={1.8} />
+        <Button
+          tone="quiet"
+          className="min-h-8 gap-1 px-2.5 text-caption"
+          disabled={!hasPrevious || pending}
+          onClick={onPrevious}
+        >
+          <Chevron direction="left" />
           {pageCount === undefined ? (
             translate("admin.previous")
           ) : (
             <span className="sr-only">{translate("admin.previous")}</span>
           )}
-        </AdminButton>
+        </Button>
         {pageCount !== undefined && onPage
           ? pageWindow(pageIndex, pageCount).map((page) => (
-              <AdminButton
+              <Button
                 key={page}
                 tone={page === pageIndex ? "primary" : "quiet"}
-                size="sm"
+                className="min-h-8 px-2.5 text-caption"
                 aria-current={page === pageIndex ? "page" : undefined}
                 disabled={pending}
                 onClick={() => onPage(page)}
               >
                 {page + 1}
-              </AdminButton>
+              </Button>
             ))
           : null}
-        <AdminButton tone="quiet" size="sm" disabled={!hasNext || pending} onClick={onNext}>
+        <Button
+          tone="quiet"
+          className="min-h-8 gap-1 px-2.5 text-caption"
+          disabled={!hasNext || pending}
+          onClick={onNext}
+        >
           {pageCount === undefined ? (
             translate("admin.next")
           ) : (
             <span className="sr-only">{translate("admin.next")}</span>
           )}
-          <AdminIcon name="chevronRight" className="size-3.25" strokeWidth={1.8} />
-        </AdminButton>
+          <Chevron direction="right" />
+        </Button>
       </nav>
     </div>
   );

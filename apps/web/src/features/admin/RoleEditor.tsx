@@ -7,7 +7,7 @@ import { errorMessage, formatRetryTime } from "@/lib/errors";
 import { useMessages } from "@/lib/locale";
 
 import { AdminButton, AdminTextInput, ApiNote, FieldLabel } from "./admin-ui";
-import { StatusPill } from "./DataTable";
+import { StatusPill } from "@/components/ui/StatusPill";
 import { useDeleteRole, useUpdateRole } from "./rbac-api";
 
 type Role = components["schemas"]["RoleRead"];

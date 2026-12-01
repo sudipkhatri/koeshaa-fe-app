@@ -9,7 +9,7 @@ import { errorMessage, formatRetryTime } from "@/lib/errors";
 import { useMessages } from "@/lib/locale";
 
 import { AdminButton } from "./admin-ui";
-import { StatusPill } from "./DataTable";
+import { StatusPill } from "@/components/ui/StatusPill";
 import { formatDay } from "./format";
 import {
   poolChange,

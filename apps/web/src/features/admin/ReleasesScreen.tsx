@@ -11,7 +11,7 @@ import { AdminButton, ApiNote, ApiTag } from "./admin-ui";
 import { AdminPage } from "./AdminPage";
 import { useSubjectReleases } from "./content-api";
 import { useAcademicYears, useGradeLevels } from "./curriculum-api";
-import { StatusPill } from "./DataTable";
+import { StatusPill } from "@/components/ui/StatusPill";
 import { formatDay } from "./format";
 import { QueryGate } from "./QueryGate";
 import {

@@ -1,17 +1,18 @@
 "use client";
 
 import type { components } from "@keoshaa/api-client";
+import { useTable } from "@tanstack/react-table";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
+import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
 import { AdminButtonLink, ApiTag, Panel } from "./admin-ui";
 import { AdminIcon } from "./AdminIcon";
 import { AdminPage } from "./AdminPage";
 import { flattenPages, useDeliveries, useSchoolLeads } from "./api";
-import { BodyRow, ColumnCell, ColumnHead, DataTable, HeadRow, StatusPill } from "./DataTable";
-import { formatWait } from "./format";
+import { homeLeadsColumns, type HomeLeadRow } from "./home-leads-columns";
 import { CountCard } from "./OverviewCards";
 import { useOrganisations } from "./organisations-api";
 import { QueryGate } from "./QueryGate";
@@ -19,6 +20,8 @@ import { QueryGate } from "./QueryGate";
 type Lead = components["schemas"]["SchoolLeadRead"];
 type Delivery = components["schemas"]["DeliveryRead"];
 type Translate = ReturnType<typeof useMessages>["translate"];
+
+const emptyLeads: HomeLeadRow[] = [];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -128,38 +131,16 @@ export function AdminHomeScreen() {
 
 function LeadsToCall({ leads, translate }: { leads: Lead[]; translate: Translate }) {
   const { locale } = useMessages();
+  const columns = useMemo(() => homeLeadsColumns({ locale, translate }), [locale, translate]);
+  const table = useTable({
+    features: dataTableFeatures,
+    data: leads.length === 0 ? emptyLeads : leads,
+    columns,
+    getRowId: (row) => row.id,
+  });
   return (
     <div className="-mb-px">
-      <DataTable minWidth="min-w-110" bare>
-        <HeadRow>
-          <ColumnHead>{translate("admin.school")}</ColumnHead>
-          <ColumnHead>{translate("admin.status")}</ColumnHead>
-          <ColumnHead align="right">{translate("admin.waiting")}</ColumnHead>
-        </HeadRow>
-        <tbody>
-          {leads.map((lead) => (
-            <BodyRow key={lead.id}>
-              <ColumnCell compact>
-                <Link
-                  className="font-medium text-primary underline hover:text-primary-pressed"
-                  href={`/admin/school-leads/${lead.id}`}
-                >
-                  {lead.school_name}
-                </Link>
-                <span className="block text-caption text-admin-soft">{lead.contact_name}</span>
-              </ColumnCell>
-              <ColumnCell compact>
-                <StatusPill tone={lead.status === "contacted" ? "sky" : "primary"}>
-                  {translate(`admin.leadStatus.${lead.status}`)}
-                </StatusPill>
-              </ColumnCell>
-              <ColumnCell compact align="right" muted>
-                {formatWait(lead.created_at, locale)}
-              </ColumnCell>
-            </BodyRow>
-          ))}
-        </tbody>
-      </DataTable>
+      <DataTable table={table} minWidth="min-w-110" bare />
     </div>
   );
 }

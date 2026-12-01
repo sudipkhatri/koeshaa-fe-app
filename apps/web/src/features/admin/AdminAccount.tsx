@@ -1,14 +1,24 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 
+import { AccountSignOutMenu } from "@/features/session/AccountSignOutMenu";
+import { useDismissibleMenu } from "@/features/session/useDismissibleMenu";
 import { useMessages } from "@/lib/locale";
 
 import { useAccount } from "./api";
 import { initials } from "./nav-counts";
 import { roleLabel, usePrimaryRole } from "./shell-api";
 
-export function AdminAccount({ compact, onSignOut }: { compact: boolean; onSignOut: () => void }) {
+export function AdminAccount({
+  compact,
+  onSignOut,
+  onSignOutEverywhere,
+}: {
+  compact: boolean;
+  onSignOut: () => void;
+  onSignOutEverywhere: () => Promise<unknown>;
+}) {
   const { translate } = useMessages();
   const account = useAccount();
   const user = account.data?.user;
@@ -16,29 +26,14 @@ export function AdminAccount({ compact, onSignOut }: { compact: boolean; onSignO
   const name = user?.name ?? "";
   const roleText = role.data ? roleLabel(role.data) : "";
   const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const itemRef = useRef<HTMLButtonElement>(null);
-
+  useDismissibleMenu(open, close, rootRef, triggerRef);
   useEffect(() => {
-    if (!open) return;
-    itemRef.current?.focus();
-    function onPointer(event: MouseEvent) {
-      const target = event.target;
-      if (target instanceof Node && !rootRef.current?.contains(target)) setOpen(false);
-    }
-    function onKey(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      triggerRef.current?.focus();
-    }
-    document.addEventListener("mousedown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
+    if (open) itemRef.current?.focus();
   }, [open]);
 
   const avatar = (
@@ -79,17 +74,13 @@ export function AdminAccount({ compact, onSignOut }: { compact: boolean; onSignO
           id={menuId}
           role="menu"
           aria-label={translate("admin.accountOptions")}
-          className="absolute bottom-0 left-full z-40 ml-3 w-52 rounded-xl border border-admin-border bg-admin-surface p-1 shadow-card"
+          className="absolute bottom-0 left-full z-40 ml-3 w-56 rounded-xl border border-admin-border bg-admin-surface p-1 shadow-card"
         >
-          <button
-            ref={itemRef}
-            type="button"
-            role="menuitem"
-            onClick={onSignOut}
-            className="flex min-h-12 w-full cursor-pointer items-center rounded-lg px-3 text-left text-small font-semibold text-admin-ink hover:bg-admin-page focus-visible:outline-2 focus-visible:outline-primary md:min-h-9"
-          >
-            {translate("common.signOut")}
-          </button>
+          <AccountSignOutMenu
+            firstItemRef={itemRef}
+            onSignOut={onSignOut}
+            onSignOutEverywhere={onSignOutEverywhere}
+          />
         </div>
       ) : null}
     </div>

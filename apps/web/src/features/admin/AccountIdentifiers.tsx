@@ -3,29 +3,22 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { components } from "@keoshaa/api-client";
 import { normaliseIdentifier, normalisePhone } from "@keoshaa/core";
-import { useState } from "react";
+import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
+import { useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { ChoiceField } from "@/components/ui/ChoiceField";
+import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
 import { recordFormFailure, fieldText } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
 
 import { identifierAddSchema, type IdentifierAddValues } from "./account-schemas";
 import { useAddIdentifier, useRemoveIdentifier } from "./account-detail-api";
+import { accountIdentifiersColumns, type IdentifierRow } from "./account-identifiers-columns";
 import { AdminButton, AdminTextInput } from "./admin-ui";
-import { BodyRow, ColumnCell, ColumnHead, DataTable, HeadRow, StatusPill } from "./DataTable";
-import { formatDay, formatPhone } from "./format";
 
 type User = components["schemas"]["UserRead"];
-type Identifier = components["schemas"]["IdentifierRead"];
 const KINDS = ["phone", "email", "username", "google"] as const;
-
-const kindTone = {
-  phone: "primary",
-  email: "sky",
-  username: "quiet",
-  google: "quiet",
-} as const;
 
 const identifierError = {
   phone: "admin.invalidPhone",
@@ -33,6 +26,8 @@ const identifierError = {
   username: "admin.invalidUsername",
   google: "admin.identifierRequired",
 } as const;
+
+const emptyIdentifiers: IdentifierRow[] = [];
 
 function normalised(kind: IdentifierAddValues["kind"], raw: string): string | null {
   if (kind === "google") return raw.trim() || null;
@@ -44,8 +39,33 @@ function normalised(kind: IdentifierAddValues["kind"], raw: string): string | nu
 export function AccountIdentifiers({ user }: { user: User }) {
   const { locale, translate } = useMessages();
   const [adding, setAdding] = useState(false);
+  const [sorting, setSorting] = useState<SortingState>([]);
   const remove = useRemoveIdentifier(user.id);
   const last = user.identifiers.length <= 1;
+  const rows = user.identifiers.length === 0 ? emptyIdentifiers : user.identifiers;
+
+  const columns = useMemo(
+    () =>
+      accountIdentifiersColumns({
+        locale,
+        translate,
+        last,
+        removingId: remove.isPending ? (remove.variables ?? null) : null,
+        onRemove: (id) => void remove.mutate(id),
+      }),
+    [last, locale, remove, translate],
+  );
+
+  const table = useTable({
+    features: dataTableFeatures,
+    data: rows,
+    columns,
+    state: { sorting },
+    onSortingChange: (updater: Updater<SortingState>) => {
+      setSorting(typeof updater === "function" ? updater(sorting) : updater);
+    },
+    getRowId: (row) => row.id,
+  });
 
   return (
     <section className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
@@ -55,83 +75,9 @@ export function AccountIdentifiers({ user }: { user: User }) {
           {translate("admin.add")}
         </AdminButton>
       </div>
-      <DataTable bare minWidth="min-w-150" roomy>
-        <HeadRow>
-          <ColumnHead>{translate("admin.kind")}</ColumnHead>
-          <ColumnHead>{translate("admin.value")}</ColumnHead>
-          <ColumnHead>{translate("admin.verified")}</ColumnHead>
-          <ColumnHead align="right">
-            <span className="sr-only">{translate("admin.actions")}</span>
-          </ColumnHead>
-        </HeadRow>
-        <tbody>
-          {user.identifiers.map((item) => (
-            <IdentifierRow
-              key={item.id}
-              item={item}
-              last={last}
-              pending={remove.isPending && remove.variables === item.id}
-              onRemove={() => void remove.mutate(item.id)}
-              locale={locale}
-            />
-          ))}
-        </tbody>
-      </DataTable>
+      <DataTable table={table} bare minWidth="min-w-150" roomy />
       {adding ? <AddIdentifier userId={user.id} onDone={() => setAdding(false)} /> : null}
     </section>
-  );
-}
-
-function IdentifierRow({
-  item,
-  last,
-  pending,
-  onRemove,
-  locale,
-}: {
-  item: Identifier;
-  last: boolean;
-  pending: boolean;
-  onRemove: () => void;
-  locale: "en" | "ne";
-}) {
-  const { translate } = useMessages();
-  return (
-    <BodyRow>
-      <ColumnCell>
-        <StatusPill tone={kindTone[item.kind]}>
-          {translate(`admin.findByOption.${item.kind}`)}
-        </StatusPill>
-      </ColumnCell>
-      <ColumnCell>
-        <span
-          className={
-            item.kind === "phone" ? "font-medium tabular-nums" : "text-caption font-medium"
-          }
-        >
-          {item.kind === "phone" ? formatPhone(item.value) : item.value}
-        </span>
-      </ColumnCell>
-      <ColumnCell muted={!item.verified_at}>
-        {item.verified_at ? (
-          <span className="text-on-success-tint">{formatDay(item.verified_at, locale)}</span>
-        ) : (
-          "—"
-        )}
-      </ColumnCell>
-      <ColumnCell align="right">
-        <AdminButton
-          type="button"
-          tone={last ? "quiet" : "dangerQuiet"}
-          size="sm"
-          disabled={last}
-          pending={pending}
-          onClick={onRemove}
-        >
-          {translate(last ? "admin.lastOne" : "admin.remove")}
-        </AdminButton>
-      </ColumnCell>
-    </BodyRow>
   );
 }
 

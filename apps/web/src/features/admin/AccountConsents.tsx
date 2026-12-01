@@ -1,28 +1,46 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { components } from "@keoshaa/api-client";
-import { useState } from "react";
+import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
+import { useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { ChoiceField } from "@/components/ui/ChoiceField";
+import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
 import { recordFormFailure, fieldText } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
 
 import { consentSchema, type ConsentValues } from "./account-schemas";
-import { useAdminUser, useConsents, useRecordConsent } from "./account-detail-api";
+import { useConsents, useRecordConsent } from "./account-detail-api";
+import { accountConsentsColumns, type ConsentRow } from "./account-consents-columns";
 import { AdminButton, AdminTextInput } from "./admin-ui";
-import { BodyRow, ColumnCell, ColumnHead, DataTable, HeadRow, StatusPill } from "./DataTable";
-import { formatDay } from "./format";
 import { QueryGate } from "./QueryGate";
 
-type Consent = components["schemas"]["ConsentRead"];
+const emptyConsents: ConsentRow[] = [];
+const initialSorting: SortingState = [{ id: "given_at", desc: true }];
 
 export function AccountConsents({ userId }: { userId: string }) {
-  const { translate } = useMessages();
+  const { locale, translate } = useMessages();
   const consents = useConsents(userId);
-  const rows = consents.data ?? [];
+  const rows = consents.data ?? emptyConsents;
   const [recording, setRecording] = useState(false);
+  const [sorting, setSorting] = useState<SortingState>(initialSorting);
+
+  const columns = useMemo(
+    () => accountConsentsColumns({ locale, translate, userId }),
+    [locale, translate, userId],
+  );
+
+  const table = useTable({
+    features: dataTableFeatures,
+    data: rows,
+    columns,
+    state: { sorting },
+    onSortingChange: (updater: Updater<SortingState>) => {
+      setSorting(typeof updater === "function" ? updater(sorting) : updater);
+    },
+    getRowId: (row) => `${row.document}-${row.version}-${row.given_at}`,
+  });
 
   return (
     <section className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
@@ -40,61 +58,18 @@ export function AccountConsents({ userId }: { userId: string }) {
         inset
       >
         {rows.length > 0 ? (
-          <DataTable bare minWidth="min-w-160" roomy>
-            <HeadRow>
-              <ColumnHead>{translate("admin.document")}</ColumnHead>
-              <ColumnHead>{translate("admin.version")}</ColumnHead>
-              <ColumnHead>{translate("admin.givenBy")}</ColumnHead>
-              <ColumnHead align="right">{translate("admin.when")}</ColumnHead>
-            </HeadRow>
-            <tbody>
-              {rows.map((row) => (
-                <ConsentRow
-                  key={`${row.document}-${row.version}-${row.given_at}`}
-                  userId={userId}
-                  row={row}
-                />
-              ))}
-            </tbody>
-          </DataTable>
+          <DataTable
+            table={table}
+            bare
+            roomy
+            minWidth="min-w-160"
+            fetching={consents.isFetching && !consents.isLoading}
+          />
         ) : null}
       </QueryGate>
       {recording ? <RecordConsent userId={userId} onDone={() => setRecording(false)} /> : null}
     </section>
   );
-}
-
-function ConsentRow({ userId, row }: { userId: string; row: Consent }) {
-  const { locale, translate } = useMessages();
-  return (
-    <BodyRow>
-      <ColumnCell>
-        <span className="inline-flex flex-wrap items-center gap-1.5 font-medium">
-          {translate(`admin.pageSlug.${row.document}`)}
-          <StatusPill tone={row.current ? "success" : "reward"}>
-            {translate(row.current ? "admin.current" : "admin.superseded")}
-          </StatusPill>
-        </span>
-      </ColumnCell>
-      <ColumnCell muted>
-        <span className="tabular-nums">{row.version}</span>
-      </ColumnCell>
-      <ColumnCell muted>
-        <GivenBy userId={userId} givenBy={row.given_by} />
-      </ColumnCell>
-      <ColumnCell align="right" muted>
-        {formatDay(row.given_at, locale)}
-      </ColumnCell>
-    </BodyRow>
-  );
-}
-
-function GivenBy({ userId, givenBy }: { userId: string; givenBy: string }) {
-  const { translate } = useMessages();
-  const person = useAdminUser(givenBy);
-  const name = person.data?.name ?? givenBy;
-  if (givenBy === userId) return name;
-  return translate("admin.consentBy", { name });
 }
 
 function RecordConsent({ userId, onDone }: { userId: string; onDone: () => void }) {

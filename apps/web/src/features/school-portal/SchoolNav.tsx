@@ -3,8 +3,10 @@
 import type { MessageKey } from "@keoshaa/i18n";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 
+import { AccountSignOutMenu } from "@/features/session/AccountSignOutMenu";
+import { useDismissibleMenu } from "@/features/session/useDismissibleMenu";
 import { useMessages } from "@/lib/locale";
 
 import { SchoolIcon, type SchoolIconName } from "./SchoolIcons";
@@ -43,12 +45,14 @@ export function SchoolNav({
   organisationId,
   school,
   onSignOut,
+  onSignOutEverywhere,
   menuOpen,
   onClose,
 }: {
   organisationId: string;
   school: MySchool;
   onSignOut: () => void;
+  onSignOutEverywhere: () => Promise<unknown>;
   menuOpen: boolean;
   onClose: () => void;
 }) {
@@ -114,38 +118,32 @@ export function SchoolNav({
           <li key={item.href}>{link(item)}</li>
         ))}
       </ul>
-      <AccountFooter onSignOut={onSignOut} />
+      <AccountFooter onSignOut={onSignOut} onSignOutEverywhere={onSignOutEverywhere} />
     </nav>
   );
 }
 
-function AccountFooter({ onSignOut }: { onSignOut: () => void }) {
+function AccountFooter({
+  onSignOut,
+  onSignOutEverywhere,
+}: {
+  onSignOut: () => void;
+  onSignOutEverywhere: () => Promise<unknown>;
+}) {
   const { translate } = useMessages();
   const me = useMe();
   const name = me.data?.user.name ?? "";
   const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    function onPointer(event: MouseEvent) {
-      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) setOpen(false);
-    }
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("mousedown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  useDismissibleMenu(open, close, rootRef, triggerRef);
 
   return (
     <div ref={rootRef} className="relative mt-auto border-t border-admin-rule pt-4">
       <button
+        ref={triggerRef}
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
@@ -169,16 +167,10 @@ function AccountFooter({ onSignOut }: { onSignOut: () => void }) {
         <div
           id={menuId}
           role="menu"
-          className="absolute bottom-0 left-full z-40 ml-3 w-52 rounded-xl border border-admin-border bg-admin-surface p-1 shadow-card"
+          aria-label={translate("school.accountOptions")}
+          className="absolute bottom-0 left-full z-40 ml-3 w-56 rounded-xl border border-admin-border bg-admin-surface p-1 shadow-card"
         >
-          <button
-            type="button"
-            role="menuitem"
-            onClick={onSignOut}
-            className="flex min-h-12 w-full cursor-pointer items-center rounded-lg px-3 text-left text-small font-semibold md:min-h-9"
-          >
-            {translate("common.signOut")}
-          </button>
+          <AccountSignOutMenu onSignOut={onSignOut} onSignOutEverywhere={onSignOutEverywhere} />
         </div>
       ) : null}
     </div>

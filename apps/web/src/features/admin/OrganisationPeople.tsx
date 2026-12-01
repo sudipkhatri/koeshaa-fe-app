@@ -1,28 +1,24 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { MessageKey } from "@keoshaa/i18n";
-import { useState } from "react";
+import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
+import { useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { ChoiceField } from "@/components/ui/ChoiceField";
-import { errorMessage, formatRetryTime } from "@/lib/errors";
+import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
 import { recordFormFailure, fieldText } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
 
 import { AdminButton, AdminTextInput } from "./admin-ui";
 import { flattenPages } from "./api";
-import { BodyRow, ColumnCell, ColumnHead, DataTable, HeadRow, StatusPill } from "./DataTable";
-import { formatDay } from "./format";
-import { LoadMore, QueryGate } from "./QueryGate";
 import {
-  lookupAccount,
-  useAddMember,
-  useMembers,
-  useRemoveMember,
-  type Member,
-} from "./organisations-api";
+  organisationPeopleColumns,
+  type OrganisationMemberRow,
+} from "./organisation-people-columns";
+import { LoadMore, QueryGate } from "./QueryGate";
+import { lookupAccount, useAddMember, useMembers } from "./organisations-api";
 
 const ROLES = ["school_admin", "school_staff"] as const;
 
@@ -34,18 +30,31 @@ const addSchema = z.object({
 
 type AddValues = z.infer<typeof addSchema>;
 
-function roleLabel(role: string, translate: (key: MessageKey) => string): string {
-  if (role === "school_admin" || role === "school_staff") {
-    return translate(`admin.memberRole.${role}`);
-  }
-  return role;
-}
+const emptyMembers: OrganisationMemberRow[] = [];
+const initialSorting: SortingState = [{ id: "joined_at", desc: true }];
 
 export function OrganisationPeople({ organisationId }: { organisationId: string }) {
-  const { translate } = useMessages();
+  const { locale, translate } = useMessages();
   const [adding, setAdding] = useState(false);
+  const [sorting, setSorting] = useState<SortingState>(initialSorting);
   const members = useMembers(organisationId, true);
   const rows = flattenPages(members.data);
+
+  const columns = useMemo(
+    () => organisationPeopleColumns({ locale, translate, organisationId }),
+    [locale, organisationId, translate],
+  );
+
+  const table = useTable({
+    features: dataTableFeatures,
+    data: rows.length === 0 ? emptyMembers : rows,
+    columns,
+    state: { sorting },
+    onSortingChange: (updater: Updater<SortingState>) => {
+      setSorting(typeof updater === "function" ? updater(sorting) : updater);
+    },
+    getRowId: (row) => row.user_id,
+  });
 
   return (
     <section
@@ -68,21 +77,13 @@ export function OrganisationPeople({ organisationId }: { organisationId: string 
         emptyMessage="admin.emptyPeopleBody"
         inset
       >
-        <DataTable bare roomy minWidth="min-w-140">
-          <HeadRow>
-            <ColumnHead sort="none">{translate("admin.name")}</ColumnHead>
-            <ColumnHead>{translate("admin.role")}</ColumnHead>
-            <ColumnHead>{translate("admin.titleLabel")}</ColumnHead>
-            <ColumnHead align="right" sort="descending">
-              {translate("admin.joined")}
-            </ColumnHead>
-          </HeadRow>
-          <tbody>
-            {rows.map((member) => (
-              <MemberRow key={member.user_id} organisationId={organisationId} member={member} />
-            ))}
-          </tbody>
-        </DataTable>
+        <DataTable
+          table={table}
+          bare
+          roomy
+          minWidth="min-w-140"
+          fetching={members.isFetching && !members.isLoading}
+        />
         <LoadMore
           hasNextPage={members.hasNextPage}
           pending={members.isFetchingNextPage}
@@ -91,46 +92,6 @@ export function OrganisationPeople({ organisationId }: { organisationId: string 
       </QueryGate>
       <p className="px-6 pt-3 pb-4 text-caption text-admin-soft">{translate("admin.peopleNote")}</p>
     </section>
-  );
-}
-
-function MemberRow({ organisationId, member }: { organisationId: string; member: Member }) {
-  const { locale, translate } = useMessages();
-  const remove = useRemoveMember(organisationId);
-  return (
-    <BodyRow>
-      <ColumnCell>
-        <span className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-medium">{member.name}</span>
-          <AdminButton
-            tone="quiet"
-            size="sm"
-            pending={remove.isPending}
-            onClick={() => remove.mutate(member.user_id)}
-          >
-            {translate("admin.remove")}
-          </AdminButton>
-        </span>
-        {remove.error ? (
-          <p role="alert" className="text-micro text-admin-danger">
-            {errorMessage(remove.error, translate, (seconds) => formatRetryTime(seconds, locale))}
-          </p>
-        ) : null}
-      </ColumnCell>
-      <ColumnCell>
-        <span className="flex flex-wrap gap-1">
-          {member.roles.map((role) => (
-            <StatusPill key={role} tone={role === "school_admin" ? "primary" : "quiet"}>
-              {roleLabel(role, translate)}
-            </StatusPill>
-          ))}
-        </span>
-      </ColumnCell>
-      <ColumnCell muted>{member.title || translate("admin.unassigned")}</ColumnCell>
-      <ColumnCell align="right" muted>
-        {formatDay(member.joined_at, locale)}
-      </ColumnCell>
-    </BodyRow>
   );
 }
 

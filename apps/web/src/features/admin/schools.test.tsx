@@ -7,6 +7,7 @@ import { API, server } from "@/test/server";
 
 import { page, renderAdmin } from "./admin-test-utils";
 import { OrganisationsScreen } from "./OrganisationsScreen";
+import { useOrganisationsTableStore } from "./organisations-table-store";
 
 const ORG_ID = "01J9Z8Y7X6W5V4T3S2R1Q0P9N8";
 const OTHER_ID = "01J9Z8Y7X6W5V4T3S2R1Q0P9N9";
@@ -32,6 +33,7 @@ function mySchools(data: unknown[]) {
 describe("admin schools list", () => {
   beforeEach(() => {
     setAccessToken("access-1");
+    useOrganisationsTableStore.getState().reset();
     server.use(mySchools([]));
   });
   afterEach(() => setAccessToken(null));

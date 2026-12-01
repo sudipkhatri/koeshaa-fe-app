@@ -4,6 +4,7 @@ import type { MessageKey } from "@keoshaa/i18n";
 import { useState } from "react";
 
 import { ChoiceField } from "@/components/ui/ChoiceField";
+import { TablePager, type RowChoice } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
 import { AdminIcon } from "./AdminIcon";
@@ -12,7 +13,6 @@ import { ChangeRequestCard } from "./change-request-card";
 import { useChangeRequests, type RequestStatusFilter } from "./change-requests-api";
 import { QueryGate } from "./QueryGate";
 import { useSubmittedRequestCount } from "./shell-api";
-import { TablePager, type RowChoice } from "./TablePager";
 
 const statusLabel: Record<RequestStatusFilter, MessageKey> = {
   submitted: "admin.changeWaiting",
@@ -24,18 +24,18 @@ const statusLabel: Record<RequestStatusFilter, MessageKey> = {
 export function ChangeRequestsScreen() {
   const { translate } = useMessages();
   const [status, setStatus] = useState<RequestStatusFilter>("submitted");
-  const [rows, setRows] = useState<RowChoice>(20);
+  const [pageSize, setPageSize] = useState<RowChoice>(20);
   const [offset, setOffset] = useState(0);
   const [openId, setOpenId] = useState<string | null>(null);
-  const list = useChangeRequests(status, rows, offset);
+  const list = useChangeRequests(status, pageSize, offset);
   const waiting = useSubmittedRequestCount();
   const items = list.data?.items ?? [];
   const total = list.data?.total ?? 0;
   const waitingTotal = waiting.data;
   const start = items.length === 0 ? 0 : offset + 1;
   const end = offset + items.length;
-  const pageCount = total === 0 ? 0 : Math.ceil(total / rows);
-  const pageIndex = Math.floor(offset / rows);
+  const pageCount = total === 0 ? 0 : Math.ceil(total / pageSize);
+  const pageIndex = Math.floor(offset / pageSize);
   const firstSubmitted = items.find((item) => item.status === "submitted")?.id ?? null;
   const expandedId = openId && items.some((item) => item.id === openId) ? openId : firstSubmitted;
 
@@ -95,27 +95,27 @@ export function ChangeRequestsScreen() {
           <div className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
             <TablePager
               shown={items.length}
-              rows={rows}
+              pageSize={pageSize}
               pending={list.isFetching}
               hasPrevious={offset > 0}
               hasNext={end < total}
               pageIndex={pageIndex}
               pageCount={pageCount}
               onPage={(page) => {
-                setOffset(page * rows);
+                setOffset(page * pageSize);
                 setOpenId(null);
               }}
-              onRows={(next) => {
-                setRows(next);
+              onPageSize={(next) => {
+                setPageSize(next);
                 setOffset(0);
                 setOpenId(null);
               }}
               onPrevious={() => {
-                setOffset((current) => Math.max(0, current - rows));
+                setOffset((current) => Math.max(0, current - pageSize));
                 setOpenId(null);
               }}
               onNext={() => {
-                setOffset((current) => current + rows);
+                setOffset((current) => current + pageSize);
                 setOpenId(null);
               }}
               summary={

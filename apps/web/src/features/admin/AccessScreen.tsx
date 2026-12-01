@@ -8,7 +8,7 @@ import { useAdminUser } from "./account-detail-api";
 import { AccessGrants } from "./AccessGrants";
 import { AccessRoles } from "./AccessRoles";
 import { AdminPage } from "./AdminPage";
-import { StatusPill, type PillTone } from "./DataTable";
+import { StatusPill, type PillTone } from "@/components/ui/StatusPill";
 import { useOrganisation } from "./organisations-api";
 import { QueryGate } from "./QueryGate";
 import { useUserAccess } from "./rbac-api";

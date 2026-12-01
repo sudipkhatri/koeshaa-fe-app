@@ -1,11 +1,12 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { API, server } from "@/test/server";
 
 import { LEAD_ID, page, renderAdmin } from "./admin-test-utils";
 import { DeliveriesScreen } from "./DeliveriesScreen";
+import { useDeliveriesTableStore } from "./deliveries-table-store";
 
 const LIST = `${API}/api/v1/notifications/admin/deliveries`;
 const OTHER_ID = "01J9Z8Y7X6W5V4T3S2R1Q0P9N7";
@@ -35,6 +36,8 @@ function choose(label: string, option: string) {
 }
 
 describe("admin deliveries", () => {
+  beforeEach(() => useDeliveriesTableStore.getState().reset());
+
   it("lists a delivery with its channel, masked address and clock time", async () => {
     server.use(
       http.get(LIST, () =>

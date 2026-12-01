@@ -2,8 +2,11 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { components } from "@keoshaa/api-client";
+import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
+import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
 import { StateView } from "@/components/ui/StateView";
 import { recordFormFailure, fieldText } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
@@ -11,14 +14,14 @@ import { useMessages } from "@/lib/locale";
 import { AdminButton, AdminTextInput, ApiNote } from "./admin-ui";
 import { AdminPage } from "./AdminPage";
 import { flattenPages, useSettingHistory, useSettings, useUpdateSetting } from "./api";
-import { BodyRow, ColumnCell, ColumnHead, DataTable, HeadRow } from "./DataTable";
-import { formatWhen } from "./format";
-import { useAccountName } from "./lead-detail-api";
 import { QueryGate, LoadMore } from "./QueryGate";
 import { settingKeySchema, settingValueSchema } from "./schemas";
+import { settingHistoryColumns, type SettingChangeRow } from "./setting-history-columns";
 
 type Setting = components["schemas"]["SettingRead"];
-type Change = components["schemas"]["SettingChangeRead"];
+
+const emptyChanges: SettingChangeRow[] = [];
+const historySorting: SortingState = [{ id: "changed_at", desc: true }];
 
 export function SettingScreen({ settingKey }: { settingKey: string }) {
   const valid = settingKeySchema.safeParse(settingKey).success;
@@ -158,11 +161,23 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 function SettingHistory({ settingKey }: { settingKey: string }) {
-  const { translate } = useMessages();
+  const { locale, translate } = useMessages();
   const history = useSettingHistory(settingKey, true);
-  const changes = [...flattenPages(history.data)].sort(
-    (left, right) => Date.parse(right.changed_at) - Date.parse(left.changed_at),
-  );
+  const changes = flattenPages(history.data);
+  const [sorting, setSorting] = useState<SortingState>(historySorting);
+
+  const columns = useMemo(() => settingHistoryColumns({ locale, translate }), [locale, translate]);
+
+  const table = useTable({
+    features: dataTableFeatures,
+    data: changes.length === 0 ? emptyChanges : changes,
+    columns,
+    state: { sorting },
+    onSortingChange: (updater: Updater<SortingState>) => {
+      setSorting(typeof updater === "function" ? updater(sorting) : updater);
+    },
+    getRowId: (row) => `${row.changed_at}-${row.new_value}-${row.old_value}`,
+  });
 
   return (
     <section className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
@@ -176,19 +191,13 @@ function SettingHistory({ settingKey }: { settingKey: string }) {
         emptyMessage="admin.emptyHistoryBody"
         inset
       >
-        <DataTable bare roomy minWidth="min-w-140">
-          <HeadRow>
-            <ColumnHead sort="descending">{translate("admin.changedAt")}</ColumnHead>
-            <ColumnHead>{translate("admin.changedBy")}</ColumnHead>
-            <ColumnHead align="right">{translate("admin.oldValue")}</ColumnHead>
-            <ColumnHead align="right">{translate("admin.newValue")}</ColumnHead>
-          </HeadRow>
-          <tbody>
-            {changes.map((change) => (
-              <ChangeRow key={`${change.changed_at}-${change.new_value}`} change={change} />
-            ))}
-          </tbody>
-        </DataTable>
+        <DataTable
+          table={table}
+          bare
+          roomy
+          minWidth="min-w-140"
+          fetching={history.isFetching && !history.isLoading}
+        />
         <LoadMore
           hasNextPage={history.hasNextPage}
           pending={history.isFetchingNextPage}
@@ -196,26 +205,5 @@ function SettingHistory({ settingKey }: { settingKey: string }) {
         />
       </QueryGate>
     </section>
-  );
-}
-
-function ChangeRow({ change }: { change: Change }) {
-  const { locale, translate } = useMessages();
-  const name = useAccountName(change.changed_by, change.changed_by !== null);
-  const who =
-    change.changed_by === null ? translate("admin.systemActor") : (name.data ?? change.changed_by);
-  return (
-    <BodyRow>
-      <ColumnCell>
-        <span className="tabular-nums">{formatWhen(change.changed_at, locale)}</span>
-      </ColumnCell>
-      <ColumnCell>{who}</ColumnCell>
-      <ColumnCell align="right" muted>
-        {change.old_value}
-      </ColumnCell>
-      <ColumnCell align="right">
-        <span className="font-semibold">{change.new_value}</span>
-      </ColumnCell>
-    </BodyRow>
   );
 }

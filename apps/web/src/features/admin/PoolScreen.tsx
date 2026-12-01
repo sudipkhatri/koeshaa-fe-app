@@ -11,7 +11,7 @@ import { AdminIcon } from "./AdminIcon";
 import { AdminButton, ApiNote } from "./admin-ui";
 import { AdminPage } from "./AdminPage";
 import { useGradeLevels, useStreams } from "./curriculum-api";
-import { StatusPill } from "./DataTable";
+import { StatusPill } from "@/components/ui/StatusPill";
 import { formatDay } from "./format";
 import { useAdminUser } from "./account-detail-api";
 import { PoolEditor } from "./PoolEditor";

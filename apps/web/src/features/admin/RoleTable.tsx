@@ -1,14 +1,15 @@
 "use client";
 
-import type { components } from "@keoshaa/api-client";
-import Link from "next/link";
+import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
+import { useMemo, useState } from "react";
 
+import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
-import { ApiTag } from "./admin-ui";
-import { BodyRow, ColumnCell, ColumnHead, DataTable, StatusPill } from "./DataTable";
+import { rolesColumns, type RoleRow } from "./roles-columns";
 
-type Role = components["schemas"]["RoleRead"];
+const emptyRoles: RoleRow[] = [];
+const initialSorting: SortingState = [{ id: "name", desc: false }];
 
 export function RoleTable({
   title,
@@ -18,10 +19,26 @@ export function RoleTable({
 }: {
   title: string;
   hint: string;
-  roles: Role[];
+  roles: RoleRow[];
   empty: string;
 }) {
   const { translate } = useMessages();
+  const [sorting, setSorting] = useState<SortingState>(initialSorting);
+  const data = roles.length === 0 ? emptyRoles : roles;
+
+  const columns = useMemo(() => rolesColumns({ translate }), [translate]);
+
+  const table = useTable({
+    features: dataTableFeatures,
+    data,
+    columns,
+    state: { sorting },
+    onSortingChange: (updater: Updater<SortingState>) => {
+      setSorting(typeof updater === "function" ? updater(sorting) : updater);
+    },
+    getRowId: (row) => row.id,
+  });
+
   return (
     <section className="flex flex-col gap-3">
       <div>
@@ -31,53 +48,7 @@ export function RoleTable({
       {roles.length === 0 ? (
         <p className="text-caption text-admin-soft">{empty}</p>
       ) : (
-        <DataTable minWidth="min-w-190">
-          <thead>
-            <tr>
-              <ColumnHead>{translate("admin.role")}</ColumnHead>
-              <ColumnHead>{translate("admin.givenTo")}</ColumnHead>
-              <ColumnHead align="right">{translate("admin.permissions")}</ColumnHead>
-              <ColumnHead>
-                <span className="inline-flex items-center gap-1.5">
-                  {translate("admin.people")}
-                  <ApiTag />
-                </span>
-              </ColumnHead>
-              <ColumnHead>{translate("admin.actions")}</ColumnHead>
-            </tr>
-          </thead>
-          <tbody>
-            {roles.map((role) => (
-              <BodyRow key={role.id}>
-                <ColumnCell>
-                  <Link
-                    href={`/admin/roles/${role.id}`}
-                    className="font-semibold text-primary hover:text-primary-pressed"
-                  >
-                    {role.name}
-                  </Link>
-                  {role.is_system ? (
-                    <StatusPill tone="sky">{translate("admin.builtIn")}</StatusPill>
-                  ) : null}
-                  {role.description ? (
-                    <p className="text-caption text-admin-soft">{role.description}</p>
-                  ) : null}
-                </ColumnCell>
-                <ColumnCell>{translate(`admin.userKind.${role.account_kind}`)}</ColumnCell>
-                <ColumnCell align="right">{role.permissions.length}</ColumnCell>
-                <ColumnCell>—</ColumnCell>
-                <ColumnCell>
-                  <Link
-                    href={`/admin/roles/${role.id}`}
-                    className="text-caption font-semibold text-primary hover:text-primary-pressed"
-                  >
-                    {translate(role.is_system ? "admin.viewRole" : "admin.editRole")}
-                  </Link>
-                </ColumnCell>
-              </BodyRow>
-            ))}
-          </tbody>
-        </DataTable>
+        <DataTable table={table} minWidth="min-w-190" />
       )}
     </section>
   );

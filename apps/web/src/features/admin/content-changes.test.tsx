@@ -146,14 +146,90 @@ describe("admin content edits", () => {
         updated_at: "2026-10-27T04:15:00Z",
       },
     ]);
+    server.use(
+      http.get(`${API}/api/v1/content/changes/${APPLIED}`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            id: APPLIED,
+            entity_type: "topic",
+            entity_id: ENTITY,
+            proposed: { name: "Completing the square" },
+            current: { name: "Factorising" },
+            author_id: AUTHOR,
+            status: "applied",
+            reviewer_id: null,
+            notes: null,
+            decided_at: null,
+            content_release_id: null,
+            created_at: "2026-10-27T04:15:00Z",
+            updated_at: "2026-10-27T04:15:00Z",
+          },
+        }),
+      ),
+    );
     renderAdmin(<ContentChangesScreen />);
     fireEvent.click(await screen.findByLabelText("Status"));
     fireEvent.click(await screen.findByRole("option", { name: "Applied at once" }));
-    expect(await screen.findByRole("button", { name: "See it" })).toBeTruthy();
-    expect((screen.getByRole("button", { name: "See it" }) as HTMLButtonElement).disabled).toBe(
-      true,
-    );
+    const seeIt = await screen.findByRole("button", { name: "See it" });
+    expect((seeIt as HTMLButtonElement).disabled).toBe(false);
     expect(screen.getByText(/server applied it/i)).toBeTruthy();
+    fireEvent.click(seeIt);
+    expect(await screen.findByText("Factorising")).toBeTruthy();
+    expect(screen.getByText("Completing the square")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Hide" }));
+    expect(screen.queryByText("Factorising")).toBeNull();
+  });
+
+  it("retries See it when the change detail has no connection", async () => {
+    mockChanges([
+      {
+        id: APPLIED,
+        entity_type: "topic",
+        entity_id: ENTITY,
+        proposed: { name: "Completing the square" },
+        author_id: AUTHOR,
+        status: "applied",
+        reviewer_id: null,
+        notes: null,
+        decided_at: null,
+        content_release_id: null,
+        created_at: "2026-10-27T04:15:00Z",
+        updated_at: "2026-10-27T04:15:00Z",
+      },
+    ]);
+    let tries = 0;
+    server.use(
+      http.get(`${API}/api/v1/content/changes/${APPLIED}`, () => {
+        tries += 1;
+        if (tries === 1) return HttpResponse.error();
+        return HttpResponse.json({
+          success: true,
+          data: {
+            id: APPLIED,
+            entity_type: "topic",
+            entity_id: ENTITY,
+            proposed: { name: "Completing the square" },
+            current: { name: "Factorising" },
+            author_id: AUTHOR,
+            status: "applied",
+            reviewer_id: null,
+            notes: null,
+            decided_at: null,
+            content_release_id: null,
+            created_at: "2026-10-27T04:15:00Z",
+            updated_at: "2026-10-27T04:15:00Z",
+          },
+        });
+      }),
+    );
+    renderAdmin(<ContentChangesScreen />);
+    fireEvent.click(await screen.findByLabelText("Status"));
+    fireEvent.click(await screen.findByRole("option", { name: "Applied at once" }));
+    fireEvent.click(await screen.findByRole("button", { name: "See it" }));
+    expect(await screen.findByText(/check your mobile data or Wi-Fi/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Factorising")).toBeTruthy();
   });
 
   it("rejects with an optional note", async () => {

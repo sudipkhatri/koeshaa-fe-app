@@ -21,25 +21,36 @@ const badgeTone: Record<BadgeTone, string> = {
 export function CurrentAdminNav({
   onClose,
   onSignOut,
+  onSignOutEverywhere,
 }: {
   onClose: () => void;
   onSignOut: () => void;
+  onSignOutEverywhere: () => Promise<unknown>;
 }) {
   const pathname = usePathname() ?? "";
   useEffect(() => {
     onClose();
   }, [pathname, onClose]);
-  return <AdminNav pathname={pathname} onClose={onClose} onSignOut={onSignOut} />;
+  return (
+    <AdminNav
+      pathname={pathname}
+      onClose={onClose}
+      onSignOut={onSignOut}
+      onSignOutEverywhere={onSignOutEverywhere}
+    />
+  );
 }
 
 export function AdminNav({
   pathname,
   onClose,
   onSignOut,
+  onSignOutEverywhere,
 }: {
   pathname: string;
   onClose: () => void;
   onSignOut: () => void;
+  onSignOutEverywhere: () => Promise<unknown>;
 }) {
   const { translate } = useMessages();
   const { menuOpen, collapsed, toggleCollapsed } = useAdminShell();
@@ -113,7 +124,11 @@ export function AdminNav({
           </Fragment>
         ))}
       </ul>
-      <AdminAccount compact={rail} onSignOut={onSignOut} />
+      <AdminAccount
+        compact={rail}
+        onSignOut={onSignOut}
+        onSignOutEverywhere={onSignOutEverywhere}
+      />
     </nav>
   );
 }

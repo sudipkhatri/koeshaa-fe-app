@@ -6,7 +6,7 @@ import { StateView } from "@/components/ui/StateView";
 import { useMessages } from "@/lib/locale";
 
 import { AdminPage } from "./AdminPage";
-import { StatusPill, type PillTone } from "./DataTable";
+import { StatusPill, type PillTone } from "@/components/ui/StatusPill";
 import { QueryGate } from "./QueryGate";
 import { RoleEditor } from "./RoleEditor";
 import { usePermissions, useRoles } from "./rbac-api";

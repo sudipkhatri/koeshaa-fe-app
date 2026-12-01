@@ -91,13 +91,24 @@ function AdminFrame({ children }: { children: ReactNode }) {
           />
         ) : null}
         <Suspense
-          fallback={<AdminNav pathname="" onClose={closeMenu} onSignOut={() => undefined} />}
+          fallback={
+            <AdminNav
+              pathname=""
+              onClose={closeMenu}
+              onSignOut={() => undefined}
+              onSignOutEverywhere={async () => undefined}
+            />
+          }
         >
           <CurrentAdminNav
             onClose={closeMenu}
             onSignOut={() => {
               clearViewSession();
               void session.signOut();
+            }}
+            onSignOutEverywhere={async () => {
+              clearViewSession();
+              return session.signOutEverywhere();
             }}
           />
         </Suspense>

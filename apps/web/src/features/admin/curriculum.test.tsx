@@ -1,11 +1,13 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { API, server } from "@/test/server";
 
 import { renderAdmin } from "./admin-test-utils";
 import { CurriculumScreen } from "./CurriculumScreen";
+import { useGradesTableStore } from "./grades-table-store";
+import { useYearsTableStore } from "./years-table-store";
 
 const CURRENT = "01J9Z8Y7X6W5V4T3S2R1Q0P9N3";
 const NEXT = "01J9Z8Y7X6W5V4T3S2R1Q0P9N2";
@@ -89,6 +91,11 @@ function mockCurriculum(list: unknown[] = years, grades: unknown[] = activeGrade
 }
 
 describe("admin curriculum", () => {
+  beforeEach(() => {
+    useGradesTableStore.getState().reset();
+    useYearsTableStore.getState().reset();
+  });
+
   it("shows the current year first and works out next and past from the dates", async () => {
     mockCurriculum();
     renderAdmin(<CurriculumScreen />);

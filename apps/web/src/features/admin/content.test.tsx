@@ -1,11 +1,12 @@
 import { screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { API, server } from "@/test/server";
 
 import { renderAdmin } from "./admin-test-utils";
 import { ContentScreen } from "./ContentScreen";
+import { useContentTableStore } from "./content-table-store";
 
 const YEAR = "01J9Z8Y7X6W5V4T3S2R1Q0P9Y1";
 const GRADE = "01J9Z8Y7X6W5V4T3S2R1Q0P9G9";
@@ -126,6 +127,8 @@ function mockContent() {
 }
 
 describe("admin content", () => {
+  beforeEach(() => useContentTableStore.getState().reset());
+
   it("joins the subject name and shows the pinned version", async () => {
     mockContent();
     renderAdmin(<ContentScreen />);

@@ -14,10 +14,10 @@ import { useMessages } from "@/lib/locale";
 
 import { AdminButton } from "./admin-ui";
 import { AdminPage } from "./AdminPage";
-import { StatusPill } from "./DataTable";
+import { StatusPill } from "@/components/ui/StatusPill";
 import { OrganisationPeople } from "./OrganisationPeople";
 import { OrganisationProfileForm } from "./OrganisationProfileForm";
-import { organisationStatusLabel, organisationTone } from "./OrganisationsScreen";
+import { organisationStatusLabel, organisationTone } from "./organisation-labels";
 import { OrganisationSide } from "./OrganisationSide";
 import {
   organisationIdSchema,

@@ -1,31 +1,33 @@
 "use client";
 
 import type { components } from "@keoshaa/api-client";
-import Link from "next/link";
-import { useState } from "react";
+import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
+import { useMemo } from "react";
 
 import { ChoiceField } from "@/components/ui/ChoiceField";
+import { DataTable, TablePager, dataTableFeatures } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
 import { AdminIcon } from "./AdminIcon";
 import { AdminButtonLink, ApiNote } from "./admin-ui";
 import { AdminPage } from "./AdminPage";
-import { courseTone, useCourses, useSubjectReleases, useWaitingEdits } from "./content-api";
+import { contentColumns, type CourseRow } from "./content-columns";
+import { useCourses, useWaitingEdits } from "./content-api";
+import { useContentTableStore } from "./content-table-store";
 import { useAcademicYears, useGradeLevels } from "./curriculum-api";
-import { ColumnCell, ColumnHead, DataTable, StatusPill } from "./DataTable";
-import { formatDay } from "./format";
 import { QueryGate } from "./QueryGate";
 import { useSubjectDirectory } from "./subjects-api";
-import { TablePager, type RowChoice } from "./TablePager";
 
-type Course = components["schemas"]["CourseRead"];
 type Year = components["schemas"]["AcademicYearRead"];
+
+const emptyCourses: CourseRow[] = [];
 
 export function ContentScreen() {
   const { translate } = useMessages();
   const years = useAcademicYears();
   const waiting = useWaitingEdits();
-  const [yearChoice, setYearChoice] = useState<string | null>(null);
+  const yearChoice = useContentTableStore((s) => s.yearChoice);
+  const setYearChoice = useContentTableStore((s) => s.setYearChoice);
   const current = years.data?.find((year) => year.is_current) ?? years.data?.[0];
   const yearId = yearChoice ?? current?.id ?? "";
 
@@ -101,18 +103,47 @@ function YearFilter({
 }
 
 function CourseTable({ yearId }: { yearId: string }) {
-  const { translate } = useMessages();
-  const [rows, setRows] = useState<RowChoice>(20);
-  const [offset, setOffset] = useState(0);
-  const courses = useCourses(yearId, rows, offset);
+  const { locale, translate } = useMessages();
+  const pageSize = useContentTableStore((s) => s.pageSize);
+  const offset = useContentTableStore((s) => s.offset);
+  const sorting = useContentTableStore((s) => s.sorting);
+  const setPageSize = useContentTableStore((s) => s.setPageSize);
+  const setOffset = useContentTableStore((s) => s.setOffset);
+  const setSorting = useContentTableStore((s) => s.setSorting);
+  const courses = useCourses(yearId, pageSize, offset);
   const subjects = useSubjectDirectory();
   const grades = useGradeLevels();
-  const items = courses.data?.items ?? [];
+  const items = courses.data?.items ?? emptyCourses;
   const total = courses.data?.total ?? 0;
   const start = items.length === 0 ? 0 : offset + 1;
   const end = offset + items.length;
-  const pageCount = total === 0 ? 0 : Math.ceil(total / rows);
-  const pageIndex = Math.floor(offset / rows);
+  const pageCount = total === 0 ? 0 : Math.ceil(total / pageSize);
+  const pageIndex = Math.floor(offset / pageSize);
+
+  const columns = useMemo(
+    () =>
+      contentColumns({
+        locale,
+        translate,
+        subjectFor: (subjectId) => subjects.data?.find((item) => item.id === subjectId),
+        gradeNameFor: (subjectId) => {
+          const subject = subjects.data?.find((item) => item.id === subjectId);
+          return grades.data?.find((grade) => grade.id === subject?.grade_level_id)?.name;
+        },
+      }),
+    [grades.data, locale, subjects.data, translate],
+  );
+
+  const table = useTable({
+    features: dataTableFeatures,
+    data: items,
+    columns,
+    state: { sorting },
+    onSortingChange: (updater: Updater<SortingState>) => {
+      setSorting(typeof updater === "function" ? updater(sorting) : updater);
+    },
+    getRowId: (row) => row.id,
+  });
 
   return (
     <QueryGate
@@ -122,23 +153,22 @@ function CourseTable({ yearId }: { yearId: string }) {
       emptyMessage="admin.emptyContentBody"
     >
       <DataTable
+        table={table}
         minWidth="min-w-235"
+        fetching={courses.isFetching && !courses.isLoading}
         footer={
           <TablePager
             shown={items.length}
-            rows={rows}
+            pageSize={pageSize}
             pending={courses.isFetching}
             hasPrevious={offset > 0}
             hasNext={end < total}
             pageIndex={pageIndex}
             pageCount={pageCount}
-            onPage={(page) => setOffset(page * rows)}
-            onRows={(next) => {
-              setRows(next);
-              setOffset(0);
-            }}
-            onPrevious={() => setOffset((current) => Math.max(0, current - rows))}
-            onNext={() => setOffset((current) => current + rows)}
+            onPage={(page) => setOffset(page * pageSize)}
+            onPageSize={setPageSize}
+            onPrevious={() => setOffset(Math.max(0, offset - pageSize))}
+            onNext={() => setOffset(offset + pageSize)}
             summary={
               <p className="text-caption text-admin-soft tabular-nums">
                 {translate("admin.showingRange", {
@@ -150,120 +180,7 @@ function CourseTable({ yearId }: { yearId: string }) {
             }
           />
         }
-      >
-        <thead>
-          <tr>
-            <ColumnHead>{translate("admin.subject")}</ColumnHead>
-            <ColumnHead>{translate("admin.showingColumn")}</ColumnHead>
-            <ColumnHead>{translate("admin.status")}</ColumnHead>
-            <ColumnHead>{translate("admin.whoSeesIt")}</ColumnHead>
-            <ColumnHead>{translate("admin.runs")}</ColumnHead>
-            <ColumnHead>
-              <span className="sr-only">{translate("admin.actions")}</span>
-            </ColumnHead>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((course) => (
-            <CourseRow
-              key={course.id}
-              course={course}
-              subject={subjects.data?.find((item) => item.id === course.subject_id)}
-              gradeName={
-                grades.data?.find(
-                  (grade) =>
-                    grade.id ===
-                    subjects.data?.find((item) => item.id === course.subject_id)?.grade_level_id,
-                )?.name
-              }
-            />
-          ))}
-        </tbody>
-      </DataTable>
+      />
     </QueryGate>
-  );
-}
-
-function CourseRow({
-  course,
-  subject,
-  gradeName,
-}: {
-  course: Course;
-  subject: components["schemas"]["SubjectRead"] | undefined;
-  gradeName: string | undefined;
-}) {
-  const { locale, translate } = useMessages();
-  const releases = useSubjectReleases(course.subject_id);
-  const release = releases.data?.find((item) => item.id === course.content_release_id);
-  const statusKey =
-    course.status.toLowerCase() === "live"
-      ? "admin.contentLive"
-      : course.status.toLowerCase() === "scheduled"
-        ? "admin.contentScheduled"
-        : course.status.toLowerCase() === "draft"
-          ? "admin.contentDraft"
-          : null;
-  const visibility = course.visibility.toLowerCase();
-  const audience =
-    visibility === "everyone"
-      ? "admin.seesEveryone"
-      : visibility === "staff" || visibility === "staff_only"
-        ? "admin.seesStaff"
-        : null;
-  const range =
-    course.starts_on && course.ends_on
-      ? translate("admin.runsRange", {
-          start: formatDay(course.starts_on, locale),
-          end: formatDay(course.ends_on, locale),
-        })
-      : null;
-  const title = subject
-    ? gradeName
-      ? `${subject.name} · ${gradeName}`
-      : subject.name
-    : course.subject_id;
-  return (
-    <tr className="border-b border-admin-rule last:border-b-0">
-      <ColumnCell>
-        <span className="font-semibold">{title}</span>
-      </ColumnCell>
-      <ColumnCell>
-        {release ? (
-          <Link href="/admin/releases" className="font-semibold text-primary">
-            {translate("admin.versionLabel", { version: String(release.version) })}
-          </Link>
-        ) : (
-          "—"
-        )}
-        <span className="block text-caption text-admin-soft">
-          {!releases.isSuccess
-            ? "—"
-            : release?.published_at
-              ? translate("admin.contentPublished", {
-                  date: formatDay(release.published_at, locale),
-                })
-              : translate("admin.neverPublished")}
-        </span>
-      </ColumnCell>
-      <ColumnCell>
-        <StatusPill tone={courseTone(course.status)}>
-          {statusKey ? translate(statusKey) : course.status}
-        </StatusPill>
-      </ColumnCell>
-      <ColumnCell>
-        <span className="text-caption">{audience ? translate(audience) : course.visibility}</span>
-      </ColumnCell>
-      <ColumnCell>
-        <span className={range ? "text-caption tabular-nums" : "text-caption text-admin-soft"}>
-          {range ?? translate("admin.notSet")}
-        </span>
-      </ColumnCell>
-      <ColumnCell align="right">
-        <Link href="/admin/releases" className="text-caption font-semibold text-primary">
-          {translate("admin.changeVersion")}
-        </Link>
-      </ColumnCell>
-    </tr>
   );
 }

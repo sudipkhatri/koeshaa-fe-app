@@ -7,9 +7,13 @@ import { API, server } from "@/test/server";
 
 import { LEAD_ID, page, renderAdmin } from "./admin-test-utils";
 import { SchoolLeadsScreen } from "./SchoolLeadsScreen";
+import { useSchoolLeadsTableStore } from "./school-leads-table-store";
 
 describe("admin school leads", () => {
-  beforeEach(() => setAccessToken("access-1"));
+  beforeEach(() => {
+    setAccessToken("access-1");
+    useSchoolLeadsTableStore.getState().reset();
+  });
   afterEach(() => setAccessToken(null));
 
   it("shows an empty list", async () => {

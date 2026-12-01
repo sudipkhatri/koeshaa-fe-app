@@ -1,36 +1,32 @@
 "use client";
 
 import type { components } from "@keoshaa/api-client";
-import type { MessageKey } from "@keoshaa/i18n";
+import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { ChoiceField } from "@/components/ui/ChoiceField";
+import { DataTable, TablePager, dataTableFeatures } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
+import { SEARCH_DEBOUNCE_MS } from "@/lib/create-cursor-list-store";
+import { useDebouncedValue } from "@/lib/useDebouncedValue";
 
 import { AdminButton, AdminTextInput, ApiNote } from "./admin-ui";
 import { AdminPage } from "./AdminPage";
 import { CreateSchoolPanel, ORGANISATION_KINDS } from "./CreateSchoolPanel";
-import {
-  BodyRow,
-  ColumnCell,
-  ColumnHead,
-  DataTable,
-  HeadRow,
-  StatusPill,
-  type PillTone,
-} from "./DataTable";
-import { formatDay } from "./format";
+import { organisationsColumns, type OrganisationRow } from "./organisations-columns";
 import { useOrganisationsPage } from "./organisations-api";
+import { useOrganisationsTableStore } from "./organisations-table-store";
 import { QueryGate } from "./QueryGate";
 import { SchoolCards } from "./SchoolCards";
-import { TablePager, type RowChoice } from "./TablePager";
+
+export { organisationStatusLabel, organisationTone } from "./organisation-labels";
 
 type Organisation = components["schemas"]["OrganisationRead"];
 type OrganisationKind = components["schemas"]["OrganisationKind"];
-type Translate = (key: MessageKey) => string;
 
 const CREATE_PANEL_ID = "create-school";
+const emptyOrganisations: OrganisationRow[] = [];
 
 export function OrganisationsScreen() {
   const { translate } = useMessages();
@@ -79,16 +75,47 @@ export function OrganisationsScreen() {
 
 function AllOrganisations() {
   const { locale, translate } = useMessages();
-  const [kind, setKind] = useState<OrganisationKind | "">("school");
-  const [draft, setDraft] = useState("");
-  const [query, setQuery] = useState("");
-  const [rows, setRows] = useState<RowChoice>(20);
-  const [cursors, setCursors] = useState<(string | null)[]>([null]);
+  const kind = useOrganisationsTableStore((s) => s.kind);
+  const searchDraft = useOrganisationsTableStore((s) => s.searchDraft);
+  const search = useOrganisationsTableStore((s) => s.search);
+  const pageSize = useOrganisationsTableStore((s) => s.pageSize);
+  const cursors = useOrganisationsTableStore((s) => s.cursors);
+  const sorting = useOrganisationsTableStore((s) => s.sorting);
+  const setKind = useOrganisationsTableStore((s) => s.setKind);
+  const setSearchDraft = useOrganisationsTableStore((s) => s.setSearchDraft);
+  const applySearch = useOrganisationsTableStore((s) => s.applySearch);
+  const setPageSize = useOrganisationsTableStore((s) => s.setPageSize);
+  const setSorting = useOrganisationsTableStore((s) => s.setSorting);
+  const pushCursor = useOrganisationsTableStore((s) => s.pushCursor);
+  const popCursor = useOrganisationsTableStore((s) => s.popCursor);
+
+  const draftTrimmed = searchDraft.trim();
+  const debouncedDraft = useDebouncedValue(draftTrimmed, SEARCH_DEBOUNCE_MS);
+  useEffect(() => {
+    // Wait until debounce has caught up to the live draft so a stale timer cannot
+    // wipe a search that was just applied via submit.
+    if (debouncedDraft !== draftTrimmed) return;
+    if (debouncedDraft === search) return;
+    applySearch(debouncedDraft);
+  }, [debouncedDraft, draftTrimmed, search, applySearch]);
+
   const cursor = cursors[cursors.length - 1] ?? null;
-  const page = useOrganisationsPage(kind === "" ? null : kind, query, rows, cursor);
-  const organisations = page.data?.items ?? [];
+  const page = useOrganisationsPage(kind === "" ? null : kind, search, pageSize, cursor);
+  const organisations = page.data?.items ?? emptyOrganisations;
   const nextCursor = page.data?.nextCursor ?? null;
-  const restart = () => setCursors([null]);
+
+  const columns = useMemo(() => organisationsColumns({ locale, translate }), [locale, translate]);
+
+  const table = useTable({
+    features: dataTableFeatures,
+    data: organisations,
+    columns,
+    state: { sorting },
+    onSortingChange: (updater: Updater<SortingState>) => {
+      setSorting(typeof updater === "function" ? updater(sorting) : updater);
+    },
+    getRowId: (row) => row.id,
+  });
 
   return (
     <section className="flex flex-col gap-4">
@@ -97,8 +124,7 @@ function AllOrganisations() {
         className="flex flex-wrap items-end gap-3"
         onSubmit={(event) => {
           event.preventDefault();
-          setQuery(draft.trim());
-          restart();
+          applySearch();
         }}
       >
         <AdminTextInput
@@ -107,17 +133,14 @@ function AllOrganisations() {
           maxLength={100}
           label={translate("admin.searchSchools")}
           placeholder={translate("admin.searchSchoolsExample")}
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
+          value={searchDraft}
+          onChange={(event) => setSearchDraft(event.target.value)}
         />
         <div className="w-full sm:w-50">
           <ChoiceField
             label={translate("admin.kind")}
             value={kind}
-            onChange={(event) => {
-              setKind(event.target.value as OrganisationKind | "");
-              restart();
-            }}
+            onChange={(event) => setKind(event.target.value as OrganisationKind | "")}
           >
             {ORGANISATION_KINDS.map((item) => (
               <option key={item} value={item}>
@@ -139,85 +162,22 @@ function AllOrganisations() {
         emptyMessage="admin.emptyOrganisationsBody"
       >
         <DataTable
+          table={table}
+          fetching={page.isFetching && !page.isLoading}
           footer={
             <TablePager
               shown={organisations.length}
-              rows={rows}
-              onRows={(next) => {
-                setRows(next);
-                restart();
-              }}
+              pageSize={pageSize}
+              onPageSize={setPageSize}
               hasPrevious={cursors.length > 1}
               hasNext={nextCursor !== null}
               pending={page.isFetching}
-              onPrevious={() => setCursors((stack) => stack.slice(0, -1))}
-              onNext={() => setCursors((stack) => [...stack, nextCursor])}
+              onPrevious={popCursor}
+              onNext={() => pushCursor(nextCursor)}
             />
           }
-        >
-          <HeadRow>
-            <ColumnHead sort="none">{translate("admin.name")}</ColumnHead>
-            <ColumnHead>{translate("admin.kind")}</ColumnHead>
-            <ColumnHead>{translate("admin.district")}</ColumnHead>
-            <ColumnHead align="right" sort="none">
-              {translate("admin.seats")}
-            </ColumnHead>
-            <ColumnHead sort="none">{translate("admin.status")}</ColumnHead>
-            <ColumnHead align="right" sort="descending">
-              {translate("admin.created")}
-            </ColumnHead>
-          </HeadRow>
-          <tbody>
-            {organisations.map((organisation) => (
-              <BodyRow key={organisation.id}>
-                <ColumnCell>
-                  <Link
-                    href={`/admin/organisations/${organisation.id}`}
-                    className="font-medium text-primary underline hover:text-primary-pressed"
-                  >
-                    {organisation.name}
-                  </Link>
-                </ColumnCell>
-                <ColumnCell muted>{kindLabel(organisation.kind, translate)}</ColumnCell>
-                <ColumnCell muted>
-                  {organisation.address?.district || translate("admin.unassigned")}
-                </ColumnCell>
-                <ColumnCell align="right" muted>
-                  {translate("admin.unassigned")}
-                </ColumnCell>
-                <ColumnCell>
-                  <StatusPill tone={organisationTone(organisation.status)}>
-                    {organisationStatusLabel(organisation.status, translate)}
-                  </StatusPill>
-                </ColumnCell>
-                <ColumnCell align="right" muted>
-                  {formatDay(organisation.created_at, locale)}
-                </ColumnCell>
-              </BodyRow>
-            ))}
-          </tbody>
-        </DataTable>
+        />
       </QueryGate>
     </section>
   );
-}
-
-export function organisationTone(status: string): PillTone {
-  if (status === "suspended") return "reward";
-  if (status === "closed") return "quiet";
-  return "success";
-}
-
-export function organisationStatusLabel(status: string, translate: Translate): string {
-  if (status === "active" || status === "suspended" || status === "closed") {
-    return translate(`admin.organisationStatus.${status}`);
-  }
-  return status;
-}
-
-function kindLabel(kind: string, translate: Translate): string {
-  if (kind === "school" || kind === "platform" || kind === "tutor_practice") {
-    return translate(`admin.organisationKind.${kind}`);
-  }
-  return kind;
 }

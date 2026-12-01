@@ -15,7 +15,7 @@ import { ApiTag } from "./admin-ui";
 import { AdminPage } from "./AdminPage";
 import { initials } from "./nav-counts";
 import { QueryGate } from "./QueryGate";
-import { StatusPill, type PillTone } from "./DataTable";
+import { StatusPill, type PillTone } from "@/components/ui/StatusPill";
 
 type User = components["schemas"]["UserRead"];
 
