@@ -27,7 +27,7 @@ function mockChanges(
   server.use(
     http.get(`${API}/api/v1/content/changes`, ({ request }) => {
       const status = new URL(request.url).searchParams.get("status");
-      if (status === "waiting" && new URL(request.url).searchParams.get("limit") === "1") {
+      if (status === "in_review" && new URL(request.url).searchParams.get("limit") === "1") {
         return listed([], 3);
       }
       const page = status ? items.filter((item) => item.status === status) : items;
@@ -67,7 +67,7 @@ describe("admin content edits", () => {
           entity_id: ENTITY,
           proposed: { explanation: "Half of 6 is 3, and 3² is 9, so add 9.", answer_key: "9" },
           author_id: AUTHOR,
-          status: "waiting",
+          status: "in_review",
           reviewer_id: null,
           notes: null,
           decided_at: null,
@@ -81,7 +81,7 @@ describe("admin content edits", () => {
           entity_id: ENTITY,
           proposed: { name: "Completing the square" },
           author_id: AUTHOR,
-          status: "applied",
+          status: "approved",
           reviewer_id: null,
           notes: null,
           decided_at: null,
@@ -129,7 +129,7 @@ describe("admin content edits", () => {
     await waitFor(() => expect(decisions).toEqual([{ decision: "approved", notes: null }]));
   });
 
-  it("shows an applied edit without a decision", async () => {
+  it("shows an approved edit without decision buttons", async () => {
     mockChanges([
       {
         id: APPLIED,
@@ -137,7 +137,7 @@ describe("admin content edits", () => {
         entity_id: ENTITY,
         proposed: { name: "Completing the square" },
         author_id: AUTHOR,
-        status: "applied",
+        status: "approved",
         reviewer_id: null,
         notes: null,
         decided_at: null,
@@ -157,7 +157,7 @@ describe("admin content edits", () => {
             proposed: { name: "Completing the square" },
             current: { name: "Factorising" },
             author_id: AUTHOR,
-            status: "applied",
+            status: "approved",
             reviewer_id: null,
             notes: null,
             decided_at: null,
@@ -170,10 +170,10 @@ describe("admin content edits", () => {
     );
     renderAdmin(<ContentChangesScreen />);
     fireEvent.click(await screen.findByLabelText("Status"));
-    fireEvent.click(await screen.findByRole("option", { name: "Applied at once" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Approved" }));
     const seeIt = await screen.findByRole("button", { name: "See it" });
     expect((seeIt as HTMLButtonElement).disabled).toBe(false);
-    expect(screen.getByText(/server applied it/i)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
     fireEvent.click(seeIt);
     expect(await screen.findByText("Factorising")).toBeTruthy();
     expect(screen.getByText("Completing the square")).toBeTruthy();
@@ -189,7 +189,7 @@ describe("admin content edits", () => {
         entity_id: ENTITY,
         proposed: { name: "Completing the square" },
         author_id: AUTHOR,
-        status: "applied",
+        status: "approved",
         reviewer_id: null,
         notes: null,
         decided_at: null,
@@ -212,7 +212,7 @@ describe("admin content edits", () => {
             proposed: { name: "Completing the square" },
             current: { name: "Factorising" },
             author_id: AUTHOR,
-            status: "applied",
+            status: "approved",
             reviewer_id: null,
             notes: null,
             decided_at: null,
@@ -225,7 +225,7 @@ describe("admin content edits", () => {
     );
     renderAdmin(<ContentChangesScreen />);
     fireEvent.click(await screen.findByLabelText("Status"));
-    fireEvent.click(await screen.findByRole("option", { name: "Applied at once" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Approved" }));
     fireEvent.click(await screen.findByRole("button", { name: "See it" }));
     expect(await screen.findByText(/check your mobile data or Wi-Fi/i)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
@@ -241,7 +241,7 @@ describe("admin content edits", () => {
         entity_id: ENTITY,
         proposed: { stem: "What is added?" },
         author_id: AUTHOR,
-        status: "waiting",
+        status: "in_review",
         reviewer_id: null,
         notes: null,
         decided_at: null,

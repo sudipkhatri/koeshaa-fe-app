@@ -14,7 +14,8 @@ import {
   useQueryStateKind,
 } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
-import { useChooseOptionals, useSubjectPool } from "@/features/enrollment/api";
+import { useSubjectPool } from "@/features/enrollment/api";
+import { useChooseOptionals, useCorrectEnrollment } from "@/features/enrollment/start-api";
 import { routeParam } from "@/features/shared/route-params";
 import { streamIds } from "@/features/session/mock";
 import type { StreamId } from "@/features/session/mock";
@@ -28,6 +29,8 @@ const paramsSchema = z.object({
   enrollmentId: routeParam(z.string().min(1)),
   grade: routeParam(z.coerce.number().int().min(1).max(12)),
   stream: routeParam(z.string()),
+  /** `correct`: changing a confirmed class whose new pool asks for optionals. */
+  mode: routeParam(z.enum(["onboard", "correct"])).optional(),
 });
 
 export function PickOptionalsScreen() {
@@ -42,6 +45,9 @@ export function PickOptionalsScreen() {
   const enrollmentId = parsed.success ? parsed.data.enrollmentId : "";
   const pool = useSubjectPool(grade, stream, parsed.success);
   const choose = useChooseOptionals();
+  const correct = useCorrectEnrollment();
+  const correcting = parsed.success && parsed.data.mode === "correct";
+  const saving = correcting ? correct : choose;
   const [picked, setPicked] = useState<string[]>([]);
 
   const kind = useQueryStateKind({ ...pool, hasData: pool.data !== undefined });
@@ -76,7 +82,21 @@ export function PickOptionalsScreen() {
       if (prev.length >= required) return prev;
       return [...prev, id];
     });
-    choose.reset();
+    saving.reset();
+  };
+
+  const save = () => {
+    if (correcting) {
+      correct.mutate(
+        { enrollmentId, grade, stream, optionalSubjectIds: picked },
+        { onSuccess: () => router.replace("/home") },
+      );
+      return;
+    }
+    choose.mutate(
+      { enrollmentId, optionalSubjectIds: picked, deferred: false, draft: true },
+      { onSuccess: () => goConfirm(false, picked) },
+    );
   };
 
   return (
@@ -92,13 +112,8 @@ export function PickOptionalsScreen() {
             })}
             size="lg"
             disabled={!ready}
-            loading={choose.isPending}
-            onPress={() =>
-              choose.mutate(
-                { enrollmentId, optionalSubjectIds: picked, deferred: false },
-                { onSuccess: () => goConfirm(false, picked) },
-              )
-            }
+            loading={saving.isPending}
+            onPress={save}
           />
         </View>
       }
@@ -163,24 +178,26 @@ export function PickOptionalsScreen() {
         </View>
       )}
 
-      <View className="mt-4 rounded-card bg-surface p-4">
-        <Text muted variant="small">
-          {t("pick.decideLaterBody")}
-        </Text>
-        <LinkButton
-          title={t("pick.decideLater")}
-          className="mt-2 self-start"
-          onPress={() =>
-            choose.mutate(
-              { enrollmentId, optionalSubjectIds: [], deferred: true },
-              { onSuccess: () => goConfirm(true, []) },
-            )
-          }
-        />
-      </View>
-      {choose.error ? (
+      {correcting ? null : (
+        <View className="mt-4 rounded-card bg-surface p-4">
+          <Text muted variant="small">
+            {t("pick.decideLaterBody")}
+          </Text>
+          <LinkButton
+            title={t("pick.decideLater")}
+            className="mt-2 self-start"
+            onPress={() =>
+              choose.mutate(
+                { enrollmentId, optionalSubjectIds: [], deferred: true, draft: true },
+                { onSuccess: () => goConfirm(true, []) },
+              )
+            }
+          />
+        </View>
+      )}
+      {saving.error ? (
         <Banner tone="danger" className="mt-3">
-          {errorMessage(choose.error, t, formatClock)}
+          {errorMessage(saving.error, t, formatClock)}
         </Banner>
       ) : null}
     </Screen>

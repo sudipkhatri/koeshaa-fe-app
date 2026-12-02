@@ -12,6 +12,7 @@ import {
 import { z } from "zod";
 
 import { api } from "@/lib/api";
+import { changedFields } from "@/lib/changed-fields";
 
 import { cursorPage, LIST_STALE_MS, PAGE_LIMIT, requireData } from "./api";
 import {
@@ -29,7 +30,7 @@ type MySchool = components["schemas"]["MySchoolRead"];
 const ulid = organisationIdSchema;
 const organisationSchema = z.object({
   id: ulid,
-  name: z.string().min(1),
+  name: z.string(),
   kind: z.string().min(1),
   status: z.string().min(1),
   contact_phone: z.string().nullable().optional(),
@@ -150,20 +151,25 @@ export function useCreateOrganisation() {
   });
 }
 
-export function useUpdateOrganisation(organisationId: string) {
+/** The editable profile; the kind is fixed once an organisation exists. */
+function profileBody(values: OrganisationFormValues) {
+  const body = organisationBody(values);
+  return {
+    name: body.name,
+    address: body.address,
+    contact_phone: body.contact_phone,
+    pan_number: body.pan_number,
+    vat_registered: body.vat_registered,
+  };
+}
+
+export function useUpdateOrganisation(organisationId: string, saved: OrganisationFormValues) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (values: OrganisationFormValues) => {
-      const body = organisationBody(values);
       const { data } = await api.PATCH("/api/v1/organisations/{organisation_id}", {
         params: { path: { organisation_id: organisationId } },
-        body: {
-          name: body.name,
-          address: body.address,
-          contact_phone: body.contact_phone,
-          pan_number: body.pan_number,
-          vat_registered: body.vat_registered,
-        },
+        body: changedFields(profileBody(values), profileBody(saved)),
       });
       return parseOrganisation(requireData(data));
     },
@@ -211,6 +217,8 @@ export function useAddMember(organisationId: string) {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: organisationKeys.members(organisationId) });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "rbac", "access"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "access"] });
     },
   });
 }
@@ -225,6 +233,8 @@ export function useRemoveMember(organisationId: string) {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: organisationKeys.members(organisationId) });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "rbac", "access"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "access"] });
     },
   });
 }

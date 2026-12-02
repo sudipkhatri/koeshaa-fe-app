@@ -10,7 +10,7 @@ import { useMessages } from "@/lib/locale";
 
 import { AdminButton, ApiNote } from "./admin-ui";
 import { changeKindName } from "./content-change-labels";
-import { useCloseReview, useOpenReviews, type Review } from "./content-reviews-api";
+import { useApproveReview, useOpenReviews, type Review } from "./content-reviews-api";
 
 export const OPEN_REVIEWS_ID = "open-reviews";
 
@@ -92,7 +92,7 @@ export function OpenReviewsPanel() {
 
 function OpenReviewRow({ review }: { review: Review }) {
   const { locale, translate } = useMessages();
-  const close = useCloseReview();
+  const close = useApproveReview();
   const titleId = useId();
   const [error, setError] = useState("");
   const [offline, setOffline] = useState(false);
@@ -129,7 +129,7 @@ function OpenReviewRow({ review }: { review: Review }) {
         aria-describedby={titleId}
         onClick={() => void closeIt()}
       >
-        {translate(offline ? "common.noConnection" : "admin.closeReview")}
+        {translate(offline ? "common.noConnection" : "admin.approveReview")}
       </AdminButton>
       {error ? (
         <p role="alert" className="w-full text-caption text-admin-danger">

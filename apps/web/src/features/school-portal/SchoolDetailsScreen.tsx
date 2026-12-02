@@ -162,7 +162,7 @@ function Since({ createdAt }: { createdAt: string }) {
 
 function DetailsForm({ organisation }: { organisation: Organisation }) {
   const { locale, translate } = useMessages();
-  const update = useUpdateOrganisation(organisation.id);
+  const update = useUpdateOrganisation(organisation.id, detailsValues(organisation));
   const form = useForm<SchoolDetailsValues>({
     resolver: zodResolver(schoolDetailsSchema),
     values: detailsValues(organisation),
@@ -246,7 +246,7 @@ function DetailsForm({ organisation }: { organisation: Organisation }) {
 
 function TaxForm({ organisation }: { organisation: Organisation }) {
   const { locale, translate } = useMessages();
-  const update = useUpdateOrganisation(organisation.id);
+  const update = useUpdateOrganisation(organisation.id, detailsValues(organisation));
   const form = useForm<SchoolDetailsValues>({
     resolver: zodResolver(schoolDetailsSchema),
     values: detailsValues(organisation),

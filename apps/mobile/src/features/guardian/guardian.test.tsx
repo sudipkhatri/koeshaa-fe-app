@@ -79,7 +79,7 @@ describe("Guardian invitations", () => {
     expect(routerMock.replace).toHaveBeenCalledWith("/(tabs)/home");
   });
 
-  it("declines by ending the guardianship", async () => {
+  it("explains that declining is not available yet and calls nothing", async () => {
     const ended = jest.fn();
     server.use(
       http.delete(`${API}/api/v1/me/guardianships/inv-1`, () => {
@@ -91,6 +91,8 @@ describe("Guardian invitations", () => {
     await fireEvent.press(
       await screen.findByRole("button", { name: "No, I do not know this person" }),
     );
-    await waitFor(() => expect(ended).toHaveBeenCalled());
+    expect(await screen.findByText(/Declining from the app is not available yet/)).toBeTruthy();
+    expect(ended).not.toHaveBeenCalled();
+    expect(routerMock.back).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,6 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { http, HttpResponse } from "msw";
+import { Text } from "react-native";
 
 import {
   API,
@@ -15,6 +16,7 @@ import { renderWithProviders } from "@/test/render";
 import { routerMock } from "@/test/router-mock";
 import { server } from "@/test/server";
 
+import { useDevices, useProfile, useUpdateName } from "./api";
 import { ChangePasswordScreen } from "./ChangePasswordScreen";
 import { CloseAccountScreen } from "./CloseAccountScreen";
 import { MeScreen } from "./MeScreen";
@@ -85,6 +87,25 @@ describe("Change password", () => {
     expect(body).toEqual({ current_password: "old-password", new_password: "new-password-1" });
   });
 
+  it("explains a temporary password and goes home once it is changed", async () => {
+    server.use(
+      http.post(`${API}/api/v1/me/password`, () => new HttpResponse(null, { status: 204 })),
+    );
+    const store = memoryTokenStore("refresh-1");
+    await store.setTokens({ accessToken: "a1", expiresInSeconds: 900 });
+    const core = testCore(store);
+    await renderWithProviders(<ChangePasswordScreen />, undefined, core);
+    const body = tokensBody("a1", "refresh-1");
+    await act(() =>
+      core.accept({ ...body.data, user: { ...body.data.user, must_change_password: true } }),
+    );
+    expect(await screen.findByText(/Your school gave you a temporary password/)).toBeTruthy();
+
+    await fill("temp-password", "new-password-1", "new-password-1");
+    await waitFor(() => expect(routerMock.replace).toHaveBeenCalledWith("/home"));
+    expect(routerMock.back).not.toHaveBeenCalled();
+  });
+
   it("shows the backend's refusal", async () => {
     server.use(
       http.post(`${API}/api/v1/me/password`, () =>
@@ -152,6 +173,31 @@ describe("Close account", () => {
     release();
     expect(await screen.findByText("Your account is closed")).toBeTruthy();
     expect(calls).toBe(1);
+  });
+
+  it("forgets the tokens once closed and does not call sign-out", async () => {
+    const signOut = jest.fn();
+    server.use(
+      http.post(`${API}/api/v1/me/close`, () => new HttpResponse(null, { status: 204 })),
+      http.post(`${API}/api/v1/auth/sign-out`, () => {
+        signOut();
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const store = memoryTokenStore("refresh-1");
+    await store.setTokens({ accessToken: "a1", expiresInSeconds: 900 });
+    await renderWithProviders(<CloseAccountScreen />, undefined, testCore(store));
+    await fireEvent.changeText(
+      screen.getByLabelText("Enter your password to confirm"),
+      "right-password",
+    );
+    await press();
+    expect(await screen.findByText("Your account is closed")).toBeTruthy();
+    await waitFor(async () => expect(await store.getRefreshToken()).toBeNull());
+
+    await fireEvent.press(screen.getByRole("button", { name: "Back to start" }));
+    await waitFor(() => expect(routerMock.replace).toHaveBeenCalledWith("/onboarding/welcome"));
+    expect(signOut).not.toHaveBeenCalled();
   });
 });
 
@@ -248,5 +294,49 @@ describe("Sign out of all devices", () => {
     await signOutEverywhere();
     expect(await screen.findByText("Other devices may still be signed in.")).toBeTruthy();
     expect(routerMock.replace).toHaveBeenCalledWith("/onboarding/welcome");
+  });
+});
+
+describe("Profile cache", () => {
+  function Rename() {
+    useProfile();
+    useDevices();
+    const rename = useUpdateName();
+    return <Text onPress={() => rename.mutate("Aarav K")}>Rename</Text>;
+  }
+
+  it("refetches only the profile after a rename, not the lists under it", async () => {
+    let profileReads = 0;
+    let deviceReads = 0;
+    server.use(
+      http.get(`${API}/api/v1/me`, () => {
+        profileReads += 1;
+        return HttpResponse.json({
+          success: true,
+          data: {
+            user: tokensBody("a", "r").data.user,
+            account_type: "student",
+            mfa_enabled: false,
+            second_device_notice: false,
+            missing_consents: [],
+          },
+          meta: {},
+        });
+      }),
+      http.get(`${API}/api/v1/me/devices`, () => {
+        deviceReads += 1;
+        return HttpResponse.json({ success: true, data: [], meta: {} });
+      }),
+      http.patch(`${API}/api/v1/me`, () =>
+        HttpResponse.json({ success: true, data: {}, meta: {} }),
+      ),
+    );
+    await renderSignedIn(<Rename />);
+    await waitFor(() => expect(deviceReads).toBe(1));
+    await waitFor(() => expect(profileReads).toBe(1));
+    const before = profileReads;
+    await fireEvent.press(screen.getByText("Rename"));
+    await waitFor(() => expect(profileReads).toBeGreaterThan(before));
+    expect(deviceReads).toBe(1);
   });
 });

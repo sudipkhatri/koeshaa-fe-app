@@ -6,78 +6,63 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
 import { requireData } from "./api";
-import { contentKeys } from "./content-api";
-import { closeReview, refreshOpenReviews } from "./content-reviews-api";
 
-type Created = components["schemas"]["CreatedRead"];
+type Schemas = components["schemas"];
+type Created = Schemas["CreatedRead"];
 
-export interface CreatedItem {
-  created: Created;
-  reviewClosed: boolean;
-}
+/** Who checked the item off the platform; the server then creates its review already approved. */
+export type SignOff = Required<
+  Pick<Schemas["ChapterCreate"], "signed_off_by" | "sign_off_reference">
+>;
 
-async function finish(body: { data: Created } | undefined): Promise<CreatedItem> {
-  const created = requireData(body);
-  if (created.signed_off) return { created, reviewClosed: true };
-  try {
-    await closeReview(created.review_id);
-    return { created, reviewClosed: true };
-  } catch {
-    return { created, reviewClosed: false };
-  }
-}
-
-function useSettleReview() {
+/** Every create joins (or opens) the subject's release, so its counts change. */
+function useRefreshReleases() {
   const queryClient = useQueryClient();
-  return (result: CreatedItem) => {
-    if (!result.reviewClosed) refreshOpenReviews(queryClient);
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: ["admin", "content", "releases"] });
   };
 }
 
 export function useCreateChapter() {
-  const queryClient = useQueryClient();
-  const settle = useSettleReview();
+  const onSuccess = useRefreshReleases();
   return useMutation({
-    mutationFn: async (body: components["schemas"]["ChapterCreate"]) => {
+    mutationFn: async (body: Schemas["ChapterCreate"]): Promise<Created> => {
       const { data } = await api.POST("/api/v1/content/chapters", { body });
-      return finish(data);
+      return requireData(data);
     },
-    onSuccess: (result, body) => {
-      settle(result);
-      void queryClient.invalidateQueries({ queryKey: contentKeys.releases(body.subject_id) });
-    },
+    onSuccess,
   });
 }
 
 export function useCreateTopic() {
-  const settle = useSettleReview();
+  const onSuccess = useRefreshReleases();
   return useMutation({
-    mutationFn: async (body: components["schemas"]["TopicCreate"]) => {
+    mutationFn: async (body: Schemas["TopicCreate"]): Promise<Created> => {
       const { data } = await api.POST("/api/v1/content/topics", { body });
-      return finish(data);
+      return requireData(data);
     },
-    onSuccess: settle,
+    onSuccess,
   });
 }
 
 export function useCreateIdea() {
-  const settle = useSettleReview();
+  const onSuccess = useRefreshReleases();
   return useMutation({
-    mutationFn: async (body: components["schemas"]["ConceptCreate"]) => {
+    mutationFn: async (body: Schemas["ConceptCreate"]): Promise<Created> => {
       const { data } = await api.POST("/api/v1/content/concepts", { body });
-      return finish(data);
+      return requireData(data);
     },
-    onSuccess: settle,
+    onSuccess,
   });
 }
 
 export function useCreateQuestion() {
-  const settle = useSettleReview();
+  const onSuccess = useRefreshReleases();
   return useMutation({
-    mutationFn: async (body: components["schemas"]["QuestionCreate"]) => {
+    mutationFn: async (body: Schemas["QuestionCreate"]): Promise<Created> => {
       const { data } = await api.POST("/api/v1/content/questions", { body });
-      return finish(data);
+      return requireData(data);
     },
-    onSuccess: settle,
+    onSuccess,
   });
 }

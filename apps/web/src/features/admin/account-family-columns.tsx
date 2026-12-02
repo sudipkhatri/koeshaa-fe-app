@@ -43,9 +43,9 @@ function ParentLink({ id }: { id: string }) {
   );
 }
 
-function FamilyEndButton({ userId, row }: { userId: string; row: FamilyRow }) {
+function FamilyEndButton({ row }: { row: FamilyRow }) {
   const { translate } = useMessages();
-  const end = useEndGuardianship(userId);
+  const end = useEndGuardianship();
   const open = row.state === "active" || row.state === "pending";
   if (!open) return null;
   return (
@@ -64,9 +64,8 @@ function FamilyEndButton({ userId, row }: { userId: string; row: FamilyRow }) {
 export function accountFamilyColumns(opts: {
   locale: Locale;
   translate: (key: MessageKey, params?: Readonly<Record<string, string | number>>) => string;
-  userId: string;
 }) {
-  const { locale, translate, userId } = opts;
+  const { locale, translate } = opts;
   return helper.columns([
     helper.display({
       id: "parent",
@@ -107,7 +106,7 @@ export function accountFamilyColumns(opts: {
       id: "actions",
       header: () => <span className="sr-only">{translate("admin.actions")}</span>,
       meta: { align: "right" },
-      cell: (info) => <FamilyEndButton userId={userId} row={info.row.original} />,
+      cell: (info) => <FamilyEndButton row={info.row.original} />,
     }),
   ]);
 }

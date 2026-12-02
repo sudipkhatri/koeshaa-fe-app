@@ -25,7 +25,7 @@ function listed(data: unknown[]) {
   });
 }
 
-function created(id: string, signedOff = false) {
+function created(id: string) {
   return HttpResponse.json(
     {
       success: true,
@@ -34,15 +34,21 @@ function created(id: string, signedOff = false) {
         entity_type: "question",
         review_id: REVIEW,
         content_release_id: RELEASE,
-        signed_off: signedOff,
+        signed_off: true,
       },
     },
     { status: 201 },
   );
 }
 
-function mockPlace(signedOff = false) {
-  const question: unknown[] = [];
+function mockPlace() {
+  const bodies: Record<string, unknown>[] = [];
+  const record =
+    (id: string) =>
+    async ({ request }: { request: Request }) => {
+      bodies.push((await request.json()) as Record<string, unknown>);
+      return created(id);
+    };
   server.use(
     http.get(`${API}/api/v1/curriculum/subjects`, () =>
       listed([
@@ -96,22 +102,25 @@ function mockPlace(signedOff = false) {
         },
       ]),
     ),
-    http.post(`${API}/api/v1/content/chapters`, () => created(CHAPTER, signedOff)),
-    http.post(`${API}/api/v1/content/topics`, () => created(TOPIC, signedOff)),
-    http.post(`${API}/api/v1/content/concepts`, () => created(IDEA, signedOff)),
-    http.post(`${API}/api/v1/content/questions`, async ({ request }) => {
-      question.push(await request.json());
-      return created(QUESTION, signedOff);
-    }),
+    http.post(`${API}/api/v1/content/chapters`, record(CHAPTER)),
+    http.post(`${API}/api/v1/content/topics`, record(TOPIC)),
+    http.post(`${API}/api/v1/content/concepts`, record(IDEA)),
+    http.post(`${API}/api/v1/content/questions`, record(QUESTION)),
   );
-  return question;
+  return bodies;
 }
 
-async function addPlaceAndQuestion() {
+async function openScreen() {
   renderAdmin(<ContentNewScreen />);
   expect(await screen.findByRole("heading", { name: "Add a question" })).toBeTruthy();
   fireEvent.click(await screen.findByLabelText("Subject"));
   fireEvent.click(await screen.findByRole("option", { name: "Mathematics · Class 9" }));
+}
+
+async function addPlaceAndQuestion() {
+  await openScreen();
+  fireEvent.change(screen.getByLabelText("Checked by"), { target: { value: " Anil Bhandari " } });
+  fireEvent.change(screen.getByLabelText("Reference"), { target: { value: "Sheet 12" } });
 
   fireEvent.change(screen.getByLabelText("Number"), { target: { value: "4" } });
   fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Quadratic equations" } });
@@ -138,48 +147,13 @@ async function addPlaceAndQuestion() {
   fireEvent.change(screen.getByLabelText("Option 2"), { target: { value: "9" } });
   fireEvent.click(screen.getByLabelText("Correct option 2"));
   fireEvent.change(screen.getByLabelText("Labels"), { target: { value: "algebra" } });
-  fireEvent.change(screen.getByLabelText("Checked by"), { target: { value: "Anil Bhandari" } });
   expect(screen.getByRole("button", { name: "Add to v8" })).toBeTruthy();
   fireEvent.submit(document.getElementById("add-question") as HTMLFormElement);
 }
 
 describe("add a question", () => {
-  it("creates the levels, then the question, and approves the review", async () => {
-    const question = mockPlace();
-    const decisions: unknown[] = [];
-    server.use(
-      http.post(`${API}/api/v1/content/reviews/:id/submit`, () =>
-        HttpResponse.json({ success: true, data: { id: REVIEW, status: "submitted" } }),
-      ),
-      http.post(`${API}/api/v1/content/reviews/:id/decision`, async ({ request }) => {
-        decisions.push(await request.json());
-        return HttpResponse.json({ success: true, data: { id: REVIEW, status: "approved" } });
-      }),
-    );
-    await addPlaceAndQuestion();
-
-    await waitFor(() => expect(question).toHaveLength(1));
-    expect(question[0]).toMatchObject({
-      idea_id: IDEA,
-      organisation_id: ORG,
-      kind: "single",
-      source: "book",
-      language: "en",
-      stem: "What is added?",
-      options: { choices: ["3", "9"] },
-      answer_key: { correct: [1] },
-    });
-    expect(question[0]).not.toHaveProperty("labels");
-    expect(JSON.stringify(question[0])).not.toContain("Anil");
-    await waitFor(() => expect(decisions.length).toBeGreaterThanOrEqual(1));
-    expect(
-      decisions.every((item) => JSON.stringify(item) === JSON.stringify({ decision: "approved" })),
-    ).toBe(true);
-    expect(await screen.findByText(/Added\./)).toBeTruthy();
-  });
-
-  it("leaves the review alone when the server already signed it off", async () => {
-    const question = mockPlace(true);
+  it("signs off every level and the question, and never touches the review endpoints", async () => {
+    const bodies = mockPlace();
     const reviewCalls: string[] = [];
     server.use(
       http.post(`${API}/api/v1/content/reviews/:id/:action`, ({ params }) => {
@@ -189,29 +163,51 @@ describe("add a question", () => {
     );
     await addPlaceAndQuestion();
 
-    await waitFor(() => expect(question).toHaveLength(1));
+    await waitFor(() => expect(bodies).toHaveLength(4));
+    for (const body of bodies) {
+      expect(body).toMatchObject({
+        signed_off_by: "Anil Bhandari",
+        sign_off_reference: "Sheet 12",
+      });
+    }
+    expect(bodies[3]).toMatchObject({
+      idea_id: IDEA,
+      organisation_id: ORG,
+      kind: "single",
+      source: "book",
+      language: "en",
+      stem: "What is added?",
+      options: { choices: ["3", "9"] },
+      answer_key: { correct: [1] },
+    });
+    expect(bodies[3]).not.toHaveProperty("labels");
     expect(await screen.findByText(/Added\./)).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Question" })).toHaveProperty("value", "");
     expect(reviewCalls).toEqual([]);
   });
 
-  it("points to the open reviews when the review cannot be closed", async () => {
-    mockPlace();
-    server.use(http.post(`${API}/api/v1/content/reviews/:id/submit`, () => HttpResponse.error()));
-    await addPlaceAndQuestion();
+  it("asks who signed it off before sending anything", async () => {
+    const bodies = mockPlace();
+    await openScreen();
+    fireEvent.change(screen.getByLabelText("Number"), { target: { value: "4" } });
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Quadratic equations" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add the chapter" }));
 
-    expect(
-      await screen.findByText("The question was created, but its review could not be closed.", {
-        exact: false,
-      }),
-    ).toBeTruthy();
-    const link = screen.getByRole("link", {
-      name: "Close it from Reviews left open on the Content page.",
-    });
-    expect(link.getAttribute("href")).toBe("/admin/content#open-reviews");
-    expect(screen.getByRole("textbox", { name: "Question" })).toHaveProperty(
-      "value",
-      "What is added?",
-    );
+    expect(await screen.findByText("Enter who signed this off before saving.")).toBeTruthy();
+    expect(bodies).toEqual([]);
+    expect(screen.getByLabelText("Name")).toHaveProperty("value", "Quadratic equations");
+  });
+
+  it("sends no reference when it is left empty", async () => {
+    const bodies = mockPlace();
+    await openScreen();
+    fireEvent.change(screen.getByLabelText("Checked by"), { target: { value: "Anil Bhandari" } });
+    fireEvent.change(screen.getByLabelText("Number"), { target: { value: "4" } });
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Quadratic equations" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add the chapter" }));
+
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).toMatchObject({ signed_off_by: "Anil Bhandari", sign_off_reference: null });
   });
 
   it("asks for a place before it saves", async () => {

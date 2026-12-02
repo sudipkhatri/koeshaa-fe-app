@@ -150,7 +150,7 @@ export const enSchool = {
     addingTitle: "Adding someone",
     addingBody:
       "They need a Keoshaa account first. Find them by the phone number, email or username they sign in with.",
-    findAccount: "Phone, email or username",
+    findAccount: "Phone or email",
     findAndAdd: "Find and add",
     titlePlaceholder: "Class 10 coordinator",
     noInvite:
@@ -159,7 +159,7 @@ export const enSchool = {
       "The list, the names, the titles, the join dates and both the add and remove actions all come from real endpoints. Members are cursor-paginated.",
     canDoNote:
       "Not in the API: the Can do column. A member returns role names with no description, so Everything here and Read only are the console's reading of those names. There is also no way to change someone's role from here — only add and remove.",
-    accountInvalid: "Enter a phone, email, username or account id.",
+    accountInvalid: "Enter a phone number, email or account id.",
     noAccount: "No account matches that sign-in.",
     emptyPeopleTitle: "No people yet",
     emptyPeopleBody: "Add someone who already has a Keoshaa account.",

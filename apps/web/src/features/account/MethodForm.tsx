@@ -23,6 +23,8 @@ function contactValue(raw: string): string | null {
 }
 
 /** Adds a phone or email, or replaces `replacing` with one. */
+const METHOD_FIELDS = { identifier: "contact", value: "contact" } as const;
+
 export function MethodForm({
   replacing,
   onDone,
@@ -82,7 +84,7 @@ export function MethodForm({
           await save.mutateAsync({ ...values, identifier });
           onDone();
         } catch (error) {
-          recordFormFailure(error, form.setError, translate, locale);
+          recordFormFailure(error, form.setError, translate, locale, METHOD_FIELDS);
         }
       })}
     >

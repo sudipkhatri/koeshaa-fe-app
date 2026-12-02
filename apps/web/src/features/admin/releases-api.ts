@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/lib/api";
 
-import { LIST_STALE_MS, requireData } from "./api";
+import { collectAll, LIST_STALE_MS, requireData } from "./api";
 import { contentKeys } from "./content-api";
 
 type Release = components["schemas"]["ReleaseRead"];
@@ -33,19 +33,13 @@ export function useYearCourses(yearId: string) {
     queryKey: releaseKeys.yearCourses(yearId),
     enabled: yearId !== "",
     staleTime: LIST_STALE_MS,
-    queryFn: async (): Promise<Course[]> => {
-      const found: Course[] = [];
-      const limit = 100;
-      for (let offset = 0; offset < 500; offset += limit) {
+    queryFn: (): Promise<Course[]> =>
+      collectAll(async (limit, offset) => {
         const { data } = await api.GET("/api/v1/content/courses", {
           params: { query: { academic_year_id: yearId, limit, offset } },
         });
-        const page = readPage<Course>(data);
-        found.push(...page.items);
-        if (found.length >= page.total || page.items.length < limit) break;
-      }
-      return found;
-    },
+        return readPage<Course>(data);
+      }),
   });
 }
 

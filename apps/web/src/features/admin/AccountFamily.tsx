@@ -21,10 +21,7 @@ export function AccountFamily({ userId }: { userId: string }) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [linking, setLinking] = useState(false);
 
-  const columns = useMemo(
-    () => accountFamilyColumns({ locale, translate, userId }),
-    [locale, translate, userId],
-  );
+  const columns = useMemo(() => accountFamilyColumns({ locale, translate }), [locale, translate]);
 
   const table = useTable({
     features: dataTableFeatures,

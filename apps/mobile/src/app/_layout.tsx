@@ -23,6 +23,8 @@ import { useToast } from "@/lib/toast";
 
 void SplashScreen.preventAutoHideAsync();
 
+const CHANGE_PASSWORD_PATH = "/me/password";
+
 const fonts = {
   [fontFamily.regular]: Baloo2_400Regular,
   [fontFamily.medium]: Baloo2_500Medium,
@@ -82,11 +84,24 @@ function SessionWatcher() {
   return null;
 }
 
+/** A temporary password blocks every other screen until it is changed (the backend enforces it). */
+function PasswordChangeGuard() {
+  const { status, mustChangePassword } = useSession();
+  const pathname = usePathname();
+  useEffect(() => {
+    if (status === "signedIn" && mustChangePassword && pathname !== CHANGE_PASSWORD_PATH) {
+      router.replace(CHANGE_PASSWORD_PATH);
+    }
+  }, [status, mustChangePassword, pathname]);
+  return null;
+}
+
 function ThemedStack() {
   const { scheme } = useTheme();
   return (
     <>
       <SessionWatcher />
+      <PasswordChangeGuard />
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
       <Stack screenOptions={{ headerShown: false }} />
     </>

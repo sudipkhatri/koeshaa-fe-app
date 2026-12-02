@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/lib/api";
 
-import { LIST_STALE_MS, requireData } from "./api";
+import { collectAll, LIST_STALE_MS, refreshSubjectsAndPools, requireData } from "./api";
 
 type PoolVersion = components["schemas"]["PoolVersionRead"];
 type PoolItem = components["schemas"]["PoolItem"];
@@ -29,8 +29,6 @@ export const poolKeys = {
     ["admin", "pools", "published", grade, stream] as const,
 };
 
-const PAGE_CAP = 500;
-
 function readPage<T>(body: { data: T[]; meta?: { pagination?: Pagination } } | undefined): {
   items: T[];
   total: number;
@@ -46,9 +44,7 @@ async function collectVersions(
   stream: string,
   published: boolean | undefined,
 ): Promise<PoolVersion[]> {
-  const found: PoolVersion[] = [];
-  const limit = 100;
-  for (let offset = 0; offset < PAGE_CAP; offset += limit) {
+  return collectAll(async (limit, offset) => {
     const { data } = await api.GET("/api/v1/curriculum/pool-versions", {
       params: {
         query: {
@@ -60,11 +56,8 @@ async function collectVersions(
         },
       },
     });
-    const page = readPage<PoolVersion>(data);
-    found.push(...page.items);
-    if (found.length >= page.total || page.items.length < limit) break;
-  }
-  return found;
+    return readPage<PoolVersion>(data);
+  });
 }
 
 export function usePoolVersions(grade: string, stream: string) {
@@ -83,12 +76,6 @@ export function usePublishedPools(grade: string, stream: string) {
     staleTime: LIST_STALE_MS,
     queryFn: () => collectVersions(grade, stream, true),
   });
-}
-
-function refreshPools(queryClient: ReturnType<typeof useQueryClient>) {
-  return () => {
-    void queryClient.invalidateQueries({ queryKey: ["admin", "pools"] });
-  };
 }
 
 export function useCreatePoolVersion() {
@@ -110,7 +97,7 @@ export function useCreatePoolVersion() {
       });
       return requireData(data);
     },
-    onSuccess: refreshPools(queryClient),
+    onSuccess: refreshSubjectsAndPools(queryClient),
   });
 }
 
@@ -124,7 +111,7 @@ export function useUpdatePoolDraft(versionId: string) {
       });
       return requireData(data);
     },
-    onSuccess: refreshPools(queryClient),
+    onSuccess: refreshSubjectsAndPools(queryClient),
   });
 }
 
@@ -138,7 +125,7 @@ export function usePutPoolItem(versionId: string) {
       });
       return requireData(data);
     },
-    onSuccess: refreshPools(queryClient),
+    onSuccess: refreshSubjectsAndPools(queryClient),
   });
 }
 
@@ -152,7 +139,7 @@ export function useRemovePoolItem(versionId: string) {
       );
       requireData(data);
     },
-    onSuccess: refreshPools(queryClient),
+    onSuccess: refreshSubjectsAndPools(queryClient),
   });
 }
 
@@ -164,7 +151,7 @@ export function useDeletePoolDraft(versionId: string) {
         params: { path: { version_id: versionId } },
       });
     },
-    onSuccess: refreshPools(queryClient),
+    onSuccess: refreshSubjectsAndPools(queryClient),
   });
 }
 
@@ -177,7 +164,7 @@ export function usePublishPool(versionId: string) {
       });
       return requireData(data);
     },
-    onSuccess: refreshPools(queryClient),
+    onSuccess: refreshSubjectsAndPools(queryClient),
   });
 }
 

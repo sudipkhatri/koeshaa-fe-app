@@ -15,12 +15,12 @@ import { QueryGate } from "./QueryGate";
 
 export function ContentChangesScreen() {
   const { translate } = useMessages();
-  const [status, setStatus] = useState<ChangeStatusFilter>("waiting");
+  const [status, setStatus] = useState<ChangeStatusFilter>("in_review");
   const [kind, setKind] = useState<ChangeKindFilter>("any");
   const [pageSize, setPageSize] = useState<RowChoice>(20);
   const [offset, setOffset] = useState(0);
   const changes = useChanges(status, kind, pageSize, offset);
-  const waiting = useChanges("waiting", "any", 1, 0);
+  const waiting = useChanges("in_review", "any", 1, 0);
   const items = changes.data?.items ?? [];
   const total = changes.data?.total ?? 0;
   const waitingTotal = waiting.data?.total;

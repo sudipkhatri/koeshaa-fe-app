@@ -2,6 +2,7 @@ import { neAccount } from "./ne-account";
 import { neAdmin } from "./ne-admin";
 import { neApp } from "./ne-app";
 import { neAuth } from "./ne-auth";
+import { neDomainErrors } from "./ne-domain-errors";
 import { neDrive } from "./ne-drive";
 import { neSchool } from "./ne-school";
 import type { Messages } from "./types";
@@ -161,6 +162,7 @@ export const ne = {
     subjectHealth: "स्वास्थ्य",
   },
   errors: {
+    ...neDomainErrors,
     network: "इन्टरनेट छैन। जडान जाँचेर फेरि प्रयास गर्नुहोस्।",
     unknown: "केही गडबड भयो। फेरि प्रयास गर्नुहोस्।",
     tooManyCodes: "धेरै कोड पठाइयो। {time} पछि फेरि प्रयास गर्नुहोस्।",
@@ -198,6 +200,9 @@ export const ne = {
     ENROLLMENT_DRAFT: "पहिले कक्षा पक्का गर्नुहोस्।",
     ENROLLMENT_ENDED: "त्यो कक्षा वर्ष सकिएको छ।",
     WINDOW_CLOSED: "कक्षा बदल्ने समय सकियो।",
+    DRAFT_GRADE_DIFFERS:
+      "तपाईंले पहिले नै अर्को कक्षाबाट सुरु गर्नुभएको छ। त्यही कक्षासँग अगाडि बढ्नुहोस्; पक्का गरेपछि सच्याउन सक्नुहुन्छ।",
+    ENROLLMENT_UNAVAILABLE: "यस वर्षका कक्षा अझै खुलेका छैनन्। पछि फेरि प्रयास गर्नुहोस्।",
     WINDOW_OPEN: "अहिले आफैं बदल्न सकिन्छ — «अहिले बदल्नुहोस्» प्रयोग गर्नुहोस्।",
     REQUEST_PENDING: "तपाईंको एउटा परिवर्तन अनुरोध पहिले नै प्रतीक्षामा छ।",
     REQUEST_DECIDED: "त्यो अनुरोध पहिले नै निर्णय भइसकेको छ।",

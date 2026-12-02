@@ -36,7 +36,7 @@ function profileValues(organisation: Organisation): OrganisationFormValues {
 
 export function OrganisationProfileForm({ organisation }: { organisation: Organisation }) {
   const { locale, translate } = useMessages();
-  const update = useUpdateOrganisation(organisation.id);
+  const update = useUpdateOrganisation(organisation.id, profileValues(organisation));
   const form = useForm<OrganisationFormValues>({
     resolver: zodResolver(organisationFormSchema),
     values: profileValues(organisation),

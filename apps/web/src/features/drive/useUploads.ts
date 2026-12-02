@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 
 import { refreshDrive } from "./api";
-import { uploadFile, type ConflictChoice } from "./upload";
+import { uploadFile, type ConflictChoice, type UploadSession } from "./upload";
 
 export type UploadItem = {
   id: string;
@@ -14,7 +14,12 @@ export type UploadItem = {
   sent: number;
   state: "uploading" | "conflict" | "failed";
   error: unknown;
+  /** Set once the server has opened the upload; a retry resumes it. */
+  session: UploadSession | null;
 };
+
+/** The server no longer has the upload, so a retry has to start a new one. */
+const EXPIRED_UPLOAD_CODES = ["DRIVE_UPLOAD_NOT_FOUND", "DRIVE_UPLOAD_NOT_PENDING"];
 
 let nextId = 0;
 
@@ -31,23 +36,29 @@ export function useUploads() {
   }, []);
 
   const run = useCallback(
-    async (item: UploadItem, onConflict?: ConflictChoice) => {
+    async (item: UploadItem, onConflict?: ConflictChoice, resume?: UploadSession) => {
+      let session = resume ?? null;
       patch(item.id, { state: "uploading", sent: 0, error: null });
       try {
         await uploadFile({
           file: item.file,
           parentId: item.parentId,
           ...(onConflict ? { onConflict } : {}),
+          ...(resume ? { resume } : {}),
+          onSession: (next) => {
+            session = next;
+          },
           onProgress: (sent) => patch(item.id, { sent }),
         });
         drop(item.id);
         void refreshDrive(queryClient);
       } catch (error) {
-        if (!onConflict && isApiError(error, "DRIVE_NAME_CONFLICT")) {
-          patch(item.id, { state: "conflict" });
+        if (!onConflict && !resume && isApiError(error, "DRIVE_NAME_CONFLICT")) {
+          patch(item.id, { state: "conflict", session: null });
           return;
         }
-        patch(item.id, { state: "failed", error });
+        const uploadExpired = EXPIRED_UPLOAD_CODES.some((code) => isApiError(error, code));
+        patch(item.id, { state: "failed", error, session: uploadExpired ? null : session });
       }
     },
     [drop, patch, queryClient],
@@ -62,6 +73,7 @@ export function useUploads() {
         sent: 0,
         state: "uploading",
         error: null,
+        session: null,
       }));
       setItems((current) => [...current, ...added]);
       for (const item of added) await run(item);
@@ -77,5 +89,12 @@ export function useUploads() {
     [drop, run],
   );
 
-  return { items, start, resolve, dismiss: drop };
+  const retry = useCallback(
+    (item: UploadItem) => {
+      void run(item, undefined, item.session ?? undefined);
+    },
+    [run],
+  );
+
+  return { items, start, resolve, retry, dismiss: drop };
 }

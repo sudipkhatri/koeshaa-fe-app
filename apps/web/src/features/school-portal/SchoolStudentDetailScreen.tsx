@@ -1,7 +1,5 @@
 "use client";
 
-import { usePageView } from "@/lib/page-views";
-
 import type { components } from "@keoshaa/api-client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -36,7 +34,6 @@ export function SchoolStudentDetailScreen({
   organisationId: string;
   userId: string;
 }) {
-  usePageView("school.student", "user", userId);
   const { locale, translate } = useMessages();
   const router = useRouter();
   const validId = organisationIdSchema.safeParse(userId).success;
@@ -48,17 +45,18 @@ export function SchoolStudentDetailScreen({
   const remove = useRemoveSchoolStudent(organisationId);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
+  const saved: StudentPatchValues | undefined = student.data
+    ? {
+        name: student.data.name,
+        gradeId: student.data.grade_level_id,
+        streamId: "",
+        section: student.data.section ?? "",
+        parentPhone: student.data.parent_phone ?? "",
+      }
+    : undefined;
   const form = useForm<StudentPatchValues>({
     resolver: zodResolver(studentPatchSchema),
-    values: student.data
-      ? {
-          name: student.data.name,
-          gradeId: student.data.grade_level_id,
-          streamId: "",
-          section: student.data.section ?? "",
-          parentPhone: student.data.parent_phone ?? "",
-        }
-      : undefined,
+    values: saved,
   });
   const errors = form.formState.errors;
   const gradeId = form.watch("gradeId");
@@ -96,7 +94,9 @@ export function SchoolStudentDetailScreen({
             className="flex min-w-0 grow basis-full flex-col gap-4 rounded-xl border border-admin-border bg-admin-surface p-5 lg:basis-1/2"
             onSubmit={form.handleSubmit(async (values) => {
               try {
+                if (!saved) return;
                 await update.mutateAsync({
+                  saved,
                   values: {
                     ...values,
                     streamId: needsStream ? values.streamId : "",

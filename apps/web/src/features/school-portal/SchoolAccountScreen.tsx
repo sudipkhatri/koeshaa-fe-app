@@ -30,7 +30,7 @@ export function SchoolAccountScreen({
       {section === "profile" ? <AccountProfile /> : null}
       {section === "security" ? (
         <AccountSecurity
-          onSignOut={() => void session.signOut()}
+          onClosed={() => session.endLocally()}
           onSignOutEverywhere={() => session.signOutEverywhere()}
         />
       ) : null}

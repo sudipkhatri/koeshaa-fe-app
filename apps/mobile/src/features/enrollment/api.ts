@@ -1,8 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 
 import type { ApiClient } from "@keoshaa/api-client";
 
-import { phoneForApi } from "@/features/auth/identifier";
 import { useApi } from "@/features/session/use-api";
 import { keys } from "@/lib/query";
 import { streamIds } from "@/features/session/mock";
@@ -28,6 +27,8 @@ export interface ClassInfo {
   changesLeft: number;
   windowEndsAt: string | null;
   state: "draft" | "confirmed" | "locked" | "ended" | null;
+  /** Optionals were put off at confirm; choosing them later uses `/optionals`. */
+  optionalsDeferred: boolean;
 }
 
 export interface PoolSubject {
@@ -51,7 +52,7 @@ export async function loadGrades(api: ApiClient) {
   return data?.data ?? [];
 }
 
-async function streamIdFor(
+export async function streamIdFor(
   api: ApiClient,
   grade: string,
   stream: StreamId,
@@ -95,12 +96,13 @@ export async function loadPool(
   };
 }
 
-async function loadClassInfo(api: ApiClient): Promise<ClassInfo | null> {
-  const [{ data }, year] = await Promise.all([
+export async function loadClassInfo(api: ApiClient): Promise<ClassInfo | null> {
+  const [enrollments, year] = await Promise.allSettled([
     api.GET("/api/v1/me/enrollments"),
     api.GET("/api/v1/catalog/academic-years/current"),
   ]);
-  const current = data?.data.current[0];
+  if (enrollments.status === "rejected") throw enrollments.reason;
+  const current = enrollments.value.data?.data.current[0];
   if (!current) return null;
   const grades = await loadGrades(api);
   const code = grades.find((grade) => grade.id === current.grade_level_id)?.code ?? "";
@@ -114,7 +116,7 @@ async function loadClassInfo(api: ApiClient): Promise<ClassInfo | null> {
       }
     }
   }
-  const yearData = year.data?.data;
+  const yearData = year.status === "fulfilled" ? year.value.data?.data : undefined;
   return {
     enrollmentId: current.id,
     grade: Number.isInteger(grade) ? grade : 0,
@@ -126,15 +128,16 @@ async function loadClassInfo(api: ApiClient): Promise<ClassInfo | null> {
       name: s.name,
       optional: s.kind !== "compulsory",
     })),
-    yearLabel: yearData?.id === current.academic_year_id ? yearData.label : null,
+    yearLabel: yearData && yearData.id === current.academic_year_id ? yearData.label : null,
     windowOpen: current.window_open,
     changesLeft: current.changes_left,
     windowEndsAt: current.window_ends_at,
     state: current.state,
+    optionalsDeferred: current.optionals_deferred,
   };
 }
 
-const MOCK_CLASS: ClassInfo = {
+export const MOCK_CLASS: ClassInfo = {
   enrollmentId: "mock-enr",
   grade: 7,
   stream: null,
@@ -148,9 +151,10 @@ const MOCK_CLASS: ClassInfo = {
   changesLeft: 2,
   windowEndsAt: "2026-12-30T18:15:00+05:45",
   state: "confirmed",
+  optionalsDeferred: false,
 };
 
-const MOCK_POOL: SubjectPool = {
+export const MOCK_POOL: SubjectPool = {
   optionalRequired: 2,
   compulsory: [
     { id: "c1", code: "phy", name: "Physics", availability: "available", expectedOn: null },
@@ -187,163 +191,5 @@ export function useSubjectPool(grade: number, stream: StreamId | null, enabled: 
     enabled: enabled && grade > 0,
     staleTime: 5 * 60_000,
     queryFn: () => (api ? loadPool(api, grade, stream) : Promise.resolve(MOCK_POOL)),
-  });
-}
-
-export interface PickClassInput {
-  grade: number;
-  stream: StreamId | null;
-}
-
-export interface DraftEnrollment {
-  enrollmentId: string;
-  grade: number;
-  stream: StreamId | null;
-  pool: SubjectPool;
-}
-
-/**
- * Creates or updates a draft enrollment (stream set). Does not confirm.
- * Already-confirmed enrollments use the corrections endpoint and return null draft.
- */
-export function useStartEnrollment() {
-  const api = useApi();
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ grade, stream }: PickClassInput): Promise<DraftEnrollment | null> => {
-      if (!api) {
-        const next: ClassInfo = {
-          ...MOCK_CLASS,
-          grade,
-          stream,
-          confirmed: false,
-          enrollmentId: "draft-1",
-        };
-        queryClient.setQueryData(keys.enrollments, next);
-        return { enrollmentId: "draft-1", grade, stream, pool: MOCK_POOL };
-      }
-      const code = `c${grade}`;
-      const [year, grades, existing] = await Promise.all([
-        api.GET("/api/v1/catalog/academic-years/current"),
-        loadGrades(api),
-        loadClassInfo(api),
-      ]);
-      const gradeId = grades.find((g) => g.code === code)?.id;
-      if (!gradeId || !year.data) return null;
-      const streamId = stream ? await streamIdFor(api, code, stream) : null;
-      if (existing?.confirmed && existing.enrollmentId) {
-        await api.POST("/api/v1/me/enrollments/{enrollment_id}/corrections", {
-          params: { path: { enrollment_id: existing.enrollmentId } },
-          body: { grade_level_id: gradeId, stream_id: streamId },
-        });
-        return null;
-      }
-      let enrollmentId = existing?.enrollmentId;
-      if (!enrollmentId) {
-        const created = await api.POST("/api/v1/me/enrollments", {
-          body: { academic_year_id: year.data.data.id, grade_level_id: gradeId },
-        });
-        enrollmentId = created.data?.data.id;
-      }
-      if (!enrollmentId) return null;
-      const pool = await loadPool(api, grade, stream);
-      await api.PATCH("/api/v1/me/enrollments/{enrollment_id}", {
-        params: { path: { enrollment_id: enrollmentId } },
-        body: {
-          stream_id: streamId,
-          draft_step: pool.optionalRequired > 0 ? 3 : 4,
-          optionals_deferred: pool.optionalRequired === 0 ? false : null,
-        },
-      });
-      return { enrollmentId, grade, stream, pool };
-    },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.enrollments }),
-  });
-}
-
-/** @deprecated Prefer useStartEnrollment + confirm. Kept for callers that still confirm in one step. */
-export function usePickClass() {
-  const start = useStartEnrollment();
-  const confirm = useConfirmEnrollment();
-  return useMutation({
-    mutationFn: async (input: PickClassInput) => {
-      const draft = await start.mutateAsync(input);
-      if (!draft) return;
-      await confirm.mutateAsync({
-        enrollmentId: draft.enrollmentId,
-        optionalsDeferred: true,
-        optionalSubjectIds: [],
-      });
-    },
-  });
-}
-
-export function useChooseOptionals() {
-  const api = useApi();
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (input: {
-      enrollmentId: string;
-      optionalSubjectIds: string[];
-      deferred: boolean;
-    }) => {
-      if (!api) return;
-      if (input.deferred) {
-        await api.PATCH("/api/v1/me/enrollments/{enrollment_id}", {
-          params: { path: { enrollment_id: input.enrollmentId } },
-          body: { optionals_deferred: true, draft_step: 4 },
-        });
-        return;
-      }
-      await api.POST("/api/v1/me/enrollments/{enrollment_id}/optionals", {
-        params: { path: { enrollment_id: input.enrollmentId } },
-        body: { optional_subject_ids: input.optionalSubjectIds },
-      });
-    },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.enrollments }),
-  });
-}
-
-export function useConfirmEnrollment() {
-  const api = useApi();
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (input: {
-      enrollmentId: string;
-      optionalsDeferred?: boolean;
-      optionalSubjectIds?: string[];
-      parentPhone?: string;
-    }) => {
-      if (!api) {
-        queryClient.setQueryData<ClassInfo>(keys.enrollments, (prev) =>
-          prev ? { ...prev, confirmed: true } : MOCK_CLASS,
-        );
-        return;
-      }
-      const path = { params: { path: { enrollment_id: input.enrollmentId } } };
-      if (
-        input.optionalsDeferred ||
-        (input.optionalSubjectIds?.length ?? 0) > 0 ||
-        input.parentPhone
-      ) {
-        await api.PATCH("/api/v1/me/enrollments/{enrollment_id}", {
-          ...path,
-          body: {
-            ...(input.optionalsDeferred ? { optionals_deferred: true } : {}),
-            ...(input.optionalSubjectIds?.length
-              ? { optional_subject_ids: input.optionalSubjectIds }
-              : {}),
-            ...(input.parentPhone
-              ? {
-                  parent_contact: { kind: "phone" as const, value: phoneForApi(input.parentPhone) },
-                }
-              : {}),
-            draft_step: 5,
-          },
-        });
-      }
-      await api.POST("/api/v1/me/enrollments/{enrollment_id}/confirm", path);
-    },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.enrollments }),
   });
 }

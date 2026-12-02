@@ -1,6 +1,6 @@
 import { render, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { API, server } from "@/test/server";
 
@@ -49,6 +49,24 @@ describe("page views", () => {
         ],
       },
     ]);
+  });
+
+  it("sends with keepalive when the tab is hidden, so the last views survive closing", async () => {
+    const keepalive: boolean[] = [];
+    server.use(
+      http.post(`${API}/api/v1/audit/page-views`, ({ request }) => {
+        keepalive.push(request.keepalive);
+        return HttpResponse.json(
+          { success: true, data: { accepted: 1 }, meta: {} },
+          { status: 202 },
+        );
+      }),
+    );
+    recordPageView({ page: "admin.account", resource_type: "user", resource_id: USER_ID });
+    const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    document.dispatchEvent(new Event("visibilitychange"));
+    visibility.mockRestore();
+    await waitFor(() => expect(keepalive).toEqual([true]));
   });
 
   it("skips ids the server would refuse", async () => {

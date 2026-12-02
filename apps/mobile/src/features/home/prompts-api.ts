@@ -34,6 +34,17 @@ function dropOpen(prompt: PromptKind) {
   mockOpen = mockOpen.filter((item) => item.prompt !== prompt);
 }
 
+/** The nudge Home shows: an open prompt, else the second-device notice from `GET /me`. */
+export function homePrompt(
+  open: readonly HomePrompt[] | undefined,
+  secondDeviceNotice: boolean,
+): HomePrompt | undefined {
+  const listed = open?.[0];
+  if (listed || !secondDeviceNotice) return listed;
+  return { prompt: "second_device", academicYearId: "", academicYearLabel: "" };
+}
+
+/** `GET /me/prompts` answers students only. */
 export function useOpenPrompts(enabled = true) {
   const api = useApi();
   return useQuery({

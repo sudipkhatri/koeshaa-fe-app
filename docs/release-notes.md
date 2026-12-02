@@ -6,6 +6,7 @@ Every merged change adds a line under **Unreleased** in the right section.
 
 ### Added
 
+- API client snapshot refreshed from the live backend: adds `POST /api/v1/documents` and `GET /api/v1/documents/{document_id}` (generated PDF, XLSX or XML documents). No UI uses them yet; no existing operation changed.
 - Web adopts an industry client stack for tables and shared UI state: **Zustand** (domain stores), **TanStack Table** (shared `components/ui/data-table`), and **`motion`** leaf helpers. School leads is the first screen on the new table; search still waits on the API. See [ADR 0006](adr/0006-web-client-stack-table-state-motion.md).
 - Shared DataTable fetch feedback is CSS-only (`aria-busy` + opacity); school leads no longer wraps the grid in a page-change fade so paging stays calm.
 - Admin **Subjects**, **Organisations**, and **Accounts** lists use the shared TanStack `DataTable` (Zustand list stores; organisations search is debounced 300ms with submit still flushing immediately; accounts keep validated submit search).
@@ -18,7 +19,7 @@ Every merged change adds a line under **Unreleased** in the right section.
 - Mobile Home shows the first open nudge from `GET /api/v1/me/prompts` (all `PromptKind`s). **Not yet** dismisses via `PUT …/prompts/{prompt}/dismiss`, or `POST …/prompts/new-year/dismiss` with `later` for the new-year prompt. Primary actions deep-link when a real route exists (enrolment, devices).
 - Mobile Me shows **How you sign in** from `GET /api/v1/me` identifiers: add phone/email (`/me/identifiers/code` then `/me/identifiers`), remove with password (must keep one). **Password and devices** opens a Security hub (change password, devices, close account). Staff with MFA can mint recovery codes (`POST /me/mfa/recovery-codes`); student SMS backup codes stay marked API to be added.
 
-- Admin **Content** shows **Reviews left open** (`GET /api/v1/content/reviews?status=draft`): items whose review did not close when they were added can be closed from there (submit, then approve). The panel is hidden when nothing is open. Reviews that were sent but not approved are not listed until the backend confirms that status name. The add-question message links to the panel.
+- Admin **Content** shows **Reviews left open** (`GET /api/v1/content/reviews` with `draft`, `in_review` and `changes_requested`). The console no longer closes reviews itself: content is added with the reviewer's sign-off, so this panel only lists reviews stranded by the old flow. The panel is hidden when nothing is open.
 - Admin **Subject pools** can delete a draft version after a confirmation that names the grade and stream. The live version does not change.
 - Admin account **Family** can **Link a parent**: find the parent by phone, email or username, choose mother, father or guardian, and the link is active at once. The server still enforces at most two active parents.
 - Staff account pages in the admin console (`/admin/account`) and the school portal (`/school/{organisationId}/account`), opened from the account menu, which now shows name, email, account type, language and the unread count:
@@ -32,12 +33,11 @@ Every merged change adds a line under **Unreleased** in the right section.
 - Mobile **Alerts** tab shows the unread count as a badge (9+ above nine) and refreshes alerts when the app returns to the foreground.
 - Mobile chapters have **Report a problem** (`POST /me/feedback`) with a reason and an optional note; the note is kept when sending fails.
 
-- Web records an audit page view (`POST /audit/page-views`) when staff open a person or record: admin account and its access page, organisation, school lead, and a school's student. Views are batched (up to 50, sent after 5 seconds or when the tab is hidden), kept across a dropped connection, and carry only the page name and record id.
+- Web records an audit page view (`POST /audit/page-views`) when staff open a person or record: admin account and its access page, organisation and school lead. Views are batched (up to 50, sent after 5 seconds or when the tab is hidden, with `keepalive` so the last batch survives the tab closing), kept across a dropped connection, and carry only the page name and record id. The school portal does not send views, because school roles do not hold `audit:page_view`.
 
 ### Changed
 
 - Mobile sign-up and adding a child send the consent versions from `GET /public/consent-versions` instead of reading the published pages and falling back to a hard-coded version. If the versions cannot be read, nothing is registered and the error is shown.
-- Adding content no longer submits and approves the review when the server already signed it off (`signed_off: true` on create). Without sign-off the console still approves the upload straight away, as designed (review happens off the platform).
 - DataTable cleanup after migration: each roles table keeps its own sort state; published releases sort the full in-memory list before paging (`pageWindow`); school-leads store uses `cursorListSlice`; TablePager/`searchDraft` naming tightened; vague store comments and the `leadTone` screen re-export removed.
 - Admin Accounts search filters stay top-aligned when identifier validation shows an error under the search field.
 - Mobile upgraded to **Expo SDK 58** / React Native 0.88 so physical iOS Expo Go (SDK 58) can open the project. Node is **24.3+** (`.nvmrc`). Web React aligned to 19.3.0 for the workspace override. NativeWind still needs the Strict TypeScript API opt-out in mobile `tsconfig.json`.
@@ -51,6 +51,29 @@ Every merged change adds a line under **Unreleased** in the right section.
 - School leads list and detail show the assignee's name from `assigned_name`. The staff id in `assigned_to` is still used when saving who is assigned; it is not shown in the list.
 - Landing **School sign in** goes to `/school` (the school staff portal), not `/admin`.
 - View as this student on an account matches its board. Staff confirm with a required reason (drawn, not sent — the impersonate call has no body), then a sticky banner shows while the session runs. End session calls `POST /api/v1/users/{user_id}/impersonate/end` with the staff token. The view token stays in memory only and never replaces the staff token; the student surface is not mounted in the admin console yet.
+
+### Fixed
+
+API correctness audit (2 Dec), checked against the backend source:
+
+- **Sign-out (security):** web and mobile sign-out and sign-out-everywhere refresh an expired access token once and retry, so the server revokes the session instead of it staying live. The app always ends signed out, even when the request fails. Closing an account clears this device's session without calling sign-out, since the server has already revoked every session.
+- **Temporary passwords:** a student created by a school with a temporary password (`must_change_password`), or any request refused with `PASSWORD_CHANGE_REQUIRED`, is sent to Change password on web and mobile, and other pages stay blocked until it is changed.
+- **Content (admin):** adding a question or content needs **Signed off by** (1 to 200 characters) and takes an optional reference (up to 500), sent as `signed_off_by` and `sign_off_reference`. The form resets after every successful add, and the open release refreshes. Edits use the backend's statuses: Waiting is `in_review`, Applied is `approved`.
+- **Publishing:** when a release cannot be published because items are not reviewed (`UNREVIEWED_ITEMS`), the screen lists each blocking item with a link to review it.
+- **Mobile enrolment:** optionals on a draft enrolment are saved on the draft; confirm sends `optionals_deferred: false` with the subjects; a draft for a different class shows a clear blocked state instead of changing the old one; corrections and change requests ask for optionals when the new class needs them, and respect the correction window. After any enrolment change, access, practice, daily set, prompts, subjects and chapters refresh. If the current school year cannot be read, enrolment still loads without a year label.
+- **Mobile learning:** the reading position saved is the step being shown, and the chapter's topics refresh afterwards.
+- **Mobile parents:** Decline on an invitation shows "not available yet" instead of calling a route that does not exist. A child's device list refreshes after their password is reset.
+- **Mobile Home:** the second-device notice comes from `GET /me` (the prompts list never includes it). Prompts are only requested for students. The device name sent at sign-in is cut to 80 characters. Profile changes refresh only the profile, not the device and enrolment lists under it.
+- **Admin and school saves send only what changed:** school leads (assignee), organisations, accounts (date of birth can be set or changed but no longer cleared, because the server cannot clear it), school students (`grade_level_id` and `stream_id` only when the class changed, so a started student is not refused a move), and name and language on My account. A school created from a lead sends `lead_id` in the create call. Lead status only offers valid next steps.
+- **School portal people:** a member is added by phone, email or account id in one call; an unknown account shows "No account matches that sign-in." on the field. The extra `GET /users` lookup is gone (school roles cannot use it).
+- **Subjects:** marking a subject available clears its expected date; subject and pool lists refresh together.
+- **Errors:** about 90 backend error codes (leads, accounts and identifiers, roles, organisations, content and releases, curriculum, Drive, enrolment, temporary passwords) have English and Nepali messages on web and mobile. Field errors from any refused request land on the matching field, including current and new password and sign-in method forms.
+- **Drive:** a failed upload part can be retried without starting again, so a retry no longer collides with its own unfinished upload. Version history pages with **Load more**.
+- **Admin shell:** staff without `rbac:read` no longer retry the role lookup in a loop.
+- **My account (web):** closing an account with a code is offered when the account has any phone or email. A wrong reset code goes back to the code step and keeps the new password typed.
+- **Long lists:** lists that load everything (pools, subjects, releases, content) keep paging to the server's total instead of stopping at 500.
+
+Backend asks raised by the audit: a parent-side route to decline an invitation; `audit:page_view` for school roles, so the school portal can record views again; and, optionally, ignoring unfinished uploads in the Drive name check. Still open and needing a product decision: a default role for member accounts, and the Drive "open in new tab" popup check.
 
 ### Added
 

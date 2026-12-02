@@ -227,6 +227,50 @@ describe("staff sign in", () => {
     );
   });
 
+  it("goes back to the code step when the reset code is wrong, keeping the new password", async () => {
+    const codes: string[] = [];
+    server.use(
+      http.post(`${API}/api/v1/auth/codes`, () =>
+        HttpResponse.json({
+          success: true,
+          data: { sent_to: "a***@keoshaa.test", expires_in: 600 },
+        }),
+      ),
+      http.post(`${API}/api/v1/auth/password/reset`, async ({ request }) => {
+        const body = (await request.json()) as { code: string };
+        codes.push(body.code);
+        if (body.code === "111111") {
+          return HttpResponse.json(
+            { success: false, error: { code: "INVALID_CODE", message: "bad code" } },
+            { status: 400 },
+          );
+        }
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    renderSignIn();
+    fireEvent.change(screen.getByLabelText("Phone, email or username"), {
+      target: { value: "admin@keoshaa.test" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Forgot password?" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Send code" }));
+    fireEvent.change(await screen.findByLabelText("Code"), { target: { value: "111111" } });
+    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+    fireEvent.change(await screen.findByLabelText("New password"), {
+      target: { value: "newpass99" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save password" }));
+
+    expect(await screen.findByText(/That code is not right/)).toBeTruthy();
+    const code = screen.getByLabelText("Code");
+    fireEvent.change(code, { target: { value: "222222" } });
+    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+    expect(await screen.findByLabelText("New password")).toHaveProperty("value", "newpass99");
+    fireEvent.click(screen.getByRole("button", { name: "Save password" }));
+    expect(await screen.findByRole("heading", { level: 2, name: "Password changed" })).toBeTruthy();
+    expect(codes).toEqual(["111111", "222222"]);
+  });
+
   it("keeps the identifier when sending a reset code fails offline", async () => {
     server.use(http.post(`${API}/api/v1/auth/codes`, () => HttpResponse.error()));
     renderSignIn();

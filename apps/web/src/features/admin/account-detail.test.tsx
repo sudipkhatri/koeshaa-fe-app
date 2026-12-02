@@ -123,10 +123,40 @@ describe("admin account", () => {
     const name = await screen.findByLabelText("Name");
     fireEvent.change(name, { target: { value: "Asha Karki" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    await waitFor(() =>
-      expect(body).toMatchObject({ name: "Asha Karki", locale: "ne", date_of_birth: "2010-05-28" }),
-    );
+    await waitFor(() => expect(body).toEqual({ name: "Asha Karki" }));
     expect(await screen.findByText("Saved")).toBeTruthy();
+  });
+
+  it("sends only a changed date of birth, with a null name when the name is unchanged", async () => {
+    let body: unknown;
+    mockAccount();
+    server.use(
+      http.patch(`${API}/api/v1/users/:userId`, async ({ request }) => {
+        body = await request.json();
+        return ok(person(LEAD_ID, "Asha"));
+      }),
+    );
+    renderAdmin(<AccountScreen userId={LEAD_ID} />);
+    const dob = await screen.findByLabelText("Date of birth");
+    expect((dob as HTMLInputElement).required).toBe(true);
+    fireEvent.change(dob, { target: { value: "2010-06-01" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(body).toEqual({ name: null, date_of_birth: "2010-06-01" }));
+  });
+
+  it("never sends a cleared date of birth", async () => {
+    let body: unknown;
+    mockAccount();
+    server.use(
+      http.patch(`${API}/api/v1/users/:userId`, async ({ request }) => {
+        body = await request.json();
+        return ok(person(LEAD_ID, "Asha"));
+      }),
+    );
+    renderAdmin(<AccountScreen userId={LEAD_ID} />);
+    fireEvent.change(await screen.findByLabelText("Date of birth"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(body).toEqual({ name: null }));
   });
 
   it("pauses with the chosen reason and does not reveal a view token", async () => {

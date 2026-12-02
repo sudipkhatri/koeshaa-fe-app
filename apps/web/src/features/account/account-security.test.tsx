@@ -7,6 +7,13 @@ import { server } from "@/test/server";
 import { AccountSecurity } from "./AccountSecurity";
 import { ME, apiError, me, phone, renderAccount, serveMe } from "./account-test-utils";
 
+const username = {
+  ...phone,
+  id: "01J9Z8Y7X6W5V4T3S2R1Q0P9U9",
+  kind: "username" as const,
+  value: "bina_k",
+};
+
 const DEVICES = `${ME}/devices`;
 const OTHER = "01J9Z8Y7X6W5V4T3S2R1Q0P9D2";
 
@@ -37,11 +44,11 @@ function serveDevices() {
 }
 
 function renderSecurity(
-  handlers: { onSignOut?: () => void; onSignOutEverywhere?: () => Promise<unknown> } = {},
+  handlers: { onClosed?: () => void; onSignOutEverywhere?: () => Promise<unknown> } = {},
 ) {
   renderAccount(
     <AccountSecurity
-      onSignOut={handlers.onSignOut ?? vi.fn()}
+      onClosed={handlers.onClosed ?? vi.fn()}
       onSignOutEverywhere={handlers.onSignOutEverywhere ?? vi.fn(async () => true)}
     />,
   );
@@ -152,9 +159,9 @@ describe("account security", () => {
     await waitFor(() => expect(onSignOutEverywhere).toHaveBeenCalledTimes(1));
   });
 
-  it("closes the account with the password, then signs out", async () => {
+  it("closes the account with the password, then ends the session here", async () => {
     let body: unknown;
-    const onSignOut = vi.fn();
+    const onClosed = vi.fn();
     serveMe();
     serveDevices();
     server.use(
@@ -163,7 +170,7 @@ describe("account security", () => {
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    renderSecurity({ onSignOut });
+    renderSecurity({ onClosed });
     await screen.findByRole("heading", { name: "Close my account" });
     const form = card("Close my account");
     fireEvent.click(within(form).getByRole("button", { name: "Close my account" }));
@@ -174,7 +181,7 @@ describe("account security", () => {
     fireEvent.click(within(form).getByRole("button", { name: "Close my account" }));
 
     await waitFor(() => expect(body).toEqual({ password: "secret-pass", code: null }));
-    expect(onSignOut).toHaveBeenCalled();
+    expect(onClosed).toHaveBeenCalled();
   });
 
   it("closes the account with a code sent to the email", async () => {
@@ -197,23 +204,33 @@ describe("account security", () => {
     await screen.findByRole("heading", { name: "Close my account" });
     const form = card("Close my account");
     fireEvent.click(
-      within(form).getByRole("button", { name: "Have a code sent to your email instead" }),
+      within(form).getByRole("button", { name: "Have a code sent to your email or phone instead" }),
     );
     expect(await within(form).findByText("Code sent to b•••@keoshaa.com.")).toBeTruthy();
-    fireEvent.change(within(form).getByLabelText("Code from your email"), {
+    fireEvent.change(within(form).getByLabelText("Code we sent you"), {
       target: { value: "246810" },
     });
     fireEvent.click(within(form).getByRole("button", { name: "Close my account" }));
     await waitFor(() => expect(body).toEqual({ code: "246810", password: null }));
   });
 
-  it("only offers the email code when the account has an email", async () => {
+  it("offers the code to an account with only a phone", async () => {
     serveMe(me({}, [phone]));
     serveDevices();
     renderSecurity();
     await screen.findByRole("heading", { name: "Close my account" });
     expect(
-      screen.queryByRole("button", { name: "Have a code sent to your email instead" }),
+      screen.getByRole("button", { name: "Have a code sent to your email or phone instead" }),
+    ).toBeTruthy();
+  });
+
+  it("asks for the password when the account signs in with a username only", async () => {
+    serveMe(me({}, [username]));
+    serveDevices();
+    renderSecurity();
+    await screen.findByRole("heading", { name: "Close my account" });
+    expect(
+      screen.queryByRole("button", { name: "Have a code sent to your email or phone instead" }),
     ).toBeNull();
   });
 

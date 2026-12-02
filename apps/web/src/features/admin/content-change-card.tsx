@@ -106,8 +106,8 @@ export function ChangeCard({ change }: { change: Change }) {
   const [seeing, setSeeing] = useState(false);
   const detail = useChange(change.id, seeing);
   const status = change.status.toLowerCase();
-  const waiting = status === "waiting";
-  const applied = status === "applied";
+  const waiting = status === "in_review";
+  const approved = status === "approved";
   const kindName = changeKindName(change.entity_type, translate);
   const listProposed = proposedLines(change.proposed);
   const listCurrent = change.current ? proposedLines(change.current) : [];
@@ -144,7 +144,7 @@ export function ChangeCard({ change }: { change: Change }) {
         <StatusPill tone={changeTone(change.status)}>
           {statusKey ? translate(statusKey) : change.status}
         </StatusPill>
-        {applied ? (
+        {approved ? (
           <AdminButton
             tone="quiet"
             size="sm"
@@ -216,10 +216,6 @@ export function ChangeCard({ change }: { change: Change }) {
             {error ? <p className="w-full text-caption text-admin-danger">{error}</p> : null}
           </div>
         </>
-      ) : applied ? (
-        <div className="border-t border-admin-rule bg-admin-page px-5 py-3">
-          <p className="text-caption text-admin-soft">{translate("admin.appliedNote")}</p>
-        </div>
       ) : change.notes ? (
         <div className="border-t border-admin-rule bg-admin-page px-5 py-3">
           <p className="text-caption text-admin-soft">{change.notes}</p>

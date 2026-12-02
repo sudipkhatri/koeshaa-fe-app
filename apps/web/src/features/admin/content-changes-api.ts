@@ -17,7 +17,7 @@ export interface ChangePage {
   total: number;
 }
 
-export type ChangeStatusFilter = "waiting" | "approved" | "rejected" | "applied" | "any";
+export type ChangeStatusFilter = "in_review" | "approved" | "rejected" | "draft" | "any";
 export type ChangeKindFilter = "chapter" | "topic" | "concept" | "question" | "any";
 
 function readPage(
@@ -101,8 +101,8 @@ export function useDecideChange() {
 
 export function changeTone(status: string): "reward" | "success" | "danger" | "quiet" {
   const value = status.toLowerCase();
-  if (value === "waiting") return "reward";
-  if (value === "approved" || value === "applied") return "success";
+  if (value === "in_review") return "reward";
+  if (value === "approved") return "success";
   if (value === "rejected") return "danger";
   return "quiet";
 }

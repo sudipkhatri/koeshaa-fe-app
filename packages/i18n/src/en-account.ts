@@ -90,9 +90,9 @@ export const enAccount = {
     closeBody:
       "Closing starts a 30-day wait. Within it you can still be reopened by support; after it the account is anonymised and cannot come back.",
     closeWithPassword: "Confirm with your password",
-    closeUseCode: "Have a code sent to your email instead",
+    closeUseCode: "Have a code sent to your email or phone instead",
     closeUsePassword: "Use my password instead",
-    closeCode: "Code from your email",
+    closeCode: "Code we sent you",
     closeAction: "Close my account",
     closeConfirm: "Close my account now",
     mfaOnTitle: "Authenticator is on",

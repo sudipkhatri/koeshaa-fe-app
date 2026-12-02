@@ -85,7 +85,7 @@ export function ChapterScreen({ chapterRef }: { chapterRef: string | string[] | 
   const chapterId = chapter?.chapterId;
   const topicsQuery = useChapterTopics(chapterId, Boolean(chapterId));
   const hideNotice = useHideUpdateNotice(chapterId ?? "");
-  const savePosition = useSaveReadingPosition();
+  const savePosition = useSaveReadingPosition(chapterId ?? "");
   const combined = {
     ...state,
     isPending:
@@ -169,7 +169,7 @@ export function ChapterScreen({ chapterRef }: { chapterRef: string | string[] | 
                   }
                   onPress={() => {
                     if (topic.topicId && topic.stepSlug) {
-                      void savePosition.mutateAsync({
+                      savePosition.mutate({
                         topicId: topic.topicId,
                         stepSlug: topic.stepSlug,
                       });

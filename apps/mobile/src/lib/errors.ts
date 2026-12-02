@@ -1,54 +1,5 @@
 import { ApiError, NetworkError } from "@keoshaa/core";
-import type { MessageKey } from "@keoshaa/i18n";
-
-/** Codes that have a friendly message in both languages (`errors.<CODE>` in `@keoshaa/i18n`). */
-const KNOWN_CODES = [
-  "INVALID_CREDENTIALS",
-  "SIGN_IN_LOCKED",
-  "SESSION_ENDED",
-  "SIGNED_OUT_FOR_DEVICE",
-  "TOKEN_INVALID",
-  "SESSION_REQUIRED",
-  "CHALLENGE_EXPIRED",
-  "INVALID_CODE",
-  "WEAK_PASSWORD",
-  "USE_PHONE_OR_EMAIL",
-  "CHILD_NEEDS_IDENTIFIER",
-  "NOT_A_STUDENT",
-  "NOT_A_PARENT",
-  "ACCOUNT_PAUSED",
-  "ACCOUNT_CLOSING",
-  "NO_VERIFIED_CONTACT",
-  "UNDER_13_NEEDS_PARENT",
-  "WRONG_PASSWORD",
-  "DEVICE_NOT_FOUND",
-  "IDENTIFIER_TAKEN",
-  "CONSENT_OUTDATED",
-  "TOO_MANY_CODES",
-  "TOO_MANY_REQUESTS",
-  "VALIDATION_ERROR",
-  "FORBIDDEN",
-  "UNAUTHORIZED",
-  "POOL_NOT_PUBLISHED",
-  "GRADE_LEVEL_NOT_FOUND",
-  "STREAM_REQUIRED",
-  "ENROLLMENT_EXISTS",
-  "ENROLLMENT_NOT_DRAFT",
-  "ENROLLMENT_DRAFT",
-  "ENROLLMENT_ENDED",
-  "WINDOW_CLOSED",
-  "WINDOW_OPEN",
-  "REQUEST_PENDING",
-  "REQUEST_DECIDED",
-  "NO_CHANGE",
-  "PROFILE_LOCKED",
-  "PAGE_NOT_FOUND",
-  "MFA_UNAVAILABLE",
-] as const;
-type KnownCode = (typeof KNOWN_CODES)[number];
-
-const isKnown = (code: string): code is KnownCode =>
-  (KNOWN_CODES as readonly string[]).includes(code);
+import { isErrorCode, type MessageKey } from "@keoshaa/i18n";
 
 type Translate = (key: MessageKey, params?: Readonly<Record<string, string | number>>) => string;
 
@@ -63,8 +14,10 @@ export function errorMessage(
 ): string {
   if (error instanceof NetworkError) return t("errors.network");
   if (error instanceof ApiError) {
-    if (isKnown(error.code)) {
-      return t(`errors.${error.code}`, { time: formatClock(error.retryAfterSeconds ?? 60) });
+    if (isErrorCode(error.code)) {
+      return t(`errors.${error.code}` as MessageKey, {
+        time: formatClock(error.retryAfterSeconds ?? 60),
+      });
     }
     if (error.status === 429) {
       return t("errors.TOO_MANY_REQUESTS", { time: formatClock(error.retryAfterSeconds ?? 60) });

@@ -3,7 +3,6 @@
 import { NetworkError } from "@keoshaa/core";
 import type { MessageKey } from "@keoshaa/i18n";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
 import { useId, useState, type TextareaHTMLAttributes } from "react";
 import { useForm } from "react-hook-form";
 
@@ -12,9 +11,8 @@ import { fieldText, recordFormFailure } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
 
 import { AdminTextInput, ApiNote, FieldLabel } from "./admin-ui";
-import { useCreateQuestion } from "./content-new-api";
+import type { SignOff, useCreateQuestion } from "./content-new-api";
 import { questionSchema, type QuestionValues } from "./content-new-schemas";
-import { OPEN_REVIEWS_ID } from "./OpenReviewsPanel";
 import { StatusPill } from "@/components/ui/StatusPill";
 
 const FORM_ID = "add-question";
@@ -38,18 +36,20 @@ export function QuestionForm({
   ideaId,
   organisationId,
   create,
+  signOff,
   onOffline,
 }: {
   ideaId: string;
   organisationId: string;
   create: ReturnType<typeof useCreateQuestion>;
+  signOff: () => SignOff | null;
   onOffline: (offline: boolean) => void;
 }) {
   const { locale, translate } = useMessages();
   const [options, setOptions] = useState(["", "", "", ""]);
   const [correct, setCorrect] = useState<number[]>([]);
   const [optionError, setOptionError] = useState("");
-  const [saved, setSaved] = useState<"closed" | "open" | null>(null);
+  const [saved, setSaved] = useState(false);
   const [kind, setKind] = useState<QuestionValues["kind"]>("single");
   const [source, setSource] = useState<QuestionValues["source"]>("book");
   const [language, setLanguage] = useState<QuestionValues["language"]>("en");
@@ -75,7 +75,7 @@ export function QuestionForm({
       noValidate
       className="rounded-xl border border-admin-border bg-admin-surface p-5"
       onSubmit={form.handleSubmit(async (values) => {
-        setSaved(null);
+        setSaved(false);
         onOffline(false);
         if (ideaId === "" || organisationId === "") {
           form.setError("root", { message: translate("admin.placeRequired") });
@@ -96,8 +96,11 @@ export function QuestionForm({
           return;
         }
         setOptionError("");
+        const signedOff = signOff();
+        if (!signedOff) return;
         try {
-          const result = await create.mutateAsync({
+          await create.mutateAsync({
+            ...signedOff,
             idea_id: ideaId,
             organisation_id: organisationId,
             kind,
@@ -118,8 +121,7 @@ export function QuestionForm({
                   }
                 : { options: null, answer_key: { text: values.answer.trim() } }),
           });
-          setSaved(result.reviewClosed ? "closed" : "open");
-          if (!result.reviewClosed) return;
+          setSaved(true);
           form.reset();
           setOptions(["", "", "", ""]);
           setCorrect([]);
@@ -225,13 +227,9 @@ export function QuestionForm({
       {errors.root?.message ? (
         <p className="mt-3 text-caption text-admin-danger">{errors.root.message}</p>
       ) : null}
-      {saved === "closed" ? <p className="mt-3">{translate("admin.questionAdded")}</p> : null}
-      {saved === "open" ? (
-        <p className="mt-3 text-on-reward-tint">
-          {translate("admin.reviewLeftOpen")}{" "}
-          <Link href={`/admin/content#${OPEN_REVIEWS_ID}`} className="font-semibold text-primary">
-            {translate("admin.reviewLeftOpenLink")}
-          </Link>
+      {saved ? (
+        <p role="status" className="mt-3">
+          {translate("admin.questionAdded")}
         </p>
       ) : null}
     </form>

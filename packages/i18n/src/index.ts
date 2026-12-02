@@ -27,6 +27,11 @@ export function t(
   );
 }
 
+/** Whether a server error code has its own `errors.<CODE>` message in the catalogue. */
+export function isErrorCode(code: string): boolean {
+  return /^[A-Z][A-Z0-9_]*$/.test(code) && lookup(catalogs.en, `errors.${code}`) !== undefined;
+}
+
 function lookup(messages: Messages, key: string): string | undefined {
   let node: unknown = messages;
   for (const part of key.split(".")) {

@@ -2,6 +2,7 @@ import { enAccount } from "./en-account";
 import { enAdmin } from "./en-admin";
 import { enApp } from "./en-app";
 import { enAuth } from "./en-auth";
+import { enDomainErrors } from "./en-domain-errors";
 import { enDrive } from "./en-drive";
 import { enSchool } from "./en-school";
 
@@ -168,6 +169,7 @@ export const en = {
     subjectHealth: "Health",
   },
   errors: {
+    ...enDomainErrors,
     network: "No connection. Check your internet and try again.",
     unknown: "Something went wrong. Please try again.",
     tooManyCodes: "Too many codes. Try again after {time}.",
@@ -208,6 +210,9 @@ export const en = {
     ENROLLMENT_DRAFT: "Finish confirming your class first.",
     ENROLLMENT_ENDED: "That class year has ended.",
     WINDOW_CLOSED: "The time to change your class has passed.",
+    DRAFT_GRADE_DIFFERS:
+      "You already started with a different class. Continue with that class; you can correct it after confirming.",
+    ENROLLMENT_UNAVAILABLE: "Classes for this year are not open yet. Please try again later.",
     WINDOW_OPEN: "You can still change this yourself — use Change it now.",
     REQUEST_PENDING: "You already have a change request waiting.",
     REQUEST_DECIDED: "That request was already decided.",

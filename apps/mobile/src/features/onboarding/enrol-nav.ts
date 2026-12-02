@@ -1,23 +1,24 @@
 import { router } from "expo-router";
 
-import type { DraftEnrollment } from "@/features/enrollment/api";
+import type { StartOutcome } from "@/features/enrollment/start-api";
 import type { StreamId } from "@/features/session/mock";
 
-/** After a draft enrollment is created, go to optionals (if needed) or confirm. */
-export function continueAfterDraft(
-  draft: DraftEnrollment | null,
-  fallback: { grade: number; stream: StreamId | null },
-) {
-  if (!draft) {
+/** After a class is picked: optionals (if needed), confirm, or home when a correction is done. */
+export function continueAfterPick(outcome: StartOutcome) {
+  if (outcome.kind === "corrected") {
     router.replace("/home");
     return;
   }
   const params = {
-    enrollmentId: draft.enrollmentId,
-    grade: String(draft.grade),
-    stream: draft.stream ?? "",
+    enrollmentId: outcome.enrollmentId,
+    grade: String(outcome.grade),
+    stream: outcome.stream ?? "",
   };
-  if (draft.pool.optionalRequired > 0) {
+  if (outcome.kind === "needsOptionals") {
+    router.push({ pathname: "/onboarding/pick-optionals", params: { ...params, mode: "correct" } });
+    return;
+  }
+  if (outcome.pool.optionalRequired > 0) {
     router.push({ pathname: "/onboarding/pick-optionals", params });
     return;
   }

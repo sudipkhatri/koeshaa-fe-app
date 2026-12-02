@@ -36,7 +36,7 @@ import { PromptNudge } from "./components/PromptNudge";
 import { TodayShell } from "./components/TodayShell";
 import { DevSheet } from "./DevSheet";
 import { FIRST_LOAD_MS, STREAK_DAYS } from "./mock";
-import { useOpenPrompts } from "./prompts-api";
+import { homePrompt, useOpenPrompts } from "./prompts-api";
 
 /** Developer shortcut states (long-press the avatar in a dev build). */
 type ForcedState = "loading" | "offline" | null;
@@ -63,7 +63,7 @@ export function HomeScreen() {
   const { t, locale, formatNumber } = useLocale();
   const { scheme, setPreference, colors } = useTheme();
   const profile = useProfile();
-  const prompts = useOpenPrompts(profile.data?.role !== "parent");
+  const prompts = useOpenPrompts(profile.data?.role === "student");
   const subjectsState = useSubjectsWithFreeSlice();
   const classInfo = useClassInfo();
   const [forced, setForced] = useState<ForcedState>(null);
@@ -72,7 +72,7 @@ export function HomeScreen() {
   const profileKind = useQueryStateKind({ ...profile, hasData: !!profile.data });
   const subjectsKind = useQueryStateKind({ ...subjectsState, hasData: subjectsState.hasClass });
   const kind = forced ?? profileKind ?? subjectsKind;
-  const openPrompt = prompts.data?.[0];
+  const openPrompt = homePrompt(prompts.data, profile.data?.secondDeviceNotice ?? false);
   const retry = () => {
     setForced(null);
     void profile.refetch();

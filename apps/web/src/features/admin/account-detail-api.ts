@@ -60,33 +60,47 @@ export function useGuardianships(userId: string) {
   });
 }
 
-function useRefresh(userId: string, keys: readonly (readonly string[])[]) {
+function useInvalidate(keys: readonly (readonly string[])[]) {
   const queryClient = useQueryClient();
   return () => {
     for (const key of keys) void queryClient.invalidateQueries({ queryKey: key });
   };
 }
 
-export function useUpdateUser(userId: string) {
-  const refresh = useRefresh(userId, [detailKey(userId), ["admin", "accounts", "page"]]);
+const DUPLICATES_KEY = ["admin", "duplicates"] as const;
+const ACCOUNTS_PAGE_KEY = ["admin", "accounts", "page"] as const;
+const ALL_GUARDIANS_KEY = ["admin", "accounts", "guardians"] as const;
+
+/**
+ * The server re-stamps the date-of-birth source on every write and cannot clear one. `name` is a
+ * required key, so an unchanged name goes as null, which the server skips.
+ */
+function userUpdateBody(values: AccountDetailsValues, saved: AccountDetailsValues) {
+  const name = values.name.trim();
+  const dateOfBirth = values.dateOfBirth || null;
+  return {
+    name: name === saved.name.trim() ? null : name,
+    ...(values.locale !== saved.locale ? { locale: values.locale } : {}),
+    ...(dateOfBirth && dateOfBirth !== saved.dateOfBirth ? { date_of_birth: dateOfBirth } : {}),
+  };
+}
+
+export function useUpdateUser(userId: string, saved: AccountDetailsValues) {
+  const invalidate = useInvalidate([detailKey(userId), ACCOUNTS_PAGE_KEY, DUPLICATES_KEY]);
   return useMutation({
     mutationFn: async (values: AccountDetailsValues) => {
       const { data } = await api.PATCH("/api/v1/users/{user_id}", {
         params: { path: { user_id: userId } },
-        body: {
-          name: values.name.trim(),
-          locale: values.locale,
-          date_of_birth: values.dateOfBirth || null,
-        },
+        body: userUpdateBody(values, saved),
       });
       return requireData(data);
     },
-    onSuccess: refresh,
+    onSuccess: invalidate,
   });
 }
 
 export function useAddIdentifier(userId: string) {
-  const refresh = useRefresh(userId, [detailKey(userId)]);
+  const invalidate = useInvalidate([detailKey(userId), ACCOUNTS_PAGE_KEY, DUPLICATES_KEY]);
   return useMutation({
     mutationFn: async (values: IdentifierAddValues & { identifier: string }) => {
       const { data } = await api.POST("/api/v1/users/{user_id}/identifiers", {
@@ -95,24 +109,24 @@ export function useAddIdentifier(userId: string) {
       });
       return requireData(data);
     },
-    onSuccess: refresh,
+    onSuccess: invalidate,
   });
 }
 
 export function useRemoveIdentifier(userId: string) {
-  const refresh = useRefresh(userId, [detailKey(userId)]);
+  const invalidate = useInvalidate([detailKey(userId), ACCOUNTS_PAGE_KEY, DUPLICATES_KEY]);
   return useMutation({
     mutationFn: async (identifierId: string) => {
       await api.DELETE("/api/v1/users/{user_id}/identifiers/{identifier_id}", {
         params: { path: { user_id: userId, identifier_id: identifierId } },
       });
     },
-    onSuccess: refresh,
+    onSuccess: invalidate,
   });
 }
 
 export function usePauseUser(userId: string) {
-  const refresh = useRefresh(userId, [detailKey(userId), ["admin", "accounts", "page"]]);
+  const invalidate = useInvalidate([detailKey(userId), ACCOUNTS_PAGE_KEY]);
   return useMutation({
     mutationFn: async (values: PauseValues) => {
       const { data } = await api.POST("/api/v1/users/{user_id}/pause", {
@@ -121,12 +135,12 @@ export function usePauseUser(userId: string) {
       });
       return requireData(data);
     },
-    onSuccess: refresh,
+    onSuccess: invalidate,
   });
 }
 
 export function useResumeUser(userId: string) {
-  const refresh = useRefresh(userId, [detailKey(userId), ["admin", "accounts", "page"]]);
+  const invalidate = useInvalidate([detailKey(userId), ACCOUNTS_PAGE_KEY]);
   return useMutation({
     mutationFn: async () => {
       const { data } = await api.POST("/api/v1/users/{user_id}/resume", {
@@ -134,12 +148,12 @@ export function useResumeUser(userId: string) {
       });
       return requireData(data);
     },
-    onSuccess: refresh,
+    onSuccess: invalidate,
   });
 }
 
 export function useCloseUser(userId: string) {
-  const refresh = useRefresh(userId, [detailKey(userId), ["admin", "accounts", "page"]]);
+  const invalidate = useInvalidate([detailKey(userId), ACCOUNTS_PAGE_KEY]);
   return useMutation({
     mutationFn: async () => {
       const { data } = await api.POST("/api/v1/users/{user_id}/close", {
@@ -147,12 +161,12 @@ export function useCloseUser(userId: string) {
       });
       return requireData(data);
     },
-    onSuccess: refresh,
+    onSuccess: invalidate,
   });
 }
 
 export function useReopenUser(userId: string) {
-  const refresh = useRefresh(userId, [detailKey(userId), ["admin", "accounts", "page"]]);
+  const invalidate = useInvalidate([detailKey(userId), ACCOUNTS_PAGE_KEY]);
   return useMutation({
     mutationFn: async () => {
       const { data } = await api.POST("/api/v1/users/{user_id}/reopen", {
@@ -160,7 +174,7 @@ export function useReopenUser(userId: string) {
       });
       return requireData(data);
     },
-    onSuccess: refresh,
+    onSuccess: invalidate,
   });
 }
 
@@ -216,7 +230,7 @@ export function useEndView() {
 }
 
 export function useRecordConsent(userId: string) {
-  const refresh = useRefresh(userId, [["admin", "accounts", "consents", userId]]);
+  const invalidate = useInvalidate([["admin", "accounts", "consents", userId]]);
   return useMutation({
     mutationFn: async (values: ConsentValues) => {
       const { data } = await api.POST("/api/v1/users/{user_id}/consents", {
@@ -229,7 +243,7 @@ export function useRecordConsent(userId: string) {
       });
       return requireData(data);
     },
-    onSuccess: refresh,
+    onSuccess: invalidate,
   });
 }
 
@@ -252,7 +266,7 @@ export function useFindAccount(identifier: { kind: IdentifierKind; value: string
 }
 
 export function useLinkParent(userId: string) {
-  const refresh = useRefresh(userId, [["admin", "accounts", "guardians", userId]]);
+  const invalidate = useInvalidate([ALL_GUARDIANS_KEY]);
   return useMutation({
     mutationFn: async (input: { parentId: string; relationship: Relationship }) => {
       const { data } = await api.POST("/api/v1/users/{user_id}/guardianships", {
@@ -261,19 +275,19 @@ export function useLinkParent(userId: string) {
       });
       return requireData(data);
     },
-    onSuccess: refresh,
+    onSuccess: invalidate,
   });
 }
 
-export function useEndGuardianship(userId: string) {
-  const refresh = useRefresh(userId, [["admin", "accounts", "guardians", userId]]);
+export function useEndGuardianship() {
+  const invalidate = useInvalidate([ALL_GUARDIANS_KEY]);
   return useMutation({
     mutationFn: async (linkId: string) => {
       await api.DELETE("/api/v1/users/guardianships/{link_id}", {
         params: { path: { link_id: linkId } },
       });
     },
-    onSuccess: refresh,
+    onSuccess: invalidate,
   });
 }
 

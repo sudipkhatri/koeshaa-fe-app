@@ -1,30 +1,5 @@
 import { ApiError, NetworkError } from "@keoshaa/core";
-import type { Locale, MessageKey } from "@keoshaa/i18n";
-
-const KNOWN_CODES = [
-  "INVALID_CREDENTIALS",
-  "SIGN_IN_LOCKED",
-  "SESSION_ENDED",
-  "SIGNED_OUT_FOR_DEVICE",
-  "TOKEN_INVALID",
-  "SESSION_REQUIRED",
-  "CHALLENGE_EXPIRED",
-  "INVALID_CODE",
-  "WEAK_PASSWORD",
-  "VALIDATION_ERROR",
-  "FORBIDDEN",
-  "UNAUTHORIZED",
-  "TOO_MANY_CODES",
-  "TOO_MANY_REQUESTS",
-  "ACCOUNT_PAUSED",
-  "MFA_UNAVAILABLE",
-  "HTTP_500",
-] as const;
-
-type KnownCode = (typeof KNOWN_CODES)[number];
-
-const isKnown = (code: string): code is KnownCode =>
-  (KNOWN_CODES as readonly string[]).includes(code);
+import { isErrorCode, type Locale, type MessageKey } from "@keoshaa/i18n";
 
 type Translate = (key: MessageKey, params?: Readonly<Record<string, string | number>>) => string;
 
@@ -37,7 +12,7 @@ export function errorMessage(
   if (error instanceof NetworkError) return translate("errors.network");
   if (error instanceof ApiError) {
     const time = formatClock(error.retryAfterSeconds ?? 60);
-    if (isKnown(error.code)) return translate(`errors.${error.code}`, { time });
+    if (isErrorCode(error.code)) return translate(`errors.${error.code}` as MessageKey, { time });
     if (error.status === 429) return translate("errors.TOO_MANY_REQUESTS", { time });
     if (error.status >= 500) return translate("errors.HTTP_500");
     return translate("errors.unknown");

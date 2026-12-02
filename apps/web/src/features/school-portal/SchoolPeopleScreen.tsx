@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ApiError } from "@keoshaa/core";
 import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -12,7 +13,7 @@ import { useMessages } from "@/lib/locale";
 
 import { SchoolPage } from "./SchoolPage";
 import {
-  lookupAccount,
+  accountReference,
   useAddMember,
   useMembersPage,
   useMySchools,
@@ -171,19 +172,19 @@ function AddPerson({ organisationId, onAdded }: { organisationId: string; onAdde
       className="flex flex-col gap-3 border-b border-admin-rule px-5 py-4"
       onSubmit={form.handleSubmit(async (values) => {
         try {
-          const found = await lookupAccount(values.account);
-          if ("error" in found) {
-            form.setError("account", {
-              message: translate(
-                found.error === "invalid" ? "school.accountInvalid" : "school.noAccount",
-              ),
-            });
+          const account = accountReference(values.account);
+          if (!account) {
+            form.setError("account", { message: translate("school.accountInvalid") });
             return;
           }
-          await add.mutateAsync({ user_id: found.id, title: values.title });
+          await add.mutateAsync({ account, title: values.title });
           form.reset();
           onAdded();
         } catch (error) {
+          if (error instanceof ApiError && error.code === "USER_NOT_FOUND") {
+            form.setError("account", { message: translate("school.noAccount") });
+            return;
+          }
           recordFormFailure(error, form.setError, translate, locale);
         }
       })}

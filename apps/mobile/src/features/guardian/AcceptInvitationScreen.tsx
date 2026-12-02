@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
 import { View } from "react-native";
 import { z } from "zod";
 
@@ -20,7 +21,7 @@ import { useTheme } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 import type { MessageKey } from "@keoshaa/i18n";
 
-import { useAcceptInvitation, useEndGuardianship, useGuardianInvitations } from "./api";
+import { useAcceptInvitation, useGuardianInvitations } from "./api";
 
 const linkIdSchema = z.string().min(1).max(64);
 
@@ -32,7 +33,8 @@ export function AcceptInvitationScreen() {
   const parsedId = routeParam(linkIdSchema).safeParse(params.id);
   const invitations = useGuardianInvitations();
   const accept = useAcceptInvitation();
-  const decline = useEndGuardianship();
+  /** The backend has no parent-side decline yet; the invitation simply expires. */
+  const [declineAsked, setDeclineAsked] = useState(false);
 
   const kind = useQueryStateKind({
     ...invitations,
@@ -67,8 +69,8 @@ export function AcceptInvitationScreen() {
   }
 
   const relationship = t(`parent.relationship.${selected.relationship}` as MessageKey);
-  const busy = accept.isPending || decline.isPending;
-  const error = accept.error || decline.error;
+  const busy = accept.isPending;
+  const error = accept.error;
 
   return (
     <Screen
@@ -94,15 +96,7 @@ export function AcceptInvitationScreen() {
             title={t("guardian.acceptNo")}
             variant="ghost"
             disabled={busy}
-            loading={decline.isPending}
-            onPress={() =>
-              decline.mutate(selected.id, {
-                onSuccess: () => {
-                  toast(t("guardian.declinedToast"));
-                  router.back();
-                },
-              })
-            }
+            onPress={() => setDeclineAsked(true)}
           />
         </View>
       }
@@ -144,6 +138,11 @@ export function AcceptInvitationScreen() {
           {t("guardian.studentNameMissing")}
         </Text>
       </View>
+      {declineAsked ? (
+        <Banner icon="info" className="mt-3">
+          {t("guardian.declineUnavailable")}
+        </Banner>
+      ) : null}
       {error ? (
         <Banner tone="danger" className="mt-3">
           {errorMessage(error, t, formatClock)}

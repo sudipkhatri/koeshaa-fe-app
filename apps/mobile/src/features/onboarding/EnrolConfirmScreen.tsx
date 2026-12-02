@@ -16,7 +16,8 @@ import {
   TextField,
   useQueryStateKind,
 } from "@/components/ui";
-import { useConfirmEnrollment, useSubjectPool } from "@/features/enrollment/api";
+import { useSubjectPool } from "@/features/enrollment/api";
+import { useConfirmEnrollment } from "@/features/enrollment/start-api";
 import { routeParam } from "@/features/shared/route-params";
 import { streamIds } from "@/features/session/mock";
 import type { StreamId } from "@/features/session/mock";

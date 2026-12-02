@@ -60,6 +60,21 @@ function useRefreshAccess(userId: string) {
   return () => {
     void queryClient.invalidateQueries({ queryKey: rbacKeys.access(userId) });
     void queryClient.invalidateQueries({ queryKey: ["admin", "access", userId] });
+    void queryClient.invalidateQueries({ predicate: isMemberList });
+  };
+}
+
+function isMemberList(query: { queryKey: readonly unknown[] }): boolean {
+  const [area, kind, , list] = query.queryKey;
+  return area === "admin" && kind === "organisation" && list === "members";
+}
+
+/** A role's permissions feed every holder's access. */
+function useRefreshRoles() {
+  const queryClient = useQueryClient();
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: ["admin", "rbac"] });
+    void queryClient.invalidateQueries({ queryKey: ["admin", "access"] });
   };
 }
 
@@ -85,7 +100,7 @@ export function useCreateRole() {
 }
 
 export function useUpdateRole(roleId: string) {
-  const queryClient = useQueryClient();
+  const refresh = useRefreshRoles();
   return useMutation({
     mutationFn: async (body: { description: string; permissions: string[] }) => {
       const { data } = await api.PATCH("/api/v1/rbac/roles/{role_id}", {
@@ -94,23 +109,19 @@ export function useUpdateRole(roleId: string) {
       });
       return requireData(data);
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: rbacKeys.roles });
-    },
+    onSuccess: refresh,
   });
 }
 
 export function useDeleteRole(roleId: string) {
-  const queryClient = useQueryClient();
+  const refresh = useRefreshRoles();
   return useMutation({
     mutationFn: async () => {
       await api.DELETE("/api/v1/rbac/roles/{role_id}", {
         params: { path: { role_id: roleId } },
       });
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: rbacKeys.roles });
-    },
+    onSuccess: refresh,
   });
 }
 

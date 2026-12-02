@@ -2,7 +2,13 @@
 
 import { ApiError } from "@keoshaa/core";
 import type { components } from "@keoshaa/api-client";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 
 import { api } from "@/lib/api";
 
@@ -59,6 +65,27 @@ export function cursorPage<T>(
   return { items: envelope.data, nextCursor: nextCursor(envelope.meta?.pagination) };
 }
 
+/** Every row of an offset-paged list: asks until `total` is reached or a page comes back short. */
+export async function collectAll<T>(
+  fetchPage: (limit: number, offset: number) => Promise<{ items: T[]; total: number }>,
+  limit = 100,
+): Promise<T[]> {
+  const rows: T[] = [];
+  for (;;) {
+    const page = await fetchPage(limit, rows.length);
+    rows.push(...page.items);
+    if (rows.length >= page.total || page.items.length < limit) return rows;
+  }
+}
+
+/** Pools list their subjects and subjects show their pools, so both refresh together. */
+export function refreshSubjectsAndPools(queryClient: QueryClient) {
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: ["admin", "subjects"] });
+    void queryClient.invalidateQueries({ queryKey: ["admin", "pools"] });
+  };
+}
+
 export function flattenPages<T>(data: { pages: CursorPage<T>[] } | undefined): T[] {
   return data?.pages.flatMap((page) => page.items) ?? [];
 }
@@ -111,15 +138,17 @@ export function useSchoolLead(leadId: string, enabled: boolean) {
   });
 }
 
-export type LeadChange = Partial<LeadUpdateValues> & { organisation_id?: string };
+type LeadChange = Partial<LeadUpdateValues>;
 
+/** Only what changed: the server re-checks any assignee it is sent, even an unchanged one. */
 export function leadUpdateBody(lead: SchoolLead, change: LeadChange): Schemas["SchoolLeadUpdate"] {
-  const assigned = change.assigned_to ?? lead.assigned_to ?? "";
-  return {
-    status: change.status ?? lead.status,
-    assigned_to: assigned === "" ? null : assigned,
-    organisation_id: change.organisation_id ?? lead.organisation_id ?? null,
-  };
+  const body: Schemas["SchoolLeadUpdate"] = {};
+  if (change.status !== undefined && change.status !== lead.status) body.status = change.status;
+  if (change.assigned_to !== undefined) {
+    const assigned = change.assigned_to === "" ? null : change.assigned_to;
+    if (assigned !== (lead.assigned_to ?? null)) body.assigned_to = assigned;
+  }
+  return body;
 }
 
 export function useUpdateSchoolLead(lead: SchoolLead) {

@@ -2,6 +2,7 @@
 
 import type { components } from "@keoshaa/api-client";
 import {
+  useInfiniteQuery,
   keepPreviousData,
   useMutation,
   useQuery,
@@ -83,15 +84,20 @@ export function useTrash(limit: number, cursor: string | null) {
 }
 
 export function useVersions(nodeId: string) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: driveKeys.versions(nodeId),
     staleTime: LIST_STALE_MS,
-    queryFn: async () => {
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam }) => {
       const { data } = await api.GET("/api/v1/drive/nodes/{node_id}/versions", {
-        params: { path: { node_id: nodeId }, query: { limit: 100 } },
+        params: {
+          path: { node_id: nodeId },
+          query: { limit: 100, ...(pageParam ? { cursor: pageParam } : {}) },
+        },
       });
-      return cursorPage<DriveVersion>(data).items;
+      return cursorPage<DriveVersion>(data);
     },
+    getNextPageParam: (page) => page.nextCursor,
   });
 }
 

@@ -177,6 +177,7 @@ export function useUpdateChild(childId: string) {
 
 export function useChildPassword(childId: string) {
   const api = useApi();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: { password: string; parentPassword: string }) => {
       if (!api) return;
@@ -185,6 +186,8 @@ export function useChildPassword(childId: string) {
         body: { password: input.password, parent_password: input.parentPassword },
       });
     },
+    // A new password signs the child out everywhere, so their device list changes.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.childDevices(childId) }),
   });
 }
 

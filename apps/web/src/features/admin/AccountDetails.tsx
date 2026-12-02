@@ -18,14 +18,15 @@ const LOCALES = ["en", "ne"] as const;
 
 export function AccountDetails({ user }: { user: User }) {
   const { locale, translate } = useMessages();
-  const update = useUpdateUser(user.id);
+  const saved: AccountDetailsValues = {
+    name: user.name,
+    locale: user.locale,
+    dateOfBirth: user.date_of_birth ?? "",
+  };
+  const update = useUpdateUser(user.id, saved);
   const form = useForm<AccountDetailsValues>({
     resolver: zodResolver(accountDetailsSchema),
-    defaultValues: {
-      name: user.name,
-      locale: user.locale,
-      dateOfBirth: user.date_of_birth ?? "",
-    },
+    defaultValues: saved,
   });
   const pageLocale = useWatch({ control: form.control, name: "locale" });
   const errors = form.formState.errors;
@@ -41,11 +42,11 @@ export function AccountDetails({ user }: { user: User }) {
         className="flex flex-col gap-4.5"
         onSubmit={form.handleSubmit(async (values) => {
           try {
-            const saved = await update.mutateAsync(values);
+            const next = await update.mutateAsync(values);
             form.reset({
-              name: saved.name,
-              locale: saved.locale,
-              dateOfBirth: saved.date_of_birth ?? "",
+              name: next.name,
+              locale: next.locale,
+              dateOfBirth: next.date_of_birth ?? "",
             });
           } catch (error) {
             recordFormFailure(error, form.setError, translate, locale);
@@ -77,6 +78,7 @@ export function AccountDetails({ user }: { user: User }) {
           <AdminTextInput
             label={translate("admin.dateOfBirth")}
             type="date"
+            required={Boolean(user.date_of_birth)}
             hint={
               user.dob_source
                 ? translate("admin.dobSource", { source: user.dob_source })
@@ -109,18 +111,7 @@ export function AccountDetails({ user }: { user: User }) {
           <AdminButton type="submit" size="lg" pending={form.formState.isSubmitting}>
             {translate(errors.root?.type === "offline" ? "common.noConnection" : "admin.save")}
           </AdminButton>
-          <AdminButton
-            type="button"
-            tone="quiet"
-            size="lg"
-            onClick={() =>
-              form.reset({
-                name: user.name,
-                locale: user.locale,
-                dateOfBirth: user.date_of_birth ?? "",
-              })
-            }
-          >
+          <AdminButton type="button" tone="quiet" size="lg" onClick={() => form.reset(saved)}>
             {translate("admin.cancel")}
           </AdminButton>
         </div>

@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { refreshAccessToken, type RestoreResult } from "@/lib/session";
+import { refreshAccessToken, setAccessToken, type RestoreResult } from "@/lib/session";
 
 import { signOutEverywhereRequest, signOutRequest } from "./api";
 
@@ -22,6 +22,8 @@ interface SessionValue {
   signOut: () => Promise<void>;
   /** Clears this browser either way; false when the server did not confirm other devices. */
   signOutEverywhere: () => Promise<boolean>;
+  /** The server already ended every session (account closed): forget this one without a call. */
+  endLocally: () => void;
   restore: () => void;
 }
 
@@ -47,17 +49,26 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const markSignedIn = useCallback(() => setStatus("signedIn"), []);
   const signOut = useCallback(async () => {
-    await signOutRequest();
-    setStatus("signedOut");
+    try {
+      await signOutRequest();
+    } finally {
+      setStatus("signedOut");
+    }
   }, []);
   const signOutEverywhere = useCallback(async () => {
-    const confirmed = await signOutEverywhereRequest();
+    try {
+      return await signOutEverywhereRequest();
+    } finally {
+      setStatus("signedOut");
+    }
+  }, []);
+  const endLocally = useCallback(() => {
+    setAccessToken(null);
     setStatus("signedOut");
-    return confirmed;
   }, []);
   const value = useMemo(
-    () => ({ status, markSignedIn, signOut, signOutEverywhere, restore }),
-    [status, markSignedIn, signOut, signOutEverywhere, restore],
+    () => ({ status, markSignedIn, signOut, signOutEverywhere, endLocally, restore }),
+    [status, markSignedIn, signOut, signOutEverywhere, endLocally, restore],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

@@ -21,8 +21,11 @@ let sending: Promise<void> | null = null;
 const fresh = (view: PageView, now: number) =>
   !view.viewed_at || now - Date.parse(view.viewed_at) < MAX_AGE_MS;
 
-/** Sends queued views; keeps them for the next try only when the connection failed. */
-export function flushPageViews(): Promise<void> {
+/**
+ * Sends queued views; keeps them for the next try only when the connection failed.
+ * `keepalive` lets the last send finish after the tab closes.
+ */
+export function flushPageViews(options: { keepalive?: boolean } = {}): Promise<void> {
   if (timer) {
     clearTimeout(timer);
     timer = null;
@@ -31,7 +34,10 @@ export function flushPageViews(): Promise<void> {
   const batch = queue.slice(0, MAX_BATCH);
   queue = queue.slice(MAX_BATCH);
   sending = api
-    .POST("/api/v1/audit/page-views", { body: { views: batch } })
+    .POST("/api/v1/audit/page-views", {
+      body: { views: batch },
+      ...(options.keepalive ? { keepalive: true } : {}),
+    })
     .then(() => undefined)
     .catch((error: unknown) => {
       if (error instanceof NetworkError) {
@@ -69,12 +75,13 @@ export function resetPageViews(): void {
 
 if (typeof document !== "undefined") {
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") void flushPageViews();
+    if (document.visibilityState === "hidden") void flushPageViews({ keepalive: true });
   });
 }
 
 /**
- * Records that staff opened a record (audit trail). Names are router names such as
+ * Records that Keoshaa staff opened a record (audit trail). School portal screens do not call
+ * this: school roles do not hold `audit:page_view`. Names are router names such as
  * `admin.account`; never put names, phones or emails in them.
  */
 export function usePageView(page: string, resourceType: string, resourceId: string): void {

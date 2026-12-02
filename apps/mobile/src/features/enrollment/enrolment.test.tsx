@@ -182,15 +182,75 @@ describe("Enrolment manage", () => {
         );
       }),
     );
+    servePool("c7", 0);
     await renderSignedIn(<AskChangeScreen />);
     expect(await screen.findByText("What to change")).toBeTruthy();
     await fireEvent.press(screen.getByText("7"));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /Send request/i })).toBeEnabled(),
+    );
     await fireEvent.press(screen.getByRole("button", { name: /Send request/i }));
     await waitFor(() => expect(sent).toHaveBeenCalled());
     expect(sent.mock.calls[0][0]).toMatchObject({
       type: "change_class",
       reason_code: "wrong_class",
-      proposed: { grade_level_id: "g7" },
+      proposed: { grade_level_id: "g7", optional_subject_ids: null },
+    });
+  });
+
+  it("asks for the new class's optionals before a class change can be sent", async () => {
+    const sent = jest.fn();
+    server.use(
+      http.get(`${API}/api/v1/me/enrollments`, () =>
+        HttpResponse.json({
+          success: true,
+          data: { current: [{ ...enrollment, window_open: false }], past: [] },
+          meta: {},
+        }),
+      ),
+      http.post(`${API}/api/v1/me/enrollments/enr-1/change-requests`, async ({ request }) => {
+        sent(await request.json());
+        return HttpResponse.json({ success: true, data: { id: "cr1" }, meta: {} }, { status: 201 });
+      }),
+    );
+    servePool("c7", 1);
+    await renderSignedIn(<AskChangeScreen />);
+    await fireEvent.press(await screen.findByText("7"));
+    expect(await screen.findByText("Optional subjects to choose: 1")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Send request/i })).toBeDisabled();
+
+    await fireEvent.press(screen.getByText("Art"));
+    await fireEvent.press(screen.getByRole("button", { name: /Send request/i }));
+    await waitFor(() => expect(sent).toHaveBeenCalled());
+    expect(sent.mock.calls[0][0]).toMatchObject({
+      proposed: { grade_level_id: "g7", optional_subject_ids: ["o1"] },
     });
   });
 });
+
+function servePool(grade: string, optionalRequired: number) {
+  server.use(
+    http.get(`${API}/api/v1/catalog/grade-levels/${grade}/pool`, () =>
+      HttpResponse.json({
+        success: true,
+        data: {
+          pool_version_id: "pv1",
+          grade_level_id: "g7",
+          stream_id: null,
+          optional_required: optionalRequired,
+          compulsory: [],
+          optional: [
+            {
+              subject_id: "o1",
+              code: "art",
+              name: "Art",
+              availability: "available",
+              expected_on: null,
+            },
+          ],
+        },
+        meta: {},
+      }),
+    ),
+  );
+}

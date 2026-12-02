@@ -10,7 +10,7 @@ import { fieldText, recordFormFailure } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
 
 import { AdminButton, AdminTextInput, ApiNote } from "./admin-ui";
-import { useCreateChapter, useCreateIdea, useCreateTopic } from "./content-new-api";
+import { useCreateChapter, useCreateIdea, useCreateTopic, type SignOff } from "./content-new-api";
 import {
   chapterSchema,
   ideaSchema,
@@ -36,6 +36,7 @@ export function PlacePicker({
   onTopic,
   ideaId,
   onIdea,
+  signOff,
 }: {
   subjects: components["schemas"]["SubjectRead"][];
   gradeName: (gradeId: string) => string | undefined;
@@ -47,6 +48,7 @@ export function PlacePicker({
   onTopic: (topicId: string) => void;
   ideaId: string;
   onIdea: (ideaId: string) => void;
+  signOff: () => SignOff | null;
 }) {
   const { translate } = useMessages();
   const [chapters, setChapters] = useState<Named[]>([]);
@@ -116,6 +118,7 @@ export function PlacePicker({
       {subjectId !== "" && chapters.length === 0 ? (
         <ChapterForm
           subjectId={subjectId}
+          signOff={signOff}
           onCreated={(item) => {
             setChapters([item]);
             onChapter(item.id);
@@ -125,6 +128,7 @@ export function PlacePicker({
       {chapterId !== "" && topics.length === 0 ? (
         <TopicForm
           chapterId={chapterId}
+          signOff={signOff}
           onCreated={(item) => {
             setTopics([item]);
             onTopic(item.id);
@@ -134,6 +138,7 @@ export function PlacePicker({
       {topicId !== "" && ideas.length === 0 ? (
         <IdeaForm
           topicId={topicId}
+          signOff={signOff}
           onCreated={(item) => {
             setIdeas([item]);
             onIdea(item.id);
@@ -178,9 +183,11 @@ function LevelSelect({
 
 function ChapterForm({
   subjectId,
+  signOff,
   onCreated,
 }: {
   subjectId: string;
+  signOff: () => SignOff | null;
   onCreated: (item: Named) => void;
 }) {
   const { locale, translate } = useMessages();
@@ -194,14 +201,18 @@ function ChapterForm({
       noValidate
       className="mt-4 flex flex-wrap items-end gap-3"
       onSubmit={form.handleSubmit(async (values) => {
+        const signedOff = signOff();
+        if (!signedOff) return;
         try {
-          const result = await create.mutateAsync({
+          const created = await create.mutateAsync({
+            ...signedOff,
             subject_id: subjectId,
             number: Number(values.number),
             name: values.name.trim(),
             in_free_slice: false,
           });
-          onCreated({ id: result.created.id, label: `${values.number} · ${values.name.trim()}` });
+          form.reset();
+          onCreated({ id: created.id, label: `${values.number} · ${values.name.trim()}` });
         } catch (error) {
           recordFormFailure(error, form.setError, translate, locale);
         }
@@ -230,9 +241,11 @@ function ChapterForm({
 
 function TopicForm({
   chapterId,
+  signOff,
   onCreated,
 }: {
   chapterId: string;
+  signOff: () => SignOff | null;
   onCreated: (item: Named) => void;
 }) {
   const { locale, translate } = useMessages();
@@ -246,8 +259,11 @@ function TopicForm({
       noValidate
       className="mt-4 flex flex-col gap-3"
       onSubmit={form.handleSubmit(async (values) => {
+        const signedOff = signOff();
+        if (!signedOff) return;
         try {
-          const result = await create.mutateAsync({
+          const created = await create.mutateAsync({
+            ...signedOff,
             chapter_id: chapterId,
             number: Number(values.number),
             name: values.name.trim(),
@@ -255,8 +271,9 @@ function TopicForm({
             question: values.question.trim(),
             overview: values.overview.trim(),
           });
+          form.reset();
           onCreated({
-            id: result.created.id,
+            id: created.id,
             label: `${values.number} · ${values.name.trim()}`,
           });
         } catch (error) {
@@ -303,7 +320,15 @@ function TopicForm({
   );
 }
 
-function IdeaForm({ topicId, onCreated }: { topicId: string; onCreated: (item: Named) => void }) {
+function IdeaForm({
+  topicId,
+  signOff,
+  onCreated,
+}: {
+  topicId: string;
+  signOff: () => SignOff | null;
+  onCreated: (item: Named) => void;
+}) {
   const { locale, translate } = useMessages();
   const create = useCreateIdea();
   const form = useForm<IdeaValues>({
@@ -315,12 +340,16 @@ function IdeaForm({ topicId, onCreated }: { topicId: string; onCreated: (item: N
       noValidate
       className="mt-4 flex flex-wrap items-end gap-3"
       onSubmit={form.handleSubmit(async (values) => {
+        const signedOff = signOff();
+        if (!signedOff) return;
         try {
-          const result = await create.mutateAsync({
+          const created = await create.mutateAsync({
+            ...signedOff,
             topic_id: topicId,
             title: values.title.trim(),
           });
-          onCreated({ id: result.created.id, label: values.title.trim() });
+          form.reset();
+          onCreated({ id: created.id, label: values.title.trim() });
         } catch (error) {
           recordFormFailure(error, form.setError, translate, locale);
         }

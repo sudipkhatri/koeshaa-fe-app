@@ -92,9 +92,9 @@ export const neAccount: Widen<typeof enAccount> = {
     closeBody:
       "बन्द गर्दा ३० दिनको पर्खाइ सुरु हुन्छ। त्यसभित्र सहायता टोलीले खाता फेरि खोल्न सक्छ; त्यसपछि खाता अज्ञात बनाइन्छ र फर्किँदैन।",
     closeWithPassword: "आफ्नो पासवर्डले पुष्टि गर्नुहोस्",
-    closeUseCode: "बरु इमेलमा कोड पठाउनुहोस्",
+    closeUseCode: "बरु इमेल वा फोनमा कोड पठाउनुहोस्",
     closeUsePassword: "बरु पासवर्ड प्रयोग गर्छु",
-    closeCode: "इमेलमा आएको कोड",
+    closeCode: "हामीले पठाएको कोड",
     closeAction: "मेरो खाता बन्द गर्नुहोस्",
     closeConfirm: "अहिले खाता बन्द गर्नुहोस्",
     mfaOnTitle: "Authenticator सक्रिय छ",

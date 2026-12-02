@@ -30,7 +30,7 @@ const CODE = /^\d{6}$/;
 export function CloseAccountScreen() {
   const { t, formatClock } = useLocale();
   const { colors } = useTheme();
-  const { signOut } = useSession();
+  const { core, endLocally } = useSession();
   const close = useCloseAccount();
   const sendCode = useSendCloseCode();
   const [method, setMethod] = useState<Method>("password");
@@ -61,7 +61,11 @@ export function CloseAccountScreen() {
     if (sending.current) return;
     sending.current = true;
     close.mutate(proof, {
-      onSuccess: () => setClosed(true),
+      onSuccess: () => {
+        // The backend has ended every session; drop the tokens now so nothing refreshes them.
+        void core?.clear();
+        setClosed(true);
+      },
       onSettled: () => {
         sending.current = false;
       },
@@ -76,7 +80,7 @@ export function CloseAccountScreen() {
           <Button
             title={t("closeAccount.backToStart")}
             size="lg"
-            onPress={() => void signOut().then(() => router.replace("/onboarding/welcome"))}
+            onPress={() => void endLocally().then(() => router.replace("/onboarding/welcome"))}
           />
         }
       >

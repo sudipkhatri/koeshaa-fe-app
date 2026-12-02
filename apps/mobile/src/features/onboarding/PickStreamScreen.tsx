@@ -3,14 +3,14 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { Banner, Button, Header, Screen, Text } from "@/components/ui";
-import { useStartEnrollment } from "@/features/enrollment/api";
+import { useStartEnrollment } from "@/features/enrollment/start-api";
 import { streamIds } from "@/features/session";
 import type { StreamId } from "@/features/session";
 import { errorMessage } from "@/lib/errors";
 import { useLocale } from "@/lib/locale";
 
 import { OptionCard } from "./components/OptionCard";
-import { continueAfterDraft } from "./enrol-nav";
+import { continueAfterPick } from "./enrol-nav";
 import { parseStreamGrade } from "./route-params";
 
 export function PickStreamScreen() {
@@ -29,12 +29,7 @@ export function PickStreamScreen() {
           size="lg"
           disabled={!stream}
           loading={start.isPending}
-          onPress={() =>
-            start.mutate(
-              { grade: cls, stream },
-              { onSuccess: (draft) => continueAfterDraft(draft, { grade: cls, stream }) },
-            )
-          }
+          onPress={() => start.mutate({ grade: cls, stream }, { onSuccess: continueAfterPick })}
         />
       }
     >

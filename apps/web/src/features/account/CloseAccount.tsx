@@ -13,7 +13,14 @@ import { AccountCard, FormAlert } from "./AccountCard";
 import { closeSchema, type CloseValues } from "./schemas";
 import { useCloseAccount, useSendCloseCode } from "./security-api";
 
-export function CloseAccount({ hasEmail, onClosed }: { hasEmail: boolean; onClosed: () => void }) {
+/** `canUseCode`: the account has an email or phone, where the server sends the close code. */
+export function CloseAccount({
+  canUseCode,
+  onClosed,
+}: {
+  canUseCode: boolean;
+  onClosed: () => void;
+}) {
   const { locale, translate } = useMessages();
   const close = useCloseAccount();
   const sendCode = useSendCloseCode();
@@ -95,7 +102,7 @@ export function CloseAccount({ hasEmail, onClosed }: { hasEmail: boolean; onClos
             >
               {translate("account.closeUsePassword")}
             </AdminButton>
-          ) : hasEmail ? (
+          ) : canUseCode ? (
             <AdminButton
               tone="quiet"
               pending={sendCode.isPending}

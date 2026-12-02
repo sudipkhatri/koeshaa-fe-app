@@ -61,11 +61,16 @@ interface SessionValue {
   status: SessionStatus;
   /** The `401` code that ended the session on its own (shown once on the front door), if any. */
   endedCode: string | null;
+  /** Signed in with a temporary password: only changing it is allowed until it is done. */
+  mustChangePassword: boolean;
+  passwordChanged: () => void;
   core: SessionCore | null;
   signIn: (tokens: TokensRead | null) => Promise<void>;
   signOut: () => Promise<void>;
   /** Resolves `false` when the backend could not confirm, so other devices may stay signed in. */
   signOutEverywhere: () => Promise<boolean>;
+  /** The server already ended every session (account closed): forget this one without a call. */
+  endLocally: () => Promise<void>;
   retryStart: () => void;
   flow: AuthFlow;
   setFlow: (patch: Partial<AuthFlow>) => void;
@@ -91,6 +96,7 @@ export function SessionProvider({
   const mocks = isMockMode();
   const [status, setStatus] = useState<SessionStatus>(mocks ? "signedIn" : "booting");
   const [endedCode, setEndedCode] = useState<string | null>(null);
+  const [mustChangePassword, setMustChangePassword] = useState(false);
   const [parent, setParent] = useState({ number: "", sent: false });
   const [signup, setSignup] = useState(emptyDraft);
   const [flow, setFlowState] = useState(emptyFlow);
@@ -120,8 +126,14 @@ export function SessionProvider({
     });
   }, [core, queryClient]);
 
+  useEffect(() => {
+    if (!core) return;
+    return core.onPasswordChangeRequired(() => setMustChangePassword(true));
+  }, [core]);
+
   const reset = useCallback(() => {
     queryClient.clear();
+    setMustChangePassword(false);
     setParent({ number: "", sent: false });
     setSignup(emptyDraft);
     setFlowState(emptyFlow);
@@ -131,6 +143,11 @@ export function SessionProvider({
   const value: SessionValue = {
     status,
     endedCode,
+    mustChangePassword,
+    passwordChanged: () => {
+      setMustChangePassword(false);
+      void queryClient.invalidateQueries();
+    },
     core,
     signIn: async (tokens) => {
       if (core && tokens) await core.accept(tokens);
@@ -155,6 +172,10 @@ export function SessionProvider({
       await core?.clear();
       reset();
       return confirmed;
+    },
+    endLocally: async () => {
+      await core?.clear();
+      reset();
     },
     retryStart: () => setAttempt((n) => n + 1),
     flow,

@@ -1,4 +1,5 @@
 import type { components } from "@keoshaa/api-client";
+import { canRetryAfterRefresh } from "@keoshaa/core";
 
 import { apiBaseUrl } from "./env";
 
@@ -56,14 +57,13 @@ async function runRefresh(): Promise<RestoreResult> {
   }
 }
 
-/** Retries one expired access token. Auth routes and signed-out calls are left alone. */
+/** Retries one expired access token. Public auth routes and signed-out calls are left alone. */
 export async function fetchWithSession(request: Request): Promise<Response> {
   const retryRequest = request.clone();
   const response = await fetch(request, { credentials: "include" });
-  const path = new URL(request.url).pathname;
   if (
     response.status !== 401 ||
-    path.startsWith("/api/v1/auth/") ||
+    !canRetryAfterRefresh(new URL(request.url).pathname) ||
     !request.headers.has("Authorization")
   ) {
     return response;

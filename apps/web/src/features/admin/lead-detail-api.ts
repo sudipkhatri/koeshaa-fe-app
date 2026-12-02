@@ -3,11 +3,10 @@
 import { normalisePhone } from "@keoshaa/core";
 import type { components } from "@keoshaa/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRef } from "react";
 
 import { api } from "@/lib/api";
 
-import { adminKeys, cursorPage, leadUpdateBody, requireData } from "./api";
+import { adminKeys, cursorPage, requireData } from "./api";
 
 type Schemas = components["schemas"];
 type SchoolLead = Schemas["SchoolLeadRead"];
@@ -48,32 +47,25 @@ export function useAccountName(userId: string | null, enabled: boolean) {
   });
 }
 
-/** Creates the school from the lead, then links it; a retry after a failed link reuses the school. */
+/** Creates the school with `lead_id`, so the server links the lead and marks it won in one step. */
 export function useCreateSchoolFromLead(lead: SchoolLead) {
   const queryClient = useQueryClient();
-  const created = useRef<string | null>(null);
   return useMutation({
     mutationFn: async () => {
-      if (!created.current) {
-        const { data } = await api.POST("/api/v1/organisations", {
-          body: {
-            name: lead.school_name,
-            kind: "school",
-            contact_phone: normalisePhone(lead.phone),
-            vat_registered: false,
-          },
-        });
-        created.current = requireData(data).id;
-        void queryClient.invalidateQueries({ queryKey: ["admin", "organisations"] });
-      }
-      const { data } = await api.PATCH("/api/v1/admin/school-leads/{lead_id}", {
-        params: { path: { lead_id: lead.id } },
-        body: leadUpdateBody(lead, { status: "won", organisation_id: created.current }),
+      const { data } = await api.POST("/api/v1/organisations", {
+        body: {
+          name: lead.school_name,
+          kind: "school",
+          contact_phone: normalisePhone(lead.phone),
+          vat_registered: false,
+          lead_id: lead.id,
+        },
       });
       return requireData(data);
     },
-    onSuccess: (saved: SchoolLead) => {
-      queryClient.setQueryData(adminKeys.lead(lead.id), saved);
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["admin", "organisations"] });
+      void queryClient.invalidateQueries({ queryKey: adminKeys.lead(lead.id) });
       void queryClient.invalidateQueries({ queryKey: ["admin", "school-leads"] });
     },
   });

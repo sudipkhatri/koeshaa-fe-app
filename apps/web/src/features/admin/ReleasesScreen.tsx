@@ -23,6 +23,7 @@ import {
   type Release,
 } from "./releases-api";
 import { PublishedTable } from "./releases-published";
+import { ReleaseBlockers, releaseBlockers, type ReleaseBlocker } from "./release-blockers";
 import { useSubjectDirectory } from "./subjects-api";
 
 export function ReleasesScreen() {
@@ -174,6 +175,7 @@ function OpenCard({ release, subjectId }: { release: Release; subjectId: string 
   const publish = usePublishRelease();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState("");
+  const [blockers, setBlockers] = useState<ReleaseBlocker[]>([]);
   const [offline, setOffline] = useState(false);
 
   return (
@@ -199,6 +201,7 @@ function OpenCard({ release, subjectId }: { release: Release; subjectId: string 
               return;
             }
             setError("");
+            setBlockers([]);
             setOffline(false);
             void publish
               .mutateAsync({ releaseId: release.id, subjectId })
@@ -206,6 +209,7 @@ function OpenCard({ release, subjectId }: { release: Release; subjectId: string 
               .catch((failure) => {
                 setConfirming(false);
                 setOffline(failure instanceof NetworkError);
+                setBlockers(releaseBlockers(failure));
                 setError(
                   errorMessage(failure, translate, (seconds) => formatRetryTime(seconds, locale)),
                 );
@@ -256,6 +260,7 @@ function OpenCard({ release, subjectId }: { release: Release; subjectId: string 
           {error}
         </p>
       ) : null}
+      <ReleaseBlockers blockers={blockers} />
     </section>
   );
 }

@@ -86,12 +86,20 @@ async function renderSignedIn(ui: React.ReactElement) {
 }
 
 describe("Pick optionals", () => {
-  it("requires the pool count before next", async () => {
+  it("requires the pool count, then saves the draft's optionals with PATCH", async () => {
     const sent = jest.fn();
+    const refused = jest.fn();
     server.use(
-      http.post(`${API}/api/v1/me/enrollments/enr-1/optionals`, () => {
-        sent();
+      http.patch(`${API}/api/v1/me/enrollments/enr-1`, async ({ request }) => {
+        sent(await request.json());
         return HttpResponse.json({ success: true, data: { id: "enr-1" }, meta: {} });
+      }),
+      http.post(`${API}/api/v1/me/enrollments/enr-1/optionals`, () => {
+        refused();
+        return HttpResponse.json(
+          { success: false, error: { code: "ENROLLMENT_DRAFT", message: "draft" } },
+          { status: 409 },
+        );
       }),
     );
     await renderSignedIn(<PickOptionalsScreen />);
@@ -101,18 +109,27 @@ describe("Pick optionals", () => {
     await fireEvent.press(screen.getByText("Biology"));
     await fireEvent.press(screen.getByText("Mathematics"));
     await fireEvent.press(screen.getByRole("button", { name: /Next/i }));
-    await waitFor(() => expect(sent).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(sent).toHaveBeenCalledWith({
+        optional_subject_ids: ["o1", "o2"],
+        optionals_deferred: false,
+        draft_step: 4,
+      }),
+    );
+    expect(refused).not.toHaveBeenCalled();
     expect(routerMock.push).toHaveBeenCalled();
   });
 });
 
 describe("Enrol confirm", () => {
-  it("confirms the enrollment", async () => {
+  it("confirms the enrollment and turns off a deferral when optionals are sent", async () => {
     const confirmed = jest.fn();
+    const patched = jest.fn();
     server.use(
-      http.patch(`${API}/api/v1/me/enrollments/enr-1`, () =>
-        HttpResponse.json({ success: true, data: { id: "enr-1" }, meta: {} }),
-      ),
+      http.patch(`${API}/api/v1/me/enrollments/enr-1`, async ({ request }) => {
+        patched(await request.json());
+        return HttpResponse.json({ success: true, data: { id: "enr-1" }, meta: {} });
+      }),
       http.post(`${API}/api/v1/me/enrollments/enr-1/confirm`, () => {
         confirmed();
         return HttpResponse.json({ success: true, data: { id: "enr-1" }, meta: {} });
@@ -122,6 +139,9 @@ describe("Enrol confirm", () => {
     expect(await screen.findByText("Physics")).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Confirm and start" }));
     await waitFor(() => expect(confirmed).toHaveBeenCalled());
+    expect(patched).toHaveBeenCalledWith(
+      expect.objectContaining({ optional_subject_ids: ["o2"], optionals_deferred: false }),
+    );
     expect(routerMock.replace).toHaveBeenCalledWith("/home");
   });
 });

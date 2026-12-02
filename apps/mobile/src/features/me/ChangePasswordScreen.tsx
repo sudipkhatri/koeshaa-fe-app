@@ -7,6 +7,7 @@ import { View } from "react-native";
 import { z } from "zod";
 
 import { Banner, Button, Header, Screen, Text, TextField } from "@/components/ui";
+import { useSession } from "@/features/session";
 import { errorMessage } from "@/lib/errors";
 import { useLocale } from "@/lib/locale";
 import { useToast } from "@/lib/toast";
@@ -26,6 +27,7 @@ export function ChangePasswordScreen() {
   const { t, formatClock } = useLocale();
   const toast = useToast();
   const change = useChangePassword();
+  const { mustChangePassword, passwordChanged } = useSession();
   const { control, handleSubmit } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { current: "", next: "", again: "" },
@@ -36,7 +38,12 @@ export function ChangePasswordScreen() {
       {
         onSuccess: () => {
           toast(t("password.changed"));
-          router.back();
+          if (mustChangePassword) {
+            passwordChanged();
+            router.replace("/home");
+          } else {
+            router.back();
+          }
         },
       },
     ),
@@ -79,7 +86,7 @@ export function ChangePasswordScreen() {
     >
       <Header title={t("password.changeTitle")} />
       <Text muted className="mb-3 mt-2">
-        {t("password.changeIntro")}
+        {t(mustChangePassword ? "password.temporaryIntro" : "password.changeIntro")}
       </Text>
       <View className="gap-4">
         {field("current", t("password.currentLabel"), "current-password")}

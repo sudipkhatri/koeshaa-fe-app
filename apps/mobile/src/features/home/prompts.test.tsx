@@ -30,15 +30,15 @@ type PromptRow = {
   academic_year_label: string;
 };
 
-const profile = () =>
+const profile = (overrides: { account_type?: string; second_device_notice?: boolean } = {}) =>
   http.get(`${API}/api/v1/me`, () =>
     HttpResponse.json({
       success: true,
       data: {
         user: tokensBody("a", "r").data.user,
-        account_type: "student",
+        account_type: overrides.account_type ?? "student",
         mfa_enabled: false,
-        second_device_notice: false,
+        second_device_notice: overrides.second_device_notice ?? false,
         missing_consents: [],
       },
       meta: {},
@@ -142,6 +142,36 @@ describe("Home prompts", () => {
     expect(await screen.findByText("Signed in on more than one device")).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Not yet" }));
     await waitFor(() => expect(screen.queryByText("Signed in on more than one device")).toBeNull());
+  });
+
+  it("shows the second-device notice from GET /me, which the prompt list never includes", async () => {
+    let dismissed = 0;
+    server.use(
+      profile({ second_device_notice: true }),
+      http.put(`${API}/api/v1/me/prompts/second_device/dismiss`, () => {
+        dismissed += 1;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    await renderHome();
+    expect(await screen.findByText("Signed in on more than one device")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Not yet" }));
+    await waitFor(() => expect(screen.queryByText("Signed in on more than one device")).toBeNull());
+    expect(dismissed).toBe(1);
+  });
+
+  it("does not ask for prompts for a staff account, which the server refuses", async () => {
+    let asked = 0;
+    server.use(
+      profile({ account_type: "staff" }),
+      http.get(`${API}/api/v1/me/prompts`, () => {
+        asked += 1;
+        return HttpResponse.json(errorBody("FORBIDDEN"), { status: 403 });
+      }),
+    );
+    await renderHome();
+    expect(await screen.findByText("Namaste, Aarav")).toBeTruthy();
+    expect(asked).toBe(0);
   });
 
   it("dismisses new_year with later via the dedicated POST", async () => {

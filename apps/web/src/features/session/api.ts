@@ -47,6 +47,8 @@ export async function verifySignIn(challenge: string, code: string): Promise<Sig
 export async function signOutRequest(): Promise<void> {
   try {
     await api.POST("/api/v1/auth/sign-out");
+  } catch {
+    // The session may already be over (closed account, revoked elsewhere); sign out here anyway.
   } finally {
     setAccessToken(null);
   }

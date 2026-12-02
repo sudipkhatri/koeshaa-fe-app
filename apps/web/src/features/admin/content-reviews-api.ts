@@ -15,8 +15,8 @@ export interface ReviewPage {
   total: number;
 }
 
-/** Only `draft` is a confirmed review status; a submitted-but-undecided review is not listed. */
-const OPEN_STATUS = "draft";
+/** Sent for review without a sign-off; only someone other than the uploader may decide. */
+const OPEN_STATUS = "in_review";
 
 export const reviewKeys = {
   all: ["admin", "content", "reviews"] as const,
@@ -24,19 +24,9 @@ export const reviewKeys = {
     ["admin", "content", "reviews", OPEN_STATUS, limit, offset] as const,
 };
 
-/** Review happens off the platform, so the uploader closes their own review on save. */
-export async function closeReview(reviewId: string): Promise<void> {
-  await api.POST("/api/v1/content/reviews/{review_id}/submit", {
-    params: { path: { review_id: reviewId } },
-  });
-  await api.POST("/api/v1/content/reviews/{review_id}/decision", {
-    params: { path: { review_id: reviewId } },
-    body: { decision: "approved" },
-  });
-}
-
-export function refreshOpenReviews(queryClient: QueryClient): void {
+function refreshOpenReviews(queryClient: QueryClient): void {
   void queryClient.invalidateQueries({ queryKey: reviewKeys.all });
+  void queryClient.invalidateQueries({ queryKey: ["admin", "content", "releases"] });
 }
 
 export function useOpenReviews(limit: number, offset: number) {
@@ -52,10 +42,15 @@ export function useOpenReviews(limit: number, offset: number) {
   });
 }
 
-export function useCloseReview() {
+export function useApproveReview() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: closeReview,
+    mutationFn: async (reviewId: string) => {
+      await api.POST("/api/v1/content/reviews/{review_id}/decision", {
+        params: { path: { review_id: reviewId } },
+        body: { decision: "approved" },
+      });
+    },
     onSettled: () => refreshOpenReviews(queryClient),
   });
 }

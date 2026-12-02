@@ -144,8 +144,9 @@ export function useHideUpdateNotice(chapterId: string) {
   });
 }
 
-export function useSaveReadingPosition() {
+export function useSaveReadingPosition(chapterId: string) {
   const api = useApi();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ topicId, stepSlug }: { topicId: string; stepSlug: string }) => {
       if (!api) throw new Error("no api");
@@ -153,6 +154,9 @@ export function useSaveReadingPosition() {
         params: { path: { topic_id: topicId } },
         body: { step_slug: stepSlug },
       });
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: keys.chapterTopics(chapterId) });
     },
   });
 }

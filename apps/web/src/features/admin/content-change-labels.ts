@@ -3,10 +3,10 @@ import type { MessageKey } from "@keoshaa/i18n";
 import type { ChangeKindFilter, ChangeStatusFilter } from "./content-changes-api";
 
 export const changeStatusLabel: Record<ChangeStatusFilter, MessageKey> = {
-  waiting: "admin.changeWaiting",
+  in_review: "admin.changeWaiting",
   approved: "admin.changeApproved",
   rejected: "admin.changeRejected",
-  applied: "admin.changeApplied",
+  draft: "admin.changeDraft",
   any: "admin.anyStatus",
 };
 
@@ -20,10 +20,10 @@ export const changeKindLabel: Record<ChangeKindFilter, MessageKey> = {
 
 export function changeStatusMessageKey(status: string): MessageKey | null {
   const value = status.toLowerCase();
-  if (value === "waiting") return "admin.changeWaiting";
+  if (value === "in_review") return "admin.changeWaiting";
   if (value === "approved") return "admin.changeApproved";
   if (value === "rejected") return "admin.changeRejected";
-  if (value === "applied") return "admin.changeApplied";
+  if (value === "draft") return "admin.changeDraft";
   return null;
 }
 

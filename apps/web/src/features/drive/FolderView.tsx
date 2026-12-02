@@ -94,7 +94,12 @@ export function FolderView({
 
   return (
     <div className="flex flex-col gap-4">
-      <UploadsPanel items={uploads.items} onResolve={uploads.resolve} onDismiss={uploads.dismiss} />
+      <UploadsPanel
+        items={uploads.items}
+        onResolve={uploads.resolve}
+        onRetry={uploads.retry}
+        onDismiss={uploads.dismiss}
+      />
       {versionsOf ? <VersionsPanel node={versionsOf} onClose={() => setVersionsOf(null)} /> : null}
       <section className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
         <div className="flex flex-wrap items-center gap-3 border-b border-admin-rule px-6 py-3.5">

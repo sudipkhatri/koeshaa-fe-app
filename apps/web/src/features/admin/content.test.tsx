@@ -161,7 +161,7 @@ describe("admin content", () => {
     expect(screen.getByText(/API to be added/)).toBeTruthy();
   });
 
-  it("shows reviews left open above the courses", async () => {
+  it("shows reviews waiting for a decision above the courses", async () => {
     mockContent();
     server.use(
       http.get(`${API}/api/v1/content/reviews`, () =>
@@ -171,7 +171,7 @@ describe("admin content", () => {
             content_release_id: DRAFT,
             entity_type: "chapter",
             entity_id: "01J9Z8Y7X6W5V4T3S2R1Q0P9H1",
-            status: "draft",
+            status: "in_review",
             reviewer_id: null,
             notes: null,
             decided_at: null,
@@ -180,8 +180,8 @@ describe("admin content", () => {
       ),
     );
     renderAdmin(<ContentScreen />);
-    expect(await screen.findByRole("region", { name: /Reviews left open/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Close review" })).toBeTruthy();
+    expect(await screen.findByRole("region", { name: /Waiting for review/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Approve" })).toBeTruthy();
   });
 
   it("shows an empty year", async () => {

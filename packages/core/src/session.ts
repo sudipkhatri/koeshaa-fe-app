@@ -19,6 +19,20 @@ export interface TokenStore {
   clear(): Promise<void>;
 }
 
+/** Auth routes that need a live access token, so an expired one is refreshed and retried. */
+const SIGNED_IN_AUTH_PATHS: ReadonlySet<string> = new Set([
+  "/api/v1/auth/sign-out",
+  "/api/v1/auth/sign-out-everywhere",
+]);
+
+/**
+ * Whether a `401` on this path may be answered by refreshing once and retrying. Public auth routes
+ * (sign-in, codes, register, refresh, reset) answer `401` for wrong input, not an expired token.
+ */
+export function canRetryAfterRefresh(pathname: string): boolean {
+  return !pathname.startsWith("/api/v1/auth/") || SIGNED_IN_AUTH_PATHS.has(pathname);
+}
+
 /** A random id created once per install (mobile) or browser profile (web); never personal data. */
 export interface DeviceIdentity {
   getDeviceId(): Promise<string>;

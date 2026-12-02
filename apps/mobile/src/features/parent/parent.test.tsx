@@ -243,14 +243,23 @@ describe("Child detail", () => {
         return new HttpResponse(null, { status: 204 });
       }),
     );
+    let deviceReads = 0;
+    server.use(
+      http.get(`${API}/api/v1/me/children/child-1/devices`, () => {
+        deviceReads += 1;
+        return HttpResponse.json({ success: true, data: [], meta: {} });
+      }),
+    );
     await renderSignedIn(<ChildDetailScreen childId="child-1" />);
     await fireEvent.press(await screen.findByRole("button", { name: "Set a new password" }));
+    await waitFor(() => expect(deviceReads).toBe(1));
     await fireEvent.changeText(screen.getByLabelText("New password"), "new-pass-99");
     await fireEvent.changeText(screen.getByLabelText("Your password"), "parent-pass");
     await fireEvent.press(screen.getAllByRole("button", { name: "Set a new password" })[1]!);
     await waitFor(() =>
       expect(body).toEqual({ password: "new-pass-99", parent_password: "parent-pass" }),
     );
+    await waitFor(() => expect(deviceReads).toBe(2));
   });
 
   it("closes the child account with the parent password", async () => {

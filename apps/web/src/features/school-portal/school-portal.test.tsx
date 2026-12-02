@@ -537,16 +537,14 @@ describe("school people", () => {
     expect(screen.getByText(/Can do column/i)).toBeTruthy();
   });
 
-  it("adds a member after looking up the account", async () => {
+  it("adds a member by phone without looking up the account first", async () => {
     let body: unknown;
+    let lookedUp = false;
     server.use(
-      http.get(`${API}/api/v1/users`, () =>
-        HttpResponse.json({
-          success: true,
-          data: [{ id: ADDED, name: "Anita" }],
-          meta: { pagination: { limit: 2, next_cursor: null, has_more: false } },
-        }),
-      ),
+      http.get(`${API}/api/v1/users`, () => {
+        lookedUp = true;
+        return HttpResponse.json({ success: true, data: [] });
+      }),
       http.post(`${API}/api/v1/organisations/:id/members`, async ({ request }) => {
         body = await request.json();
         return ok({
@@ -561,18 +559,47 @@ describe("school people", () => {
     renderSchool(<SchoolPeopleScreen organisationId={ORG} />);
     await screen.findByText("Hari Adhikari");
     fireEvent.click(screen.getByRole("button", { name: "Add someone" }));
-    fireEvent.change(screen.getByLabelText("Phone, email or username"), {
-      target: { value: "+9779800000071" },
+    fireEvent.change(screen.getByLabelText("Phone or email"), {
+      target: { value: "9800000071" },
     });
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Coordinator" } });
     fireEvent.click(screen.getByRole("button", { name: "Find and add" }));
     await waitFor(() =>
-      expect(body).toMatchObject({
-        user_id: ADDED,
+      expect(body).toEqual({
+        identifier: "+9779800000071",
         role: "school_staff",
         title: "Coordinator",
       }),
     );
+    expect(lookedUp).toBe(false);
+  });
+
+  it("shows the no-account message when the server cannot find the sign-in", async () => {
+    server.use(
+      http.post(`${API}/api/v1/organisations/:id/members`, () =>
+        HttpResponse.json(
+          { success: false, error: { code: "USER_NOT_FOUND", message: "User not found" } },
+          { status: 404 },
+        ),
+      ),
+    );
+    renderSchool(<SchoolPeopleScreen organisationId={ORG} />);
+    await screen.findByText("Hari Adhikari");
+    fireEvent.click(screen.getByRole("button", { name: "Add someone" }));
+    fireEvent.change(screen.getByLabelText("Phone or email"), {
+      target: { value: "nobody@example.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Find and add" }));
+    expect(await screen.findByText("No account matches that sign-in.")).toBeTruthy();
+  });
+
+  it("rejects a username, which the server cannot resolve", async () => {
+    renderSchool(<SchoolPeopleScreen organisationId={ORG} />);
+    await screen.findByText("Hari Adhikari");
+    fireEvent.click(screen.getByRole("button", { name: "Add someone" }));
+    fireEvent.change(screen.getByLabelText("Phone or email"), { target: { value: "anita_r" } });
+    fireEvent.click(screen.getByRole("button", { name: "Find and add" }));
+    expect(await screen.findByText("Enter a phone number, email or account id.")).toBeTruthy();
   });
 });
 
@@ -591,7 +618,7 @@ describe("school details", () => {
     const name = await screen.findByRole("textbox", { name: /Name/ });
     fireEvent.change(name, { target: { value: "Everest Secondary" } });
     fireEvent.click(screen.getAllByRole("button", { name: "Save" })[0]!);
-    await waitFor(() => expect(body).toMatchObject({ name: "Everest Secondary" }));
+    await waitFor(() => expect(body).toEqual({ name: "Everest Secondary" }));
     expect(await screen.findByText("Saved")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Janata" }).getAttribute("href")).toBe(
       `/school/${OTHER}`,

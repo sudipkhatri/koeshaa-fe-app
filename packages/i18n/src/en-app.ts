@@ -67,7 +67,8 @@ export const enApp = {
     acceptYes: "Yes, I am their {relationship}",
     acceptNo: "No, I do not know this person",
     acceptedToast: "Linked. You can find them under Children.",
-    declinedToast: "Invitation declined",
+    declineUnavailable:
+      "Declining from the app is not available yet. If you do nothing, the invitation expires on its own.",
     sendAgain: "Send again",
     yourRelationship: "You are their",
     unknownParent: "Invitation",
@@ -350,7 +351,7 @@ export const enApp = {
     askWhy: "Tell them why",
     askNewClass: "New class",
     askStream: "Stream",
-    askOptionals: "Optional subjects you want",
+    askOptionalsCount: "Optional subjects to choose: {n}",
     askSubmit: "Send request",
     askSent: "Change request sent",
     noChangesLeft: "No self-serve changes left. Ask Keoshaa if you still need a fix.",

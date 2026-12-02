@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { api } from "@/lib/api";
+import { changedFields } from "@/lib/changed-fields";
 
 import { organisationIdSchema, schoolDetailsBody, type SchoolDetailsValues } from "./schemas";
 
@@ -18,7 +19,7 @@ const ulid = organisationIdSchema;
 
 const organisationSchema = z.object({
   id: ulid,
-  name: z.string().min(1),
+  name: z.string(),
   kind: z.string().min(1),
   status: z.string().min(1),
   contact_phone: z.string().nullable().optional(),
@@ -140,13 +141,13 @@ export function useOrganisation(organisationId: string, enabled: boolean) {
   });
 }
 
-export function useUpdateOrganisation(organisationId: string) {
+export function useUpdateOrganisation(organisationId: string, saved: SchoolDetailsValues) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (values: SchoolDetailsValues) => {
       const { data } = await api.PATCH("/api/v1/organisations/{organisation_id}", {
         params: { path: { organisation_id: organisationId } },
-        body: schoolDetailsBody(values),
+        body: changedFields(schoolDetailsBody(values), schoolDetailsBody(saved)),
       });
       return parseOrganisation(requireData(data));
     },
@@ -178,11 +179,11 @@ export function useMembersPage(organisationId: string, cursor: string | null, en
 export function useAddMember(organisationId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { user_id: string; title: string }) => {
+    mutationFn: async (input: { account: AccountReference; title: string }) => {
       const { data } = await api.POST("/api/v1/organisations/{organisation_id}/members", {
         params: { path: { organisation_id: organisationId } },
         body: {
-          user_id: input.user_id,
+          ...input.account,
           role: "school_staff",
           title: input.title === "" ? null : input.title,
         },
@@ -213,21 +214,15 @@ export function useRemoveMember(organisationId: string) {
   });
 }
 
-export type AccountLookup = { id: string } | { error: "invalid" | "missing" };
+type AccountReference = { user_id: string } | { identifier: string };
 
-export async function lookupAccount(account: string): Promise<AccountLookup> {
+/** An account id, or a phone or email the server resolves; null when it is neither. */
+export function accountReference(account: string): AccountReference | null {
   const trimmed = account.trim();
-  if (ulid.safeParse(trimmed).success) return { id: trimmed };
+  if (ulid.safeParse(trimmed).success) return { user_id: trimmed };
   const identifier = normaliseIdentifier(trimmed);
-  if (!identifier) return { error: "invalid" };
-  const { data } = await api.GET("/api/v1/users", {
-    params: {
-      query: { identifier: identifier.value, identifier_kind: identifier.kind, limit: 2 },
-    },
-  });
-  const matches = cursorPage(data).items;
-  const match = matches.length === 1 ? matches[0] : undefined;
-  return match ? { id: match.id } : { error: "missing" };
+  if (!identifier || identifier.kind === "username") return null;
+  return { identifier: identifier.value };
 }
 
 export function canDoLabel(roles: string[]): "everything" | "readOnly" | "mixed" {

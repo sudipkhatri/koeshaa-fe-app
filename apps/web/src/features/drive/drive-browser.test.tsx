@@ -171,22 +171,31 @@ describe("drive browser", () => {
           },
         }),
       ),
-      http.get(`${DRIVE}/nodes/${FILE_ID}/versions`, () =>
-        page([
-          {
-            id: "01J9Z8Y7X6W5V4T3S2R1Q0P9V1",
-            size: 2_516_582,
-            content_type: "application/pdf",
-            scan_status: "clean",
-            status: "complete",
-            is_current: true,
-            uploaded_by: "01JBK7R4M2QX8T3WF6N0ZVYC9D",
-            created_at: "2026-11-17T04:15:00Z",
-            completed_at: "2026-11-17T04:16:00Z",
-            expires_at: null,
-          },
-        ]),
-      ),
+      http.get(`${DRIVE}/nodes/${FILE_ID}/versions`, ({ request }) => {
+        const version = {
+          id: "01J9Z8Y7X6W5V4T3S2R1Q0P9V1",
+          size: 2_516_582,
+          content_type: "application/pdf",
+          scan_status: "clean",
+          status: "complete",
+          is_current: true,
+          uploaded_by: "01JBK7R4M2QX8T3WF6N0ZVYC9D",
+          created_at: "2026-11-17T04:15:00Z",
+          completed_at: "2026-11-17T04:16:00Z",
+          expires_at: null,
+        };
+        if (new URL(request.url).searchParams.get("cursor") === "older") {
+          return page([
+            {
+              ...version,
+              id: "01J9Z8Y7X6W5V4T3S2R1Q0P9V0",
+              is_current: false,
+              expires_at: "2026-12-17T04:15:00Z",
+            },
+          ]);
+        }
+        return page([version], "older");
+      }),
     );
     await openDrive();
 
@@ -204,6 +213,11 @@ describe("drive browser", () => {
       name: "Versions of Chemistry past paper.pdf",
     });
     expect(await within(panel).findByText("Current")).toBeTruthy();
+    fireEvent.click(within(panel).getByRole("button", { name: "Load more" }));
+    expect(await within(panel).findByText(/Kept until/)).toBeTruthy();
+    await waitFor(() =>
+      expect(within(panel).queryByRole("button", { name: "Load more" })).toBeNull(),
+    );
   });
 
   it("asks before replacing a same-name file, then keeps both", async () => {

@@ -54,6 +54,8 @@ export const keys = {
   freeSlice: (grade: string, stream: string | null) =>
     ["catalog", "free-slice", grade, stream] as const,
   access: ["me", "access"] as const,
+  subjects: ["me", "subjects"] as const,
+  chapters: ["me", "chapters"] as const,
   subjectChapters: (subjectId: string) => ["me", "subjects", subjectId, "chapters"] as const,
   chapter: (chapterId: string) => ["me", "chapters", chapterId] as const,
   chapterTopics: (chapterId: string) => ["me", "chapters", chapterId, "topics"] as const,

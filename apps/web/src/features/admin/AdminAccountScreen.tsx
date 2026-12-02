@@ -26,9 +26,9 @@ export function AdminAccountScreen({ section }: { section: AccountSection }) {
       {section === "profile" ? <AccountProfile /> : null}
       {section === "security" ? (
         <AccountSecurity
-          onSignOut={() => {
+          onClosed={() => {
             clearViewSession();
-            void session.signOut();
+            session.endLocally();
           }}
           onSignOutEverywhere={async () => {
             clearViewSession();

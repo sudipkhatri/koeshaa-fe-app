@@ -153,25 +153,33 @@ export function useUpdateSchoolStudent(organisationId: string, userId: string) {
   return useMutation({
     mutationFn: async ({
       values,
+      saved,
       clearStream,
     }: {
       values: StudentPatchValues;
+      saved: StudentPatchValues;
       clearStream: boolean;
     }): Promise<StudentDetail> => {
       const { data } = await api.PATCH(
         "/api/v1/organisations/{organisation_id}/students/{user_id}",
         {
           params: { path: { organisation_id: organisationId, user_id: userId } },
-          body: studentPatchBody(values, { clearStream }),
+          body: studentPatchBody(values, saved, { clearStream }),
         },
       );
       return requireData(data);
     },
     onSuccess: (student) => {
       queryClient.setQueryData(schoolDataKeys.student(organisationId, userId), student);
-      void queryClient.invalidateQueries({
-        queryKey: [...organisationKeys.one(organisationId), "students"],
-      });
+      const school = organisationKeys.one(organisationId);
+      for (const key of [
+        [...school, "students"],
+        schoolDataKeys.studentProgress(organisationId, userId),
+        schoolDataKeys.progress(organisationId),
+        [...school, "class-progress"],
+      ]) {
+        void queryClient.invalidateQueries({ queryKey: key });
+      }
     },
   });
 }

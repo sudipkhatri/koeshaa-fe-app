@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { codeSchema, identifierSchema, passwordSchema } from "@keoshaa/core";
+import { codeSchema, identifierSchema, isApiError, passwordSchema } from "@keoshaa/core";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -65,7 +65,6 @@ export function ForgotPasswordPanel({
 
   async function submitCode(values: CodeValues) {
     setCode(values.code.trim());
-    passwordForm.reset({ password: "" });
     setStep("new_password");
   }
 
@@ -78,6 +77,11 @@ export function ForgotPasswordPanel({
       });
       setStep("done");
     } catch (error) {
+      if (isApiError(error, "INVALID_CODE")) {
+        setStep("reset_code");
+        codeForm.setError("code", { message: translate("errors.INVALID_CODE") });
+        return;
+      }
       recordFormFailure(error, passwordForm.setError, translate, locale);
     }
   }

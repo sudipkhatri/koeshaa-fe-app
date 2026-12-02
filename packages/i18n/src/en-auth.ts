@@ -135,6 +135,8 @@ export const enAuth = {
     currentLabel: "Current password",
     changeTitle: "Change password",
     changeIntro: "Other devices will be signed out when you change it.",
+    temporaryIntro:
+      "Your school gave you a temporary password. Choose your own password to start using Keoshaa.",
     changeButton: "Change password",
     changed: "Password changed. Your other devices were signed out.",
     mismatch: "The two passwords do not match.",

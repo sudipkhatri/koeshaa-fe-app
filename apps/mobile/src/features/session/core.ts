@@ -1,4 +1,4 @@
-import type { DeviceIdentity, TokenStore } from "@keoshaa/core";
+import { canRetryAfterRefresh, type DeviceIdentity, type TokenStore } from "@keoshaa/core";
 import { createApiClient } from "@keoshaa/api-client";
 import type { components } from "@keoshaa/api-client";
 
@@ -6,6 +6,8 @@ export type TokensRead = components["schemas"]["TokensRead"];
 
 /** The three `401` codes that really end a session (backend sign-in guide); anything else keeps it. */
 const SESSION_END_CODES = new Set(["TOKEN_INVALID", "SESSION_ENDED", "SIGNED_OUT_FOR_DEVICE"]);
+
+const PASSWORD_CHANGE = "PASSWORD_CHANGE_REQUIRED";
 
 export type RefreshOutcome = "ok" | "ended" | "failed";
 
@@ -24,7 +26,12 @@ export interface SessionCoreOptions {
 export function createSessionCore(options: SessionCoreOptions) {
   const baseFetch = options.fetch ?? ((request: Request) => globalThis.fetch(request));
   const endListeners = new Set<(code: string) => void>();
+  const passwordListeners = new Set<() => void>();
   let inFlight: Promise<RefreshOutcome> | null = null;
+
+  function requirePasswordChange(): void {
+    passwordListeners.forEach((listener) => listener());
+  }
 
   async function accept(tokens: TokensRead): Promise<void> {
     await options.store.setTokens({
@@ -32,6 +39,7 @@ export function createSessionCore(options: SessionCoreOptions) {
       refreshToken: tokens.refresh_token ?? null,
       expiresInSeconds: tokens.expires_in,
     });
+    if (tokens.user.must_change_password) requirePasswordChange();
   }
 
   async function clear(): Promise<void> {
@@ -83,9 +91,12 @@ export function createSessionCore(options: SessionCoreOptions) {
   async function sessionFetch(request: Request): Promise<Response> {
     const retry = request.clone();
     const response = await baseFetch(request);
-    const isAuthRoute = new URL(request.url).pathname.startsWith("/api/v1/auth/");
+    if (response.status === 403 && (await errorCode(response.clone())) === PASSWORD_CHANGE) {
+      requirePasswordChange();
+    }
+    const retryable = canRetryAfterRefresh(new URL(request.url).pathname);
     const hadToken = request.headers.has("Authorization");
-    if (response.status !== 401 || isAuthRoute || !hadToken) return response;
+    if (response.status !== 401 || !retryable || !hadToken) return response;
     const outcome = await refresh();
     if (outcome !== "ok") return response;
     retry.headers.set("Authorization", `Bearer ${options.store.getAccessToken() ?? ""}`);
@@ -108,6 +119,11 @@ export function createSessionCore(options: SessionCoreOptions) {
     onEnded(listener: (code: string) => void): () => void {
       endListeners.add(listener);
       return () => endListeners.delete(listener);
+    },
+    /** A school-made account still has its temporary password; the backend refuses most routes. */
+    onPasswordChangeRequired(listener: () => void): () => void {
+      passwordListeners.add(listener);
+      return () => passwordListeners.delete(listener);
     },
   };
 }

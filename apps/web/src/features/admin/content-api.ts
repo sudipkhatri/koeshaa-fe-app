@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { api } from "@/lib/api";
 
-import { LIST_STALE_MS, requireData } from "./api";
+import { collectAll, LIST_STALE_MS, requireData } from "./api";
 
 type Course = components["schemas"]["CourseRead"];
 type Release = components["schemas"]["ReleaseRead"];
@@ -53,30 +53,23 @@ export function useSubjectReleases(subjectId: string) {
     queryKey: contentKeys.releases(subjectId),
     enabled: subjectId !== "",
     staleTime: LIST_STALE_MS,
-    queryFn: async (): Promise<Release[]> => {
-      const found: Release[] = [];
-      const limit = 100;
-      for (let offset = 0; offset < 500; offset += limit) {
+    queryFn: (): Promise<Release[]> =>
+      collectAll(async (limit, offset) => {
         const { data } = await api.GET("/api/v1/content/releases", {
           params: { query: { subject_id: subjectId, limit, offset } },
         });
-        const page = readPage<Release>(data);
-        found.push(...page.items);
-        if (found.length >= page.total || page.items.length < limit) break;
-      }
-      return found;
-    },
+        return readPage<Release>(data);
+      }),
   });
 }
 
-/** Edits waiting for a decision. The changes list calls this status "waiting". */
 export function useWaitingEdits() {
   return useQuery({
     queryKey: contentKeys.waiting,
     staleTime: LIST_STALE_MS,
     queryFn: async (): Promise<number | null> => {
       const { data } = await api.GET("/api/v1/content/changes", {
-        params: { query: { status: "waiting", limit: 1, offset: 0 } },
+        params: { query: { status: "in_review", limit: 1, offset: 0 } },
       });
       const page = readPage(data);
       const pagination = data?.meta?.pagination;

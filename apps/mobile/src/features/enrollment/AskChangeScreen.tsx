@@ -51,12 +51,20 @@ export function AskChangeScreen() {
 
   const kind = useQueryStateKind({ ...info, hasData: info.data !== undefined });
   const data = info.data;
-  const effectiveGrade = grade || data?.grade || 0;
-  const pool = useSubjectPool(
-    effectiveGrade,
-    type === "change_stream" ? (stream ?? data?.stream ?? null) : stream,
-    type === "change_optionals" && effectiveGrade > 0,
-  );
+  const targetGrade = type === "change_class" ? grade : (data?.grade ?? 0);
+  const targetStream =
+    type === "change_optionals"
+      ? (data?.stream ?? null)
+      : type === "change_stream" || targetGrade >= STREAM_FROM
+        ? stream
+        : null;
+  const targetChosen = targetGrade > 0 && (targetGrade < STREAM_FROM || targetStream !== null);
+  const pool = useSubjectPool(targetGrade, targetStream, targetChosen);
+  const required = pool.data?.optionalRequired ?? 0;
+  /** A new class or stream with its own optionals needs them chosen, unless they were put off. */
+  const asksOptionals =
+    type === "change_optionals" || (required > 0 && !(data?.optionalsDeferred ?? false));
+  const optionalsReady = pool.data !== undefined && (!asksOptionals || picked.length === required);
 
   if (kind !== null || !data?.enrollmentId) {
     return (
@@ -79,9 +87,14 @@ export function AskChangeScreen() {
   const canSend =
     !submit.isPending &&
     (!needsText || reasonText.trim().length > 0) &&
-    (type !== "change_class" || grade > 0) &&
-    (type !== "change_stream" || !!stream) &&
-    (type !== "change_optionals" || picked.length > 0);
+    targetChosen &&
+    (type !== "change_optionals" || required > 0) &&
+    optionalsReady;
+
+  const pickStream = (next: StreamId) => {
+    setStream(next);
+    setPicked([]);
+  };
 
   const send = () => {
     submit.mutate(
@@ -90,16 +103,9 @@ export function AskChangeScreen() {
         type,
         reasonCode: reason,
         reasonText: reasonText.trim() || undefined,
-        grade: type === "change_class" ? grade : data.grade,
-        stream:
-          type === "change_optionals"
-            ? data.stream
-            : type === "change_stream"
-              ? stream
-              : grade >= STREAM_FROM
-                ? stream
-                : null,
-        optionalSubjectIds: type === "change_optionals" ? picked : undefined,
+        grade: targetGrade,
+        stream: targetStream,
+        optionalSubjectIds: asksOptionals ? picked : undefined,
       },
       {
         onSuccess: () => {
@@ -138,7 +144,10 @@ export function AskChangeScreen() {
       <Segmented
         label={t("enrolment.askType")}
         value={type}
-        onChange={setType}
+        onChange={(next) => {
+          setType(next);
+          setPicked([]);
+        }}
         options={TYPES.map((value) => ({
           value,
           label: t(`enrolment.type.${value}` as MessageKey),
@@ -191,6 +200,7 @@ export function AskChangeScreen() {
                   accessibilityState={{ selected: on }}
                   onPress={() => {
                     setGrade(n);
+                    setPicked([]);
                     if (n < STREAM_FROM) setStream(null);
                   }}
                   className={cx(
@@ -203,25 +213,29 @@ export function AskChangeScreen() {
               );
             })}
           </View>
-          {grade >= STREAM_FROM ? <StreamPick value={stream} onChange={setStream} /> : null}
+          {grade >= STREAM_FROM ? <StreamPick value={stream} onChange={pickStream} /> : null}
         </View>
       ) : null}
 
-      {type === "change_stream" ? <StreamPick value={stream} onChange={setStream} /> : null}
+      {type === "change_stream" ? <StreamPick value={stream} onChange={pickStream} /> : null}
 
-      {type === "change_optionals" ? (
+      {targetChosen && asksOptionals ? (
         <View className="mt-5 gap-2">
-          <Text className="font-ui-semibold">{t("enrolment.askOptionals")}</Text>
+          <Text className="font-ui-semibold">
+            {t("enrolment.askOptionalsCount", { n: formatNumber(required) })}
+          </Text>
           {pool.isError ? (
             <StateView kind="error" onRetry={() => void pool.refetch()} />
           ) : (
             (pool.data?.optional ?? []).map((subject) => {
               const on = picked.includes(subject.id);
+              const full = !on && picked.length >= required;
               return (
                 <Pressable
                   key={subject.id}
                   accessibilityRole="checkbox"
-                  accessibilityState={{ checked: on }}
+                  accessibilityState={{ checked: on, disabled: full }}
+                  disabled={full}
                   onPress={() =>
                     setPicked((prev) =>
                       on ? prev.filter((id) => id !== subject.id) : [...prev, subject.id],

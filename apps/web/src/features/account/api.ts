@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tansta
 
 import { requireData } from "@/features/admin/api";
 import { api } from "@/lib/api";
+import { changedFields } from "@/lib/changed-fields";
 
 import type { MethodValues, ProfileValues } from "./schemas";
 
@@ -39,12 +40,15 @@ function refreshMe(queryClient: QueryClient): Promise<void> {
   return queryClient.invalidateQueries({ queryKey: accountKeys.me, exact: true });
 }
 
-export function useUpdateProfile() {
+export function useUpdateProfile(saved: ProfileValues) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (values: ProfileValues): Promise<User> => {
       const { data } = await api.PATCH("/api/v1/me", {
-        body: { name: values.name.trim(), locale: values.locale },
+        body: changedFields(
+          { name: values.name.trim(), locale: values.locale },
+          { name: saved.name.trim(), locale: saved.locale },
+        ),
       });
       return requireData(data);
     },

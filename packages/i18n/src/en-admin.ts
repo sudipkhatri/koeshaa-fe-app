@@ -772,35 +772,31 @@ export const enAdmin = {
     checkedBy: "Checked by",
     reference: "Reference",
     referenceHint: "Where the sign-off lives — a document, a sheet, a ticket.",
-    reviewFieldsNote:
-      "Neither field exists. Creating an item opens a review on the server and returns its id. The question is also saved against a school, which this board does not choose.",
+    checkedByRequired: "Enter who signed this off before saving.",
     whatSavingDoes: "What saving does",
     saveStepCreate: "Creates the question and returns its id.",
     saveStepRelease:
       "Attaches it to the subject's open release, v{version}, which is not published.",
     saveStepReview:
-      "Opens a review against that release. If your account signs off content, the server approves it; otherwise this screen approves it straight away.",
+      "Records who signed it off, so its review is already approved. Chapters, topics and ideas added here are signed off the same way.",
     saveStepPublishBefore: "Nothing reaches students until that version is published from the",
     saveStepPublishAfter: " screen.",
     saveStepOpen:
-      "The server opens a review on every create and there is no way to turn that off, so the uploader approves their own upload. The console does that as part of saving.",
+      "Nobody can approve their own upload, so every save needs the name of the person who checked it off the platform.",
     addTheQuestion: "Add the question",
     addToVersion: "Add to v{version}",
     placeRequired:
       "Add the subject, chapter, topic and idea first. A school on this account is required too.",
     questionAdded: "Added. Students will not see it until that version is published.",
-    reviewLeftOpen: "The question was created, but its review could not be closed.",
-    reviewLeftOpenLink: "Close it from Reviews left open on the Content page.",
-    openReviewsTitle: "Reviews left open",
+    openReviewsTitle: "Waiting for review",
     openReviewsBody:
-      "These items were saved, but closing their review did not finish. Close each one here to finish saving it.",
-    openReviewsNote:
-      "A review returns ids only, so the item's name and its version are not shown. Reviews that were sent but not approved are not listed.",
+      "These items were sent for review without a sign-off. Someone other than the person who added them approves each one; until then their version cannot be published.",
+    openReviewsNote: "A review returns ids only, so the item's name and its version are not shown.",
     openReviewsError: "Open reviews could not be loaded.",
     openReviewItem: "{kind} · {id}",
     openReviewRelease: "Release {id}",
     reviewOpen: "Open",
-    closeReview: "Close review",
+    approveReview: "Approve",
     numberRequired: "Enter a number from 1 to 99.",
     edits: "Edits",
     waitingCount: "{count} waiting",
@@ -817,7 +813,7 @@ export const enAdmin = {
     changeWaiting: "Waiting",
     changeApproved: "Approved",
     changeRejected: "Rejected",
-    changeApplied: "Applied at once",
+    changeDraft: "Draft",
     concept: "Concept",
     questionItem: "Question",
     editsFilterNote:
@@ -833,8 +829,6 @@ export const enAdmin = {
     rejectNote: "Note",
     seeIt: "See it",
     hideIt: "Hide",
-    appliedNote:
-      "This edit was on unpublished content, so the server applied it and opened no decision.",
     emptyEdits: "No edits",
     emptyEditsBody: "Edits that match these filters will show up here.",
     editsMissingTitle: "Drawn but not in the API",
@@ -859,6 +853,9 @@ export const enAdmin = {
     releaseCountsNote:
       "A release returns its version, notes and who published it — nothing about what it contains.",
     releaseNotes: "Notes",
+    publishBlocked: "These need a decision before this version can go out:",
+    publishBlockedItem: "{kind} {id}",
+    publishBlockedReview: "Go to changes",
     publishFinal:
       "Publishing can be undone. Unpublishing takes a reason and is recorded, so it is a deliberate act rather than a slip — but anyone who already downloaded the content keeps it until they next sync.",
     unpublish: "Unpublish",

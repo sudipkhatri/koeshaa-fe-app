@@ -17,10 +17,11 @@ function initialValues(user: User): ProfileValues {
 
 export function ProfileForm({ user }: { user: User }) {
   const { locale, translate, choose } = useMessages();
-  const update = useUpdateProfile();
+  const saved = initialValues(user);
+  const update = useUpdateProfile(saved);
   const form = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
-    defaultValues: initialValues(user),
+    defaultValues: saved,
   });
   const chosen = useWatch({ control: form.control, name: "locale" });
   const errors = form.formState.errors;

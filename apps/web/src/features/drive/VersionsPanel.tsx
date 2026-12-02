@@ -2,6 +2,7 @@
 
 import { StatusPill } from "@/components/ui/StatusPill";
 import { AdminButton } from "@/features/admin/admin-ui";
+import { flattenPages } from "@/features/admin/api";
 import { formatDay, formatWhen } from "@/features/admin/format";
 import { QueryGate } from "@/features/admin/QueryGate";
 import { useMessages } from "@/lib/locale";
@@ -12,7 +13,8 @@ import { ScanNote } from "./ScanNote";
 
 export function VersionsPanel({ node, onClose }: { node: DriveNode; onClose: () => void }) {
   const { locale, translate } = useMessages();
-  const versions = useVersions(node.id);
+  const versionsQuery = useVersions(node.id);
+  const versions = flattenPages(versionsQuery.data);
   const title = translate("drive.versionsNamed", { name: node.name });
 
   return (
@@ -28,14 +30,14 @@ export function VersionsPanel({ node, onClose }: { node: DriveNode; onClose: () 
       </div>
       <p className="text-caption text-admin-soft">{translate("drive.versionsNote")}</p>
       <QueryGate
-        query={versions}
-        isEmpty={versions.data?.length === 0}
+        query={versionsQuery}
+        isEmpty={versions.length === 0}
         emptyTitle="drive.emptyFolder"
         emptyMessage="drive.emptyFolderBody"
         inset
       >
         <ul className="flex flex-col">
-          {(versions.data ?? []).map((version) => (
+          {versions.map((version) => (
             <li
               key={version.id}
               className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-admin-rule py-2.5 last:border-b-0"
@@ -58,6 +60,16 @@ export function VersionsPanel({ node, onClose }: { node: DriveNode; onClose: () 
             </li>
           ))}
         </ul>
+        {versionsQuery.hasNextPage ? (
+          <AdminButton
+            tone="quiet"
+            size="sm"
+            pending={versionsQuery.isFetchingNextPage}
+            onClick={() => void versionsQuery.fetchNextPage()}
+          >
+            {translate("admin.loadMore")}
+          </AdminButton>
+        ) : null}
       </QueryGate>
     </section>
   );

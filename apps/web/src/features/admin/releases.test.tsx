@@ -199,6 +199,35 @@ describe("admin releases", () => {
     expect(screen.getAllByText(/API to be added/).length).toBeGreaterThan(0);
   });
 
+  it("lists the items that block a publish", async () => {
+    const chapter = "01J9Z8Y7X6W5V4T3S2R1Q0P9H1";
+    mockReleases();
+    server.use(
+      http.post(`${API}/api/v1/content/releases/${OPEN}/publish`, () =>
+        HttpResponse.json(
+          {
+            success: false,
+            error: {
+              code: "UNREVIEWED_ITEMS",
+              message: "Some items are not approved",
+              details: [{ field: `chapter:${chapter}`, code: "NOT_APPROVED", message: "chapter" }],
+            },
+          },
+          { status: 409 },
+        ),
+      ),
+    );
+    renderAdmin(<ReleasesScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: "Publish v8" }));
+    fireEvent.click(screen.getByRole("button", { name: "Publish it" }));
+    expect(await screen.findByText("Some items are not approved yet.")).toBeTruthy();
+    expect(screen.getByText(/These need a decision/)).toBeTruthy();
+    expect(screen.getByText(`Chapter ${chapter}`)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Go to changes" }).getAttribute("href")).toBe(
+      "/admin/content/changes",
+    );
+  });
+
   it("asks for a reason before unpublishing a published release", async () => {
     const bodies: unknown[] = [];
     mockReleases([liveRow, oldRow]);

@@ -157,7 +157,7 @@ export function useUpdateName() {
       if (api) await api.PATCH("/api/v1/me", { body: { name: trimmed } });
       queryClient.setQueryData<Profile>(keys.me, (me) => (me ? { ...me, name: trimmed } : me));
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.me }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.me, exact: true }),
   });
 }
 
@@ -261,7 +261,7 @@ export function useAddIdentifier() {
         },
       });
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.me }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.me, exact: true }),
   });
 }
 
@@ -281,7 +281,7 @@ export function useRemoveIdentifier() {
         );
       }
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.me }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.me, exact: true }),
   });
 }
 

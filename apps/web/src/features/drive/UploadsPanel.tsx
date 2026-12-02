@@ -10,10 +10,12 @@ import type { UploadItem } from "./useUploads";
 export function UploadsPanel({
   items,
   onResolve,
+  onRetry,
   onDismiss,
 }: {
   items: UploadItem[];
   onResolve: (item: UploadItem, choice: ConflictChoice | null) => void;
+  onRetry: (item: UploadItem) => void;
   onDismiss: (id: string) => void;
 }) {
   const { locale, translate } = useMessages();
@@ -78,6 +80,9 @@ export function UploadsPanel({
                       ),
                     })}
                   </p>
+                  <AdminButton size="sm" onClick={() => onRetry(item)}>
+                    {translate("ui.retry")}
+                  </AdminButton>
                   <AdminButton size="sm" tone="quiet" onClick={() => onDismiss(item.id)}>
                     {translate("drive.dismiss")}
                   </AdminButton>

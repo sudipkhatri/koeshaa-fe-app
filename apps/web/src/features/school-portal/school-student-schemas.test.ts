@@ -3,32 +3,51 @@ import { describe, expect, it } from "vitest";
 import { studentCreateBody, studentPatchBody } from "./school-student-schemas";
 
 describe("studentPatchBody", () => {
-  const base = {
+  const saved = {
     name: "Asha",
     gradeId: "01J9Z8Y7X6W5V4T3S2R1Q0P9G9",
     streamId: "",
     section: "A",
     parentPhone: "",
   };
+  const otherGrade = "01J9Z8Y7X6W5V4T3S2R1Q0P9G8";
 
-  it("omits stream_id when leave-as-is so an existing stream is not cleared", () => {
-    expect(studentPatchBody(base, { clearStream: false })).toEqual({
-      name: "Asha",
-      grade_level_id: base.gradeId,
-      section: "A",
-      parent_phone: null,
+  it("sends only the name when only the name changed, so no class move is attempted", () => {
+    expect(studentPatchBody({ ...saved, name: "Asha Rai " }, saved, { clearStream: true })).toEqual(
+      { name: "Asha Rai" },
+    );
+  });
+
+  it("sends nothing when nothing changed", () => {
+    expect(studentPatchBody(saved, saved, { clearStream: false })).toEqual({});
+  });
+
+  it("sends the grade with a null stream when the new grade has no streams", () => {
+    expect(
+      studentPatchBody({ ...saved, gradeId: otherGrade }, saved, { clearStream: true }),
+    ).toEqual({ grade_level_id: otherGrade, stream_id: null });
+  });
+
+  it("sends the grade with the picked stream", () => {
+    const streamId = "01J9Z8Y7X6W5V4T3S2R1Q0P9T1";
+    expect(studentPatchBody({ ...saved, streamId }, saved, { clearStream: false })).toEqual({
+      grade_level_id: saved.gradeId,
+      stream_id: streamId,
     });
   });
 
-  it("sends stream_id null when the grade has no streams", () => {
-    expect(studentPatchBody(base, { clearStream: true }).stream_id).toBeNull();
+  it("omits the stream when it is unknown so an existing stream is not cleared", () => {
+    expect(
+      studentPatchBody({ ...saved, gradeId: otherGrade }, saved, { clearStream: false }),
+    ).toEqual({ grade_level_id: otherGrade });
   });
 
-  it("sends stream_id when the user picks one", () => {
-    const streamId = "01J9Z8Y7X6W5V4T3S2R1Q0P9T1";
-    expect(studentPatchBody({ ...base, streamId }, { clearStream: false }).stream_id).toBe(
-      streamId,
-    );
+  it("normalises the parent phone and clears the section", () => {
+    expect(
+      studentPatchBody({ ...saved, parentPhone: "9800000044", section: " " }, saved, {
+        clearStream: false,
+      }),
+    ).toEqual({ parent_phone: "+9779800000044", section: null });
   });
 });
 

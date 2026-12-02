@@ -8,12 +8,13 @@ import { CloseAccount } from "./CloseAccount";
 import { DevicesPanel } from "./DevicesPanel";
 import { PasswordForm } from "./PasswordForm";
 
-/** The security page body; sign-out handlers come from the shell so it can clear its own state. */
+/** The security page body; session handlers come from the shell so it can clear its own state. */
 export function AccountSecurity({
-  onSignOut,
+  onClosed,
   onSignOutEverywhere,
 }: {
-  onSignOut: () => void;
+  /** The account is closed and every session already ended on the server. */
+  onClosed: () => void;
   onSignOutEverywhere: () => Promise<unknown>;
 }) {
   const me = useMe();
@@ -31,8 +32,8 @@ export function AccountSecurity({
             <PasswordForm />
             <DevicesPanel onSignOutEverywhere={onSignOutEverywhere} />
             <CloseAccount
-              hasEmail={data.user.identifiers.some((item) => item.kind === "email")}
-              onClosed={onSignOut}
+              canUseCode={data.user.identifiers.some((item) => item.kind !== "username")}
+              onClosed={onClosed}
             />
           </div>
           <div className="min-w-0 grow basis-70">

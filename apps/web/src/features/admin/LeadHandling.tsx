@@ -19,7 +19,13 @@ import { leadUpdateSchema, type LeadUpdateValues } from "./schemas";
 
 type SchoolLead = components["schemas"]["SchoolLeadRead"];
 type LeadStatus = components["schemas"]["LeadStatus"];
-const STATUSES: readonly LeadStatus[] = ["new", "contacted", "won", "lost"];
+/** The server's status machine; "won" only comes from creating the school from the lead. */
+const NEXT: Record<LeadStatus, readonly LeadStatus[]> = {
+  new: ["contacted", "lost"],
+  contacted: ["lost"],
+  won: [],
+  lost: [],
+};
 
 function useAssigneeChoices(
   assignedTo: string | null,
@@ -77,9 +83,9 @@ export function LeadHandling({ lead }: { lead: SchoolLead }) {
           {...form.register("status")}
           value={status}
         >
-          {STATUSES.map((status) => (
-            <option key={status} value={status}>
-              {translate(`admin.leadStatus.${status}`)}
+          {[lead.status, ...NEXT[lead.status]].map((option) => (
+            <option key={option} value={option}>
+              {translate(`admin.leadStatus.${option}`)}
             </option>
           ))}
         </ChoiceField>

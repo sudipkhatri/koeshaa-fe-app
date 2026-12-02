@@ -4,11 +4,12 @@ import { Pressable, View } from "react-native";
 
 import { Banner, Button, Header, Screen, StateView, Text } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
-import { useClassInfo, useStartEnrollment } from "@/features/enrollment/api";
+import { useClassInfo } from "@/features/enrollment/api";
+import { useStartEnrollment } from "@/features/enrollment/start-api";
 import { errorMessage, isNetworkError } from "@/lib/errors";
 import { useLocale } from "@/lib/locale";
 
-import { continueAfterDraft } from "./enrol-nav";
+import { continueAfterPick } from "./enrol-nav";
 
 const CLASSES = Array.from({ length: 12 }, (_, i) => i + 1);
 const STREAM_FROM = 11;
@@ -37,10 +38,7 @@ export function PickClassScreen() {
     if (cls >= STREAM_FROM) {
       return router.push({ pathname: "/onboarding/pick-stream", params: { grade: String(cls) } });
     }
-    start.mutate(
-      { grade: cls, stream: null },
-      { onSuccess: (draft) => continueAfterDraft(draft, { grade: cls, stream: null }) },
-    );
+    start.mutate({ grade: cls, stream: null }, { onSuccess: continueAfterPick });
   };
   return (
     <Screen

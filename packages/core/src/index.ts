@@ -6,7 +6,7 @@ export {
   normalisePhone,
   type IdentifierKind,
 } from "./identifiers";
-export type { DeviceIdentity, TokenStore, Tokens } from "./session";
+export { canRetryAfterRefresh, type DeviceIdentity, type TokenStore, type Tokens } from "./session";
 export {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,

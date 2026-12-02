@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/lib/api";
 
-import { LIST_STALE_MS, requireData } from "./api";
+import { collectAll, LIST_STALE_MS, refreshSubjectsAndPools, requireData } from "./api";
 import type { AvailabilityValues, SubjectEditValues, SubjectValues } from "./subject-schemas";
 
 type Subject = components["schemas"]["SubjectRead"];
@@ -19,8 +19,6 @@ interface Listed<T> {
   data: T[];
   meta?: { pagination?: Pagination };
 }
-
-const PAGE_CAP = 500;
 
 export const subjectKeys = {
   list: (grade: string, stream: string, includeRetired: boolean, limit: number, offset: number) =>
@@ -60,24 +58,12 @@ function subjectQuery(
 }
 
 async function collectSubjects(grade: string, stream: string): Promise<Subject[]> {
-  const found: Subject[] = [];
-  const limit = 100;
-  for (let offset = 0; offset < PAGE_CAP; offset += limit) {
+  return collectAll(async (limit, offset) => {
     const { data } = await api.GET("/api/v1/curriculum/subjects", {
       params: { query: subjectQuery(grade, stream, limit, offset, false) },
     });
-    const page = readPage<ListedSubject>(data);
-    found.push(...page.items);
-    if (found.length >= page.total || page.items.length < limit) break;
-  }
-  return found;
-}
-
-function refreshSubjects(queryClient: ReturnType<typeof useQueryClient>) {
-  return () => {
-    void queryClient.invalidateQueries({ queryKey: ["admin", "subjects", "list"] });
-    void queryClient.invalidateQueries({ queryKey: ["admin", "subjects", "catalog"] });
-  };
+    return readPage<ListedSubject>(data);
+  });
 }
 
 export function useSubjects(
@@ -148,7 +134,7 @@ export function useCreateSubject() {
       });
       return requireData(data);
     },
-    onSuccess: refreshSubjects(queryClient),
+    onSuccess: refreshSubjectsAndPools(queryClient),
   });
 }
 
@@ -165,7 +151,7 @@ export function useUpdateSubject(subjectId: string) {
       });
       return requireData(data);
     },
-    onSuccess: refreshSubjects(queryClient),
+    onSuccess: refreshSubjectsAndPools(queryClient),
   });
 }
 
@@ -178,7 +164,7 @@ export function useRetireSubject() {
       });
       return requireData(data);
     },
-    onSuccess: refreshSubjects(queryClient),
+    onSuccess: refreshSubjectsAndPools(queryClient),
   });
 }
 
@@ -191,7 +177,7 @@ export function useRestoreSubject() {
       });
       return requireData(data);
     },
-    onSuccess: refreshSubjects(queryClient),
+    onSuccess: refreshSubjectsAndPools(queryClient),
   });
 }
 
@@ -205,16 +191,13 @@ export function useSetAvailability(gradeId: string, subjectId: string) {
           params: { path: { grade_level_id: gradeId, subject_id: subjectId } },
           body: {
             status: values.status,
-            expected_on: values.expectedOn || null,
+            expected_on: values.status === "available" ? null : values.expectedOn || null,
           },
         },
       );
       return requireData(data);
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["admin", "subjects", "availability"] });
-      void queryClient.invalidateQueries({ queryKey: ["admin", "subjects", "list"] });
-    },
+    onSuccess: refreshSubjectsAndPools(queryClient),
   });
 }
 

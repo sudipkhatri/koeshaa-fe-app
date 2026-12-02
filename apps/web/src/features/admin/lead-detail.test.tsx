@@ -85,18 +85,21 @@ describe("admin school lead detail", () => {
     await waitFor(() =>
       expect(screen.queryByRole("button", { name: "Mark contacted" })).toBeNull(),
     );
-    expect(body).toEqual({ status: "contacted", assigned_to: STAFF_ID, organisation_id: null });
+    expect(body).toEqual({ status: "contacted" });
     expect(screen.getByText("Contacted, seats not agreed yet")).toBeTruthy();
     expect(screen.getByLabelText("Status").textContent).toBe("Contacted");
   });
 
-  it("creates the school once even when linking it has to be retried", async () => {
+  it("creates the school with the lead id, so the server links it in one step", async () => {
     const created: unknown[] = [];
-    const links: unknown[] = [];
-    serveLead(lead());
+    const patches: unknown[] = [];
+    let current = lead();
+    serveLead(current);
     server.use(
+      http.get(LEAD_URL, () => one(current)),
       http.post(`${API}/api/v1/organisations`, async ({ request }) => {
         created.push(await request.json());
+        current = lead({ status: "won", organisation_id: SCHOOL_ID });
         return one({
           id: SCHOOL_ID,
           name: "Himalaya Academy",
@@ -106,17 +109,12 @@ describe("admin school lead detail", () => {
         });
       }),
       http.patch(LEAD_URL, async ({ request }) => {
-        links.push(await request.json());
-        if (links.length === 1) {
-          return HttpResponse.json({ error: { code: "HTTP_500", message: "no" } }, { status: 500 });
-        }
-        return one(lead({ status: "won", organisation_id: SCHOOL_ID }));
+        patches.push(await request.json());
+        return one(current);
       }),
     );
     renderAdmin(<SchoolLeadScreen leadId={LEAD_ID} />);
     fireEvent.click(await screen.findByRole("button", { name: "Create the school" }));
-    expect(await screen.findByRole("alert")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Create the school" }));
     const open = await screen.findByRole("link", { name: "Open the school" });
     expect(open.getAttribute("href")).toBe(`/admin/organisations/${SCHOOL_ID}`);
     expect(created).toEqual([
@@ -125,10 +123,18 @@ describe("admin school lead detail", () => {
         kind: "school",
         contact_phone: "+9779800000044",
         vat_registered: false,
+        lead_id: LEAD_ID,
       },
     ]);
-    expect(links[1]).toEqual({ status: "won", assigned_to: null, organisation_id: SCHOOL_ID });
-    expect(screen.getByText("The school is created and linked to this lead.")).toBeTruthy();
+    expect(patches).toEqual([]);
+  });
+
+  it("offers only the statuses the lead can move to", async () => {
+    serveLead(lead());
+    renderAdmin(<SchoolLeadScreen leadId={LEAD_ID} />);
+    fireEvent.click(await screen.findByLabelText("Status"));
+    const options = within(await screen.findByRole("listbox")).getAllByRole("option");
+    expect(options.map((option) => option.textContent)).toEqual(["New", "Contacted", "Lost"]);
   });
 
   it("assigns a staff member by name", async () => {
@@ -148,7 +154,7 @@ describe("admin school lead detail", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByRole("status")).toBeTruthy();
-    expect(body).toEqual({ status: "new", assigned_to: STAFF_ID, organisation_id: null });
+    expect(body).toEqual({ assigned_to: STAFF_ID });
   });
 
   it("names the assignee when the staff list cannot be loaded", async () => {

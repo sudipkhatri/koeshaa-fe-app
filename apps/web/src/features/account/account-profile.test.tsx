@@ -50,6 +50,24 @@ describe("account profile", () => {
     expect(await screen.findByText("सेभ भयो")).toBeTruthy();
   });
 
+  it("sends only the language when only the language changed", async () => {
+    let body: unknown;
+    serveMe();
+    server.use(
+      http.patch(ME, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ success: true, data: { ...me().user, locale: "ne" } });
+      }),
+    );
+    renderAccount(<AccountProfile />);
+    await screen.findByLabelText("Name");
+    fireEvent.click(screen.getByLabelText("Language"));
+    fireEvent.click(await screen.findByRole("option", { name: "नेपाली" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(body).toEqual({ locale: "ne" }));
+  });
+
   it("asks for a name before saving", async () => {
     serveMe();
     renderAccount(<AccountProfile />);

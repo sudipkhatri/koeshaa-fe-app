@@ -2,27 +2,36 @@
 
 import type { components } from "@keoshaa/api-client";
 import Link from "next/link";
-import { useState } from "react";
 
 import { ChoiceField } from "@/components/ui/ChoiceField";
 import { useMessages } from "@/lib/locale";
 
-import { AdminButton, AdminTextInput, ApiNote } from "./admin-ui";
+import { AdminButton, AdminTextInput } from "./admin-ui";
 
 const FORM_ID = "add-question";
+const SIGNED_OFF_BY_MAX = 200;
+const SIGN_OFF_REFERENCE_MAX = 500;
 
 export function ReviewBox({
   schools,
   schoolId,
   onSchool,
+  checkedBy,
+  onCheckedBy,
+  reference,
+  onReference,
+  checkedByMissing,
 }: {
   schools: components["schemas"]["MySchoolRead"][];
   schoolId: string;
   onSchool: (schoolId: string) => void;
+  checkedBy: string;
+  onCheckedBy: (value: string) => void;
+  reference: string;
+  onReference: (value: string) => void;
+  checkedByMissing: boolean;
 }) {
   const { translate } = useMessages();
-  const [checkedBy, setCheckedBy] = useState("");
-  const [reference, setReference] = useState("");
   return (
     <section className="overflow-hidden rounded-xl border border-reward bg-admin-surface">
       <div className="bg-reward-tint px-5 py-4">
@@ -48,15 +57,18 @@ export function ReviewBox({
         <AdminTextInput
           label={translate("admin.checkedBy")}
           value={checkedBy}
-          onChange={(event) => setCheckedBy(event.target.value)}
+          maxLength={SIGNED_OFF_BY_MAX}
+          aria-required
+          error={checkedByMissing ? translate("admin.checkedByRequired") : undefined}
+          onChange={(event) => onCheckedBy(event.target.value)}
         />
         <AdminTextInput
           label={translate("admin.reference")}
           hint={translate("admin.referenceHint")}
           value={reference}
-          onChange={(event) => setReference(event.target.value)}
+          maxLength={SIGN_OFF_REFERENCE_MAX}
+          onChange={(event) => onReference(event.target.value)}
         />
-        <ApiNote what={translate("admin.reviewFieldsNote")} />
       </div>
     </section>
   );

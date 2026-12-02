@@ -219,6 +219,25 @@ describe("admin subjects", () => {
     await waitFor(() => expect(body).toEqual({ status: "available", expected_on: null }));
   });
 
+  it("drops a typed expected date when the subject is available", async () => {
+    let body: unknown;
+    mockSubjects();
+    server.use(
+      http.put(`${API}/api/v1/curriculum/availability/${GRADE_11}/${CHE}`, async ({ request }) => {
+        body = await request.json();
+        return listed([]);
+      }),
+    );
+    renderAdmin(<SubjectsScreen />);
+    const change = await screen.findAllByRole("button", { name: "Change" });
+    fireEvent.click(change[1]!);
+    await screen.findByRole("heading", { name: "Ready for students — Chemistry" });
+    fireEvent.change(screen.getByLabelText("Expected"), { target: { value: "2027-04-01" } });
+    fireEvent.click(screen.getByRole("radio", { name: "Available" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(body).toEqual({ status: "available", expected_on: null }));
+  });
+
   it("asks before creating a subject, and keeps the typed name when offline", async () => {
     let body: unknown;
     mockSubjects();
