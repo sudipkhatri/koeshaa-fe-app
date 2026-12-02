@@ -156,6 +156,18 @@ export function useRemovePoolItem(versionId: string) {
   });
 }
 
+export function useDeletePoolDraft(versionId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (): Promise<void> => {
+      await api.DELETE("/api/v1/curriculum/pool-versions/{version_id}", {
+        params: { path: { version_id: versionId } },
+      });
+    },
+    onSuccess: refreshPools(queryClient),
+  });
+}
+
 export function usePublishPool(versionId: string) {
   const queryClient = useQueryClient();
   return useMutation({

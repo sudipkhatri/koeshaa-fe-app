@@ -1,5 +1,7 @@
 "use client";
 
+import { usePageView } from "@/lib/page-views";
+
 import type { components } from "@keoshaa/api-client";
 
 import { useMessages } from "@/lib/locale";
@@ -38,6 +40,7 @@ export function AccessHomeScreen() {
 }
 
 export function AccessScreen({ userId }: { userId: string }) {
+  usePageView("admin.account.access", "user", userId);
   const { translate } = useMessages();
   const user = useAdminUser(userId);
   const access = useUserAccess(userId);

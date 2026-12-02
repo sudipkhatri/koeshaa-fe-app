@@ -15,7 +15,8 @@ export type AdminHref =
   | "/admin/settings"
   | "/admin/webhooks"
   | "/admin/deliveries"
-  | "/admin/site-pages";
+  | "/admin/site-pages"
+  | "/admin/drive";
 
 export interface NavItem {
   href: AdminHref;
@@ -59,6 +60,7 @@ export const NAV_GROUPS: readonly { label: MessageKey; items: readonly NavItem[]
       { href: "/admin/webhooks", label: "admin.webhooks", icon: "webhooks" },
       { href: "/admin/deliveries", label: "admin.deliveries", icon: "deliveries" },
       { href: "/admin/site-pages", label: "admin.sitePages", icon: "sitePages" },
+      { href: "/admin/drive", label: "admin.drive", icon: "drive" },
     ],
   },
 ];

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
+import { AccountMenuItems } from "@/features/account";
 import { AccountSignOutMenu } from "@/features/session/AccountSignOutMenu";
 import { useDismissibleMenu } from "@/features/session/useDismissibleMenu";
 import { useMessages } from "@/lib/locale";
@@ -13,7 +14,7 @@ import { SchoolIcon, type SchoolIconName } from "./SchoolIcons";
 import { ApiTag } from "./school-ui";
 import { useMe, useMySchools, type MySchool } from "./school-api";
 
-type NavHref = "" | "/students" | "/import" | "/progress" | "/people" | "/details";
+type NavHref = "" | "/students" | "/import" | "/progress" | "/people" | "/details" | "/drive";
 
 const MAIN: readonly { href: NavHref; label: MessageKey; icon: SchoolIconName; count?: boolean }[] =
   [
@@ -26,6 +27,7 @@ const MAIN: readonly { href: NavHref; label: MessageKey; icon: SchoolIconName; c
 const SCHOOL: readonly { href: NavHref; label: MessageKey; icon: SchoolIconName }[] = [
   { href: "/people", label: "school.people", icon: "people" },
   { href: "/details", label: "school.details", icon: "details" },
+  { href: "/drive", label: "school.drive", icon: "drive" },
 ];
 
 function initials(name: string): string {
@@ -118,15 +120,17 @@ export function SchoolNav({
           <li key={item.href}>{link(item)}</li>
         ))}
       </ul>
-      <AccountFooter onSignOut={onSignOut} onSignOutEverywhere={onSignOutEverywhere} />
+      <AccountFooter base={base} onSignOut={onSignOut} onSignOutEverywhere={onSignOutEverywhere} />
     </nav>
   );
 }
 
 function AccountFooter({
+  base,
   onSignOut,
   onSignOutEverywhere,
 }: {
+  base: string;
   onSignOut: () => void;
   onSignOutEverywhere: () => Promise<unknown>;
 }) {
@@ -138,7 +142,11 @@ function AccountFooter({
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const itemRef = useRef<HTMLAnchorElement>(null);
   useDismissibleMenu(open, close, rootRef, triggerRef);
+  useEffect(() => {
+    if (open) itemRef.current?.focus();
+  }, [open]);
 
   return (
     <div ref={rootRef} className="relative mt-auto border-t border-admin-rule pt-4">
@@ -168,8 +176,9 @@ function AccountFooter({
           id={menuId}
           role="menu"
           aria-label={translate("school.accountOptions")}
-          className="absolute bottom-0 left-full z-40 ml-3 w-56 rounded-xl border border-admin-border bg-admin-surface p-1 shadow-card"
+          className="absolute bottom-0 left-full z-40 ml-3 w-64 rounded-xl border border-admin-border bg-admin-surface p-1 shadow-card"
         >
+          <AccountMenuItems base={`${base}/account`} firstItemRef={itemRef} onNavigate={close} />
           <AccountSignOutMenu onSignOut={onSignOut} onSignOutEverywhere={onSignOutEverywhere} />
         </div>
       ) : null}

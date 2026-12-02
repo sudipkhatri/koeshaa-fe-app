@@ -8,6 +8,8 @@ import { useMessages } from "@/lib/locale";
 
 import { useGuardianships } from "./account-detail-api";
 import { accountFamilyColumns, type FamilyRow } from "./account-family-columns";
+import { AdminButton } from "./admin-ui";
+import { LinkParentForm } from "./LinkParentForm";
 import { QueryGate } from "./QueryGate";
 
 const emptyFamily: FamilyRow[] = [];
@@ -17,6 +19,7 @@ export function AccountFamily({ userId }: { userId: string }) {
   const links = useGuardianships(userId);
   const rows = links.data ?? emptyFamily;
   const [sorting, setSorting] = useState<SortingState>([]);
+  const [linking, setLinking] = useState(false);
 
   const columns = useMemo(
     () => accountFamilyColumns({ locale, translate, userId }),
@@ -36,10 +39,18 @@ export function AccountFamily({ userId }: { userId: string }) {
 
   return (
     <section className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
-      <div className="border-b border-admin-rule px-6 py-4">
-        <h2 className="text-body font-semibold">{translate("admin.family")}</h2>
-        <p className="text-caption text-admin-soft">{translate("admin.familyNote")}</p>
+      <div className="flex flex-wrap items-center gap-3 border-b border-admin-rule px-6 py-4">
+        <span className="min-w-0 grow">
+          <h2 className="text-body font-semibold">{translate("admin.family")}</h2>
+          <p className="text-caption text-admin-soft">{translate("admin.familyNote")}</p>
+        </span>
+        {linking ? null : (
+          <AdminButton tone="quiet" size="sm" onClick={() => setLinking(true)}>
+            {translate("admin.linkParent")}
+          </AdminButton>
+        )}
       </div>
+      {linking ? <LinkParentForm userId={userId} onDone={() => setLinking(false)} /> : null}
       <QueryGate
         query={links}
         isEmpty={rows.length === 0}

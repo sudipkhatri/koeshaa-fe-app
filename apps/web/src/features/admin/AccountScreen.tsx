@@ -1,5 +1,7 @@
 "use client";
 
+import { usePageView } from "@/lib/page-views";
+
 import type { components } from "@keoshaa/api-client";
 
 import { useMessages } from "@/lib/locale";
@@ -27,6 +29,7 @@ const statusTone: Record<User["status"], PillTone> = {
 };
 
 export function AccountScreen({ userId }: { userId: string }) {
+  usePageView("admin.account", "user", userId);
   const { translate } = useMessages();
   const user = useAdminUser(userId);
   const account = user.data;

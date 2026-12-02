@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
+import { AccountMenuItems } from "@/features/account";
 import { AccountSignOutMenu } from "@/features/session/AccountSignOutMenu";
 import { useDismissibleMenu } from "@/features/session/useDismissibleMenu";
 import { useMessages } from "@/lib/locale";
@@ -30,7 +31,7 @@ export function AdminAccount({
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const itemRef = useRef<HTMLButtonElement>(null);
+  const itemRef = useRef<HTMLAnchorElement>(null);
   useDismissibleMenu(open, close, rootRef, triggerRef);
   useEffect(() => {
     if (open) itemRef.current?.focus();
@@ -74,13 +75,10 @@ export function AdminAccount({
           id={menuId}
           role="menu"
           aria-label={translate("admin.accountOptions")}
-          className="absolute bottom-0 left-full z-40 ml-3 w-56 rounded-xl border border-admin-border bg-admin-surface p-1 shadow-card"
+          className="absolute bottom-0 left-full z-40 ml-3 w-64 rounded-xl border border-admin-border bg-admin-surface p-1 shadow-card"
         >
-          <AccountSignOutMenu
-            firstItemRef={itemRef}
-            onSignOut={onSignOut}
-            onSignOutEverywhere={onSignOutEverywhere}
-          />
+          <AccountMenuItems base="/admin/account" firstItemRef={itemRef} onNavigate={close} />
+          <AccountSignOutMenu onSignOut={onSignOut} onSignOutEverywhere={onSignOutEverywhere} />
         </div>
       ) : null}
     </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { usePageView } from "@/lib/page-views";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ApiError } from "@keoshaa/core";
 import type { components } from "@keoshaa/api-client";
@@ -40,6 +42,7 @@ const SECTIONS: readonly { id: SectionId; label: MessageKey }[] = [
 ];
 
 export function OrganisationScreen({ organisationId }: { organisationId: string }) {
+  usePageView("admin.organisation", "organisation", organisationId);
   const valid = organisationIdSchema.safeParse(organisationId).success;
   const organisation = useOrganisation(organisationId, valid);
   const { translate } = useMessages();

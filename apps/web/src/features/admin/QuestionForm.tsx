@@ -3,6 +3,7 @@
 import { NetworkError } from "@keoshaa/core";
 import type { MessageKey } from "@keoshaa/i18n";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useId, useState, type TextareaHTMLAttributes } from "react";
 import { useForm } from "react-hook-form";
 
@@ -13,6 +14,7 @@ import { useMessages } from "@/lib/locale";
 import { AdminTextInput, ApiNote, FieldLabel } from "./admin-ui";
 import { useCreateQuestion } from "./content-new-api";
 import { questionSchema, type QuestionValues } from "./content-new-schemas";
+import { OPEN_REVIEWS_ID } from "./OpenReviewsPanel";
 import { StatusPill } from "@/components/ui/StatusPill";
 
 const FORM_ID = "add-question";
@@ -225,7 +227,12 @@ export function QuestionForm({
       ) : null}
       {saved === "closed" ? <p className="mt-3">{translate("admin.questionAdded")}</p> : null}
       {saved === "open" ? (
-        <p className="mt-3 text-on-reward-tint">{translate("admin.reviewLeftOpen")}</p>
+        <p className="mt-3 text-on-reward-tint">
+          {translate("admin.reviewLeftOpen")}{" "}
+          <Link href={`/admin/content#${OPEN_REVIEWS_ID}`} className="font-semibold text-primary">
+            {translate("admin.reviewLeftOpenLink")}
+          </Link>
+        </p>
       ) : null}
     </form>
   );

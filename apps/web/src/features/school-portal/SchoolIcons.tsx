@@ -35,6 +35,12 @@ const paths = {
       <path d="M8 16.5v-4h4v4" />
     </>
   ),
+  drive: (
+    <path
+      d="M3 6.5A1.5 1.5 0 0 1 4.5 5h3.2l1.6 1.8h6.2A1.5 1.5 0 0 1 17 8.3v6.2a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 14.5Z"
+      strokeLinejoin="round"
+    />
+  ),
 } as const;
 
 export type SchoolIconName = keyof typeof paths;

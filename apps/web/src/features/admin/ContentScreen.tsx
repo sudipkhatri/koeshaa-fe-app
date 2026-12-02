@@ -14,6 +14,7 @@ import { AdminPage } from "./AdminPage";
 import { contentColumns, type CourseRow } from "./content-columns";
 import { useCourses, useWaitingEdits } from "./content-api";
 import { useContentTableStore } from "./content-table-store";
+import { OpenReviewsPanel } from "./OpenReviewsPanel";
 import { useAcademicYears, useGradeLevels } from "./curriculum-api";
 import { QueryGate } from "./QueryGate";
 import { useSubjectDirectory } from "./subjects-api";
@@ -58,6 +59,7 @@ export function ContentScreen() {
         emptyTitle="admin.emptyYears"
         emptyMessage="admin.emptyYearsBody"
       >
+        <OpenReviewsPanel />
         <YearFilter years={years.data ?? []} yearId={yearId} onYear={setYearChoice} />
         <CourseTable yearId={yearId} />
         <section className="flex flex-col gap-2 rounded-xl border border-admin-border bg-admin-surface px-5 py-4">

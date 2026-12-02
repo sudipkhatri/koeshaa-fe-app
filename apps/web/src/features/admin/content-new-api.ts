@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 
 import { requireData } from "./api";
 import { contentKeys } from "./content-api";
+import { closeReview, refreshOpenReviews } from "./content-reviews-api";
 
 type Created = components["schemas"]["CreatedRead"];
 
@@ -15,18 +16,9 @@ export interface CreatedItem {
   reviewClosed: boolean;
 }
 
-async function closeReview(reviewId: string): Promise<void> {
-  await api.POST("/api/v1/content/reviews/{review_id}/submit", {
-    params: { path: { review_id: reviewId } },
-  });
-  await api.POST("/api/v1/content/reviews/{review_id}/decision", {
-    params: { path: { review_id: reviewId } },
-    body: { decision: "approved" },
-  });
-}
-
 async function finish(body: { data: Created } | undefined): Promise<CreatedItem> {
   const created = requireData(body);
+  if (created.signed_off) return { created, reviewClosed: true };
   try {
     await closeReview(created.review_id);
     return { created, reviewClosed: true };
@@ -35,42 +27,57 @@ async function finish(body: { data: Created } | undefined): Promise<CreatedItem>
   }
 }
 
+function useSettleReview() {
+  const queryClient = useQueryClient();
+  return (result: CreatedItem) => {
+    if (!result.reviewClosed) refreshOpenReviews(queryClient);
+  };
+}
+
 export function useCreateChapter() {
   const queryClient = useQueryClient();
+  const settle = useSettleReview();
   return useMutation({
     mutationFn: async (body: components["schemas"]["ChapterCreate"]) => {
       const { data } = await api.POST("/api/v1/content/chapters", { body });
       return finish(data);
     },
-    onSuccess: (_result, body) => {
+    onSuccess: (result, body) => {
+      settle(result);
       void queryClient.invalidateQueries({ queryKey: contentKeys.releases(body.subject_id) });
     },
   });
 }
 
 export function useCreateTopic() {
+  const settle = useSettleReview();
   return useMutation({
     mutationFn: async (body: components["schemas"]["TopicCreate"]) => {
       const { data } = await api.POST("/api/v1/content/topics", { body });
       return finish(data);
     },
+    onSuccess: settle,
   });
 }
 
 export function useCreateIdea() {
+  const settle = useSettleReview();
   return useMutation({
     mutationFn: async (body: components["schemas"]["ConceptCreate"]) => {
       const { data } = await api.POST("/api/v1/content/concepts", { body });
       return finish(data);
     },
+    onSuccess: settle,
   });
 }
 
 export function useCreateQuestion() {
+  const settle = useSettleReview();
   return useMutation({
     mutationFn: async (body: components["schemas"]["QuestionCreate"]) => {
       const { data } = await api.POST("/api/v1/content/questions", { body });
       return finish(data);
     },
+    onSuccess: settle,
   });
 }

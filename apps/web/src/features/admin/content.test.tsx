@@ -25,6 +25,7 @@ function listed(data: unknown[], total = data.length) {
 
 function mockContent() {
   server.use(
+    http.get(`${API}/api/v1/content/reviews`, () => listed([])),
     http.get(`${API}/api/v1/curriculum/academic-years`, () =>
       listed([
         {
@@ -158,6 +159,29 @@ describe("admin content", () => {
     expect(change?.getAttribute("href")).toBe("/admin/releases");
     expect(change?.className).not.toContain("underline");
     expect(screen.getByText(/API to be added/)).toBeTruthy();
+  });
+
+  it("shows reviews left open above the courses", async () => {
+    mockContent();
+    server.use(
+      http.get(`${API}/api/v1/content/reviews`, () =>
+        listed([
+          {
+            id: "01J9Z8Y7X6W5V4T3S2R1Q0P9V1",
+            content_release_id: DRAFT,
+            entity_type: "chapter",
+            entity_id: "01J9Z8Y7X6W5V4T3S2R1Q0P9H1",
+            status: "draft",
+            reviewer_id: null,
+            notes: null,
+            decided_at: null,
+          },
+        ]),
+      ),
+    );
+    renderAdmin(<ContentScreen />);
+    expect(await screen.findByRole("region", { name: /Reviews left open/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Close review" })).toBeTruthy();
   });
 
   it("shows an empty year", async () => {

@@ -13,6 +13,7 @@ import { StatusPill } from "@/components/ui/StatusPill";
 import { formatDay } from "./format";
 import {
   poolChange,
+  useDeletePoolDraft,
   usePublishPool,
   usePutPoolItem,
   useRemovePoolItem,
@@ -50,10 +51,12 @@ export function PoolEditor({
   const put = usePutPoolItem(draft.id);
   const remove = useRemovePoolItem(draft.id);
   const publish = usePublishPool(draft.id);
+  const discard = useDeletePoolDraft(draft.id);
   const [adding, setAdding] = useState("");
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<"publish" | "delete" | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
-  const busy = update.isPending || put.isPending || remove.isPending || publish.isPending;
+  const busy =
+    update.isPending || put.isPending || remove.isPending || publish.isPending || discard.isPending;
   const taken = new Set(draft.items.map((item) => item.subject_id));
   const spare = subjects.filter((subject) => !taken.has(subject.id));
   const change = poolChange(draft, live);
@@ -85,7 +88,7 @@ export function PoolEditor({
             {translate("admin.draftStarted", { date: formatDay(draft.created_at, locale) })}
           </span>
         </span>
-        {confirming ? (
+        {confirming === "publish" ? (
           <span className="flex flex-col items-end gap-2">
             <span className="text-caption text-admin-soft">
               {translate("admin.publishConfirm", {
@@ -102,15 +105,39 @@ export function PoolEditor({
               >
                 {translate("admin.publishIt")}
               </AdminButton>
-              <AdminButton tone="quiet" size="sm" onClick={() => setConfirming(false)}>
+              <AdminButton tone="quiet" size="sm" onClick={() => setConfirming(null)}>
+                {translate("admin.cancel")}
+              </AdminButton>
+            </span>
+          </span>
+        ) : confirming === "delete" ? (
+          <span className="flex flex-col items-end gap-2">
+            <span className="text-caption text-admin-soft">
+              {translate("admin.deleteDraftConfirm", { version: String(draft.version), label })}
+            </span>
+            <span className="flex flex-wrap justify-end gap-2">
+              <AdminButton
+                tone="danger"
+                size="sm"
+                pending={discard.isPending}
+                onClick={() => void run(() => discard.mutateAsync())}
+              >
+                {translate("admin.deleteIt")}
+              </AdminButton>
+              <AdminButton tone="quiet" size="sm" onClick={() => setConfirming(null)}>
                 {translate("admin.cancel")}
               </AdminButton>
             </span>
           </span>
         ) : (
-          <AdminButton onClick={() => setConfirming(true)}>
-            {translate("admin.publishVersion", { version: String(draft.version) })}
-          </AdminButton>
+          <span className="flex flex-wrap gap-2">
+            <AdminButton tone="dangerQuiet" disabled={busy} onClick={() => setConfirming("delete")}>
+              {translate("admin.deleteDraft")}
+            </AdminButton>
+            <AdminButton disabled={busy} onClick={() => setConfirming("publish")}>
+              {translate("admin.publishVersion", { version: String(draft.version) })}
+            </AdminButton>
+          </span>
         )}
       </div>
       <PoolList

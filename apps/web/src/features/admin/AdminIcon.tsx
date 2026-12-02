@@ -75,6 +75,12 @@ const paths = {
       <path d="M7.5 7h5M7.5 10h5M7.5 13h3" />
     </>
   ),
+  drive: (
+    <path
+      d="M3 6.5A1.5 1.5 0 0 1 4.5 5h3.2l1.6 1.8h6.2A1.5 1.5 0 0 1 17 8.3v6.2a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 14.5Z"
+      strokeLinejoin="round"
+    />
+  ),
   collapse: (
     <>
       <path d="M11.5 5 6.5 10l5 5" strokeLinecap="round" strokeLinejoin="round" />

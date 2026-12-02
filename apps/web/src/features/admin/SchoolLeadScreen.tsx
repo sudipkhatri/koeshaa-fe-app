@@ -1,5 +1,7 @@
 "use client";
 
+import { usePageView } from "@/lib/page-views";
+
 import type { components } from "@keoshaa/api-client";
 import { ApiError } from "@keoshaa/core";
 
@@ -21,6 +23,7 @@ import { leadIdSchema } from "./schemas";
 type SchoolLead = components["schemas"]["SchoolLeadRead"];
 
 export function SchoolLeadScreen({ leadId }: { leadId: string }) {
+  usePageView("admin.school_lead", "school_lead", leadId);
   const valid = leadIdSchema.safeParse(leadId).success;
   const lead = useSchoolLead(leadId, valid);
   const { translate } = useMessages();

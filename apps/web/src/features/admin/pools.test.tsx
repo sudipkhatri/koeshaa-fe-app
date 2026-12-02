@@ -124,6 +124,52 @@ describe("admin subject pools", () => {
     await waitFor(() => expect(published).toBe(1));
   });
 
+  it("deletes the draft only after the confirmation", async () => {
+    let deleted = 0;
+    let versions: unknown[] = [draft, live];
+    mockPools();
+    server.use(
+      http.get(`${API}/api/v1/curriculum/pool-versions`, () => listed(versions)),
+      http.delete(`${API}/api/v1/curriculum/pool-versions/${DRAFT}`, () => {
+        deleted += 1;
+        versions = [live];
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    renderAdmin(<PoolScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: "Delete draft" }));
+    expect(deleted).toBe(0);
+    expect(
+      screen.getByText(
+        "Delete the v3 draft for Class 11 · Science? Its subjects and pick count are lost. The live version does not change.",
+      ),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("button", { name: "Publish v3" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete draft" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete it" }));
+    await waitFor(() => expect(deleted).toBe(1));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Delete draft" })).toBeNull());
+  });
+
+  it("keeps the draft and says why when it cannot be deleted", async () => {
+    mockPools();
+    server.use(
+      http.delete(`${API}/api/v1/curriculum/pool-versions/${DRAFT}`, () =>
+        HttpResponse.json(
+          { success: false, error: { code: "FORBIDDEN", message: "not for display" } },
+          { status: 403 },
+        ),
+      ),
+    );
+    renderAdmin(<PoolScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: "Delete draft" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete it" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("You cannot do this.");
+    expect(screen.getByRole("heading", { name: /v3/ })).toBeTruthy();
+  });
+
   it("moves a subject to optional and can add one that is not in the draft", async () => {
     const bodies: unknown[] = [];
     mockPools();

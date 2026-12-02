@@ -15,6 +15,8 @@ import { LIST_STALE_MS, requireData } from "./api";
 import { endViewSessionLocally, getViewSession, startViewSession } from "./view-session";
 
 type User = components["schemas"]["UserRead"];
+type IdentifierKind = components["schemas"]["IdentifierKind"];
+export type Relationship = components["schemas"]["Relationship"];
 
 const detailKey = (userId: string) => ["admin", "accounts", "detail", userId] as const;
 
@@ -224,6 +226,38 @@ export function useRecordConsent(userId: string) {
           version: values.version.trim(),
           ...(values.givenBy ? { given_by: values.givenBy } : {}),
         },
+      });
+      return requireData(data);
+    },
+    onSuccess: refresh,
+  });
+}
+
+/** Finds one account by an exact identifier; null when nobody has it. */
+export function useFindAccount(identifier: { kind: IdentifierKind; value: string } | null) {
+  return useQuery({
+    queryKey: ["admin", "accounts", "find", identifier?.kind, identifier?.value] as const,
+    enabled: identifier !== null,
+    staleTime: LIST_STALE_MS,
+    queryFn: async (): Promise<User | null> => {
+      if (!identifier) return null;
+      const { data } = await api.GET("/api/v1/users", {
+        params: {
+          query: { identifier_kind: identifier.kind, identifier: identifier.value, limit: 1 },
+        },
+      });
+      return requireData(data)[0] ?? null;
+    },
+  });
+}
+
+export function useLinkParent(userId: string) {
+  const refresh = useRefresh(userId, [["admin", "accounts", "guardians", userId]]);
+  return useMutation({
+    mutationFn: async (input: { parentId: string; relationship: Relationship }) => {
+      const { data } = await api.POST("/api/v1/users/{user_id}/guardianships", {
+        params: { path: { user_id: userId } },
+        body: { parent_id: input.parentId, relationship: input.relationship },
       });
       return requireData(data);
     },

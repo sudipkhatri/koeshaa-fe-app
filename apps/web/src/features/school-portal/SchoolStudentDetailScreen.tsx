@@ -1,5 +1,7 @@
 "use client";
 
+import { usePageView } from "@/lib/page-views";
+
 import type { components } from "@keoshaa/api-client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -34,6 +36,7 @@ export function SchoolStudentDetailScreen({
   organisationId: string;
   userId: string;
 }) {
+  usePageView("school.student", "user", userId);
   const { locale, translate } = useMessages();
   const router = useRouter();
   const validId = organisationIdSchema.safeParse(userId).success;

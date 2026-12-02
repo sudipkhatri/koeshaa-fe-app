@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -97,6 +97,17 @@ describe("admin account", () => {
     });
     expect(access.getAttribute("href")).toBe(`/admin/accounts/${LEAD_ID}/access`);
     expect(access.className).toContain("underline");
+  });
+
+  it("opens and closes the link-a-parent form from Family", async () => {
+    mockAccount();
+    renderAdmin(<AccountScreen userId={LEAD_ID} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Link a parent" }));
+    const input = screen.getByLabelText("Parent's phone, email or username");
+    const form = input.closest("form") as HTMLFormElement;
+    fireEvent.click(within(form).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByLabelText("Parent's phone, email or username")).toBeNull();
+    expect(screen.getByRole("button", { name: "Link a parent" })).toBeTruthy();
   });
 
   it("saves the name", async () => {

@@ -17,7 +17,7 @@ export interface CoursePage {
   total: number;
 }
 
-function readPage<T>(body: { data: T[]; meta?: { pagination?: Pagination } } | undefined): {
+export function readPage<T>(body: { data: T[]; meta?: { pagination?: Pagination } } | undefined): {
   items: T[];
   total: number;
 } {
