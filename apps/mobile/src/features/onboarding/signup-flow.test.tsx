@@ -110,8 +110,12 @@ describe("consents and registration", () => {
   it("registers with the consent versions and opens the success step", async () => {
     let body: Record<string, unknown> = {};
     server.use(
-      http.get(`${API}/api/v1/site-pages/:slug`, () =>
-        HttpResponse.json(errorBody("PAGE_NOT_FOUND"), { status: 404 }),
+      http.get(`${API}/api/v1/public/consent-versions`, () =>
+        HttpResponse.json({
+          success: true,
+          data: { terms_version: "2026-11", privacy_version: "2026-12" },
+          meta: {},
+        }),
       ),
       http.post(`${API}/api/v1/auth/register/student`, async ({ request }) => {
         body = (await request.json()) as Record<string, unknown>;
@@ -127,16 +131,42 @@ describe("consents and registration", () => {
     );
     await agree();
     await waitFor(() => expect(routerMock.replace).toHaveBeenCalledWith("/onboarding/success"));
-    expect(body.consents).toEqual({ terms_version: "2026-10", privacy_version: "2026-10" });
+    expect(body.consents).toEqual({ terms_version: "2026-11", privacy_version: "2026-12" });
     expect(body.identifier).toBe("+9779812345678");
     expect(body.name).toBe("Sita");
+  });
+
+  it("does not register with a guessed version when the versions cannot be read", async () => {
+    let registered = false;
+    server.use(
+      http.get(`${API}/api/v1/public/consent-versions`, () => HttpResponse.error()),
+      http.post(`${API}/api/v1/auth/register/student`, () => {
+        registered = true;
+        return HttpResponse.json({ success: true, data: tokensBody("a1", "r1").data, meta: {} });
+      }),
+    );
+    await renderWithProviders(
+      <WithAccount>
+        <ConsentsScreen />
+      </WithAccount>,
+      undefined,
+      core(),
+    );
+    await agree();
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(registered).toBe(false);
+    expect(routerMock.replace).not.toHaveBeenCalledWith("/onboarding/success");
   });
 
   it("registers a parent without a birthday", async () => {
     let body: Record<string, unknown> = {};
     server.use(
-      http.get(`${API}/api/v1/site-pages/:slug`, () =>
-        HttpResponse.json(errorBody("PAGE_NOT_FOUND"), { status: 404 }),
+      http.get(`${API}/api/v1/public/consent-versions`, () =>
+        HttpResponse.json({
+          success: true,
+          data: { terms_version: "2026-11", privacy_version: "2026-12" },
+          meta: {},
+        }),
       ),
       http.post(`${API}/api/v1/auth/register/parent`, async ({ request }) => {
         body = (await request.json()) as Record<string, unknown>;
@@ -162,8 +192,12 @@ describe("consents and registration", () => {
 
   it("shows an expired code with a way to get a new one", async () => {
     server.use(
-      http.get(`${API}/api/v1/site-pages/:slug`, () =>
-        HttpResponse.json(errorBody("PAGE_NOT_FOUND"), { status: 404 }),
+      http.get(`${API}/api/v1/public/consent-versions`, () =>
+        HttpResponse.json({
+          success: true,
+          data: { terms_version: "2026-11", privacy_version: "2026-12" },
+          meta: {},
+        }),
       ),
       http.post(`${API}/api/v1/auth/register/student`, () =>
         HttpResponse.json(errorBody("INVALID_CODE"), { status: 400 }),

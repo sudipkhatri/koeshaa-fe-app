@@ -1,12 +1,18 @@
 import { Tabs } from "expo-router";
 
 import { TabIcon, useTabBarOptions } from "@/components/ui";
+import { useUnreadCount } from "@/features/alerts/api";
+import { unreadBadge } from "@/features/alerts/badge";
 import { useProfile } from "@/features/me/api";
 import { useLocale } from "@/lib/locale";
+import { useTheme } from "@/lib/theme";
 
 export default function TabsLayout() {
-  const { t } = useLocale();
+  const { t, formatNumber } = useLocale();
+  const { colors } = useTheme();
   const options = useTabBarOptions();
+  const unread = useUnreadCount().data ?? 0;
+  const badge = unreadBadge(unread, formatNumber);
   const profile = useProfile();
   const isParent = profile.data?.role === "parent";
 
@@ -45,6 +51,10 @@ export default function TabsLayout() {
         name="alerts"
         options={{
           title: t("tabs.alerts"),
+          tabBarBadge: badge,
+          tabBarBadgeStyle: { backgroundColor: colors.primary, color: colors.onPrimary },
+          tabBarAccessibilityLabel:
+            unread > 0 ? t("tabs.alertsUnread", { n: formatNumber(unread) }) : t("tabs.alerts"),
           tabBarIcon: ({ color, focused }) => (
             <TabIcon name="bell" color={String(color)} focused={focused} />
           ),

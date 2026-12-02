@@ -36,9 +36,8 @@ function assignArt(subjects: readonly ClassSubject[]): SubjectId[] {
 }
 
 /**
- * Subjects come from the student's enrollment. Chapter names come from the free slice.
- * The backend has no lesson body yet, so opening a real chapter says lessons are coming soon.
- * Demo chapters exist only in mock mode.
+ * Subjects come from the student's enrollment. Chapter rows on a subject screen come from
+ * `/me/subjects/{id}/chapters`. Home's free band still uses the catalog free-slice.
  */
 export function toSubjects(subjects: readonly ClassSubject[]): Subject[] {
   const art = assignArt(subjects);
@@ -47,6 +46,7 @@ export function toSubjects(subjects: readonly ClassSubject[]): Subject[] {
     const demo = getDemoSubject(id);
     return {
       id: s.code,
+      subjectId: s.id,
       art: id,
       name: { en: s.name, ne: demo?.name.ne ?? s.name },
       chapters: [],
@@ -74,12 +74,16 @@ function freeChapters(slice: readonly FreeSliceSubject[]): Map<string, Chapter[]
         index,
         chapterId: chapter.chapter_id,
         name: { en: chapter.name, ne: chapter.name },
+        locked: false,
       })),
     ]),
   );
 }
 
-function withFreeChapters(subjects: Subject[], slice: readonly FreeSliceSubject[]): Subject[] {
+export function withFreeChapters(
+  subjects: Subject[],
+  slice: readonly FreeSliceSubject[],
+): Subject[] {
   const chapters = freeChapters(slice);
   return subjects.map((subject) => {
     const next = chapters.get(subject.id);
@@ -94,7 +98,6 @@ export function useFreeSlice(grade: number, stream: string | null, enabled: bool
   return useQuery({
     queryKey: keys.freeSlice(gradeCode, stream),
     enabled: enabled && api !== null && grade > 0,
-    // Chapter names change rarely; reading them on every visit would waste mobile data.
     staleTime: 5 * 60_000,
     queryFn: async () => {
       if (!api) return [];
@@ -107,6 +110,23 @@ export function useFreeSlice(grade: number, stream: string | null, enabled: bool
 }
 
 export function useSubjects(): SubjectsState {
+  const mocks = isMockMode();
+  const classInfo = useClassInfo();
+  const subjects = mocks ? getDemoSubjects() : toSubjects(classInfo.data?.subjects ?? []);
+  return {
+    subjects,
+    isPending: classInfo.isPending,
+    isError: classInfo.isError,
+    error: classInfo.error,
+    refetch: () => {
+      void classInfo.refetch();
+    },
+    hasClass: mocks || classInfo.data != null,
+  };
+}
+
+/** Enrollment subjects with free-slice chapter names for the Home free band. */
+export function useSubjectsWithFreeSlice(): SubjectsState {
   const mocks = isMockMode();
   const classInfo = useClassInfo();
   const grade = classInfo.data?.grade ?? 0;

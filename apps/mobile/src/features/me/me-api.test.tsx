@@ -1,7 +1,16 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { http, HttpResponse } from "msw";
 
-import { API, errorBody, memoryTokenStore, testCore, tokensBody } from "@/test/api";
+import {
+  API,
+  currentAcademicYearHandler,
+  enrollmentsHandler,
+  errorBody,
+  gradeLevelsHandler,
+  memoryTokenStore,
+  testCore,
+  tokensBody,
+} from "@/test/api";
 import { renderWithProviders } from "@/test/render";
 import { routerMock } from "@/test/router-mock";
 import { server } from "@/test/server";
@@ -20,6 +29,9 @@ beforeAll(() => {
 beforeEach(() =>
   server.use(
     http.post(`${API}/api/v1/auth/refresh`, () => HttpResponse.json(tokensBody("a2", "refresh-2"))),
+    currentAcademicYearHandler(),
+    gradeLevelsHandler(),
+    enrollmentsHandler(),
   ),
 );
 afterEach(() => {
@@ -188,7 +200,19 @@ describe("Sign out of all devices", () => {
   const meBody = {
     success: true,
     data: {
-      user: tokensBody("a", "r").data.user,
+      user: {
+        ...tokensBody("a", "r").data.user,
+        identifiers: [
+          {
+            id: "01J9Z8Y7X6W5V4T3S2R1Q0P9N1",
+            kind: "phone",
+            value: "+9779800000002",
+            verified_at: "2026-01-01T00:00:00Z",
+          },
+        ],
+      },
+      account_type: "student",
+      mfa_enabled: false,
       second_device_notice: false,
       missing_consents: [],
     },
@@ -196,8 +220,8 @@ describe("Sign out of all devices", () => {
   };
 
   async function signOutEverywhere() {
-    server.use(http.get(`${API}/api/v1/me`, () => HttpResponse.json(meBody)));
     server.use(
+      http.get(`${API}/api/v1/me`, () => HttpResponse.json(meBody)),
       http.get(`${API}/api/v1/me/devices`, () =>
         HttpResponse.json({ success: true, data: [], meta: {} }),
       ),

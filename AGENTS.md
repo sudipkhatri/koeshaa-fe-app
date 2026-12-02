@@ -6,12 +6,12 @@ TypeScript monorepo for the Keoshaa frontends. The backend is a separate repo (`
 
 npm workspaces · Turborepo · TypeScript 6 (strict) · React 19
 Web: Next.js 16 (App Router, Turbopack) · Tailwind v4 · Vitest + Testing Library
-Mobile: Expo SDK 57 · React Native 0.86 · Expo Router · Jest (`jest-expo`) + React Native Testing Library
+Mobile: Expo SDK 58 · React Native 0.88 · Expo Router · Jest (`jest-expo`) + React Native Testing Library
 Shared: generated API client (`openapi-typescript` + `openapi-fetch`) · zod · Prettier · ESLint · Husky
 
 ## Commands
 
-- Install: `npm install` (Node 24, see `.nvmrc`)
+- Install: `npm install` (Node ≥24.3, see `.nvmrc`)
 - Web dev server: `npm run dev:web`
 - Mobile dev server: `npm run dev:mobile` (Expo; press `a` for Android)
 - Verify (format check + typecheck + lint + test + build): `npm run verify`

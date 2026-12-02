@@ -8,7 +8,10 @@
     },
     "noUncheckedIndexedAccess": true,
     "types": ["jest", "node"],
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    // NativeWind className merging still targets the pre-0.87 RN types. Opt out of the
+    // Strict TypeScript API until NativeWind ships compatible declarations (SDK 58 docs).
+    "customConditions": ["react-native", "react-native-legacy-deep-imports"]
   },
   "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts", "nativewind-env.d.ts"]
 }

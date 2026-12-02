@@ -142,17 +142,10 @@ describe("Add child", () => {
   it("posts child fields and consents", async () => {
     let body: Record<string, unknown> = {};
     server.use(
-      http.get(`${API}/api/v1/site-pages/terms`, () =>
+      http.get(`${API}/api/v1/public/consent-versions`, () =>
         HttpResponse.json({
           success: true,
-          data: { title: "T", body: "b", version: "2026-10", slug: "terms" },
-          meta: {},
-        }),
-      ),
-      http.get(`${API}/api/v1/site-pages/privacy`, () =>
-        HttpResponse.json({
-          success: true,
-          data: { title: "P", body: "b", version: "2026-10", slug: "privacy" },
+          data: { terms_version: "2026-11", privacy_version: "2026-12" },
           meta: {},
         }),
       ),
@@ -195,7 +188,7 @@ describe("Add child", () => {
         username: "asha.shrestha",
         password: "Himal-2083",
       },
-      consents: { terms_version: "2026-10", privacy_version: "2026-10" },
+      consents: { terms_version: "2026-11", privacy_version: "2026-12" },
     });
     await waitFor(() =>
       expect(routerMock.replace).toHaveBeenCalledWith({

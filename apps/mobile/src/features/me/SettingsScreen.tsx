@@ -1,12 +1,17 @@
+import type { Locale, MessageKey } from "@keoshaa/i18n";
 import { View } from "react-native";
-import { useState } from "react";
 
-import { Group, GroupRow, Header, Screen, Segmented, Text, Toggle } from "@/components/ui";
+import { Banner, Group, GroupRow, Header, Screen, Segmented, Text, Toggle } from "@/components/ui";
+import { errorMessage } from "@/lib/errors";
+import { useLocale } from "@/lib/locale";
 import { themePreferences } from "@/lib/preferences";
 import type { ThemePreference } from "@/lib/preferences";
-import { useLocale } from "@/lib/locale";
 import { useTheme } from "@/lib/theme";
-import type { Locale, MessageKey } from "@keoshaa/i18n";
+import { useToast } from "@/lib/toast";
+
+import { useProfile } from "./api";
+import { NotificationPrefs } from "./NotificationPrefs";
+import { useSaveDataSaver, useSaveLocale } from "./settings-api";
 
 const themeLabel: Record<ThemePreference, MessageKey> = {
   system: "settings.themeSystem",
@@ -15,14 +20,17 @@ const themeLabel: Record<ThemePreference, MessageKey> = {
 };
 
 export function SettingsScreen() {
-  const { t, locale, setLocale } = useLocale();
+  const { t, locale, setLocale, formatClock } = useLocale();
   const { preference, setPreference } = useTheme();
-  const [notify, setNotify] = useState({ reminders: true, chapters: true, parent: false });
-  const rows = [
-    ["reminders", "prefs.reminders"],
-    ["chapters", "prefs.newChapters"],
-    ["parent", "prefs.parentUpdates"],
-  ] as const;
+  const toast = useToast();
+  const profile = useProfile();
+  const saveLocale = useSaveLocale();
+  const dataSaver = useSaveDataSaver();
+
+  const changeLocale = (next: Locale) => {
+    setLocale(next);
+    saveLocale.mutate(next, { onError: () => toast(t("settings.languageNotSaved")) });
+  };
 
   return (
     <Screen scroll edges={["top"]}>
@@ -32,12 +40,14 @@ export function SettingsScreen() {
         <Segmented<Locale>
           label={t("settings.language")}
           value={locale}
-          onChange={setLocale}
+          onChange={changeLocale}
           options={[
             { value: "en", label: t("prefs.english") },
             { value: "ne", label: t("prefs.nepali") },
           ]}
         />
+        <Text variant="caption">{t("settings.languageNote")}</Text>
+
         <Text className="mt-4 font-ui-semibold">{t("settings.theme")}</Text>
         <Segmented<ThemePreference>
           label={t("settings.theme")}
@@ -45,23 +55,36 @@ export function SettingsScreen() {
           onChange={setPreference}
           options={themePreferences.map((value) => ({ value, label: t(themeLabel[value]) }))}
         />
-        <Text className="mt-4 font-ui-semibold">{t("prefs.notifications")}</Text>
-        <Group>
-          {rows.map(([key, label], i) => (
-            <GroupRow
-              key={key}
-              first={i === 0}
-              title={t(label)}
-              trailing={
-                <Toggle
-                  accessibilityLabel={t(label)}
-                  value={notify[key]}
-                  onValueChange={(value) => setNotify({ ...notify, [key]: value })}
-                />
-              }
-            />
-          ))}
-        </Group>
+
+        {profile.data ? (
+          <View className="mt-4">
+            <Group>
+              <GroupRow
+                first
+                title={t("settings.dataSaver")}
+                subtitle={t("settings.dataSaverBody")}
+                trailing={
+                  <Toggle
+                    accessibilityLabel={t("settings.dataSaver")}
+                    value={profile.data.dataSaver}
+                    onValueChange={(value) => dataSaver.mutate(value)}
+                  />
+                }
+              />
+            </Group>
+          </View>
+        ) : null}
+        {dataSaver.error ? (
+          <Banner tone="danger">
+            {t("settings.dataSaverNotSaved", {
+              reason: errorMessage(dataSaver.error, t, formatClock),
+            })}
+          </Banner>
+        ) : null}
+
+        <View className="mt-4">
+          <NotificationPrefs />
+        </View>
       </View>
     </Screen>
   );

@@ -9,6 +9,9 @@ export const enSchool = {
     thisSchool: "This school",
     people: "People",
     details: "School details",
+    drive: "Drive",
+    driveNote:
+      "A school's own drive needs its own endpoints. The Drive API serves only the platform drive and has no way to choose a school, so this page waits for the backend.",
     accountOptions: "Account options",
     schoolAdmin: "School admin",
     pickerTitle: "Your schools",

@@ -1,6 +1,6 @@
 # Expo (apps/mobile)
 
-Expo SDK 57, React Native 0.86, Expo Router, New Architecture. **Before writing mobile code, read the matching versioned docs** (`https://docs.expo.dev/versions/v57.0.0/`, index at `https://docs.expo.dev/llms.txt`); Expo changes APIs every SDK (see `apps/mobile/AGENTS.md`). For example, `Stack` is no longer exported from the template's old paths, and React Native Testing Library 14 has an async `render`.
+Expo SDK 58, React Native 0.88, Expo Router, New Architecture. **Before writing mobile code, read the matching versioned docs** (`https://docs.expo.dev/versions/v58.0.0/`, index at `https://docs.expo.dev/llms.txt`); Expo changes APIs every SDK (see `apps/mobile/AGENTS.md`). For example, `Stack` is no longer exported from the template's old paths, and React Native Testing Library 14 has an async `render`. Until NativeWind ships Strict TypeScript API declarations, mobile `tsconfig.json` keeps `customConditions` including `react-native-legacy-deep-imports` (SDK 58 opt-out).
 
 ## Dependencies
 

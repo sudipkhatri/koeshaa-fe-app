@@ -1,3 +1,4 @@
+import type { components } from "@keoshaa/api-client";
 import { router } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
@@ -25,26 +26,41 @@ import { UnlockSheet } from "./components/UnlockSheet";
 import { localized } from "./locale";
 import { FREE_CHAPTERS, LESSONS_PER_CHAPTER } from "./mock";
 import { chapterRef, chapterStatus, subjectPercent } from "./progress";
+import { chaptersFromIndex, useSubjectChapters } from "./study-api";
+import type { Chapter, Subject } from "./types";
+
+type ChapterIndexItem = components["schemas"]["ChapterIndexItem"];
 
 export function SubjectScreen({ id }: { id: string | string[] | undefined }) {
   const { t, locale, formatNumber } = useLocale();
   const { colors } = useTheme();
   const [sheetOpen, setSheetOpen] = useState(false);
   const parsed = routeParam(subjectIdSchema).safeParse(id);
-  const { subject, ...state } = useSubject(parsed.success ? parsed.data : null);
-  if (!subject) return <SubjectMissing state={state} />;
+  const { subject: base, ...state } = useSubject(parsed.success ? parsed.data : null);
+  const chaptersQuery = useSubjectChapters(base?.subjectId, Boolean(base?.subjectId));
+  const subject = mergeSubjectChapters(base, chaptersQuery.data?.chapters);
+  const chapterState: SubjectsState = {
+    ...state,
+    isPending: state.isPending || chaptersQuery.isPending,
+    isError: state.isError || chaptersQuery.isError,
+    error: chaptersQuery.error ?? state.error,
+    refetch: () => {
+      state.refetch();
+      void chaptersQuery.refetch();
+    },
+  };
+
+  if (!subject) return <SubjectMissing state={chapterState} />;
   if (subject.chapters.length === 0) {
     return (
       <Screen edges={["top"]}>
         <Header title={localized(subject.name, locale)} />
-        <ChapterListState state={state} />
+        <ChapterListState state={chapterState} pendingChapters={chaptersQuery.isPending} />
       </Screen>
     );
   }
   const percent = subjectPercent(subject);
-  const freeCount = subject.chapters.some((chapter) => chapter.chapterId)
-    ? subject.chapters.length
-    : FREE_CHAPTERS;
+  const freeCount = subject.chapters.filter((chapter) => chapter.locked !== true).length;
 
   return (
     <Screen edges={["top"]} className="px-0 pt-0">
@@ -70,7 +86,7 @@ export function SubjectScreen({ id }: { id: string | string[] | undefined }) {
               })}
             </Text>
             <Text variant="caption" className="text-on-subject">
-              {t("learn.freeStart", { n: formatNumber(freeCount) })}
+              {t("learn.freeStart", { n: formatNumber(freeCount || FREE_CHAPTERS) })}
             </Text>
           </View>
           <ProgressRing
@@ -87,15 +103,15 @@ export function SubjectScreen({ id }: { id: string | string[] | undefined }) {
         {subject.chapters.map((chapter) => {
           const status = chapterStatus(subject, chapter.index);
           const locked = status === "locked";
+          const ringPercent =
+            status === "inProgress" && (chapter.ideasTotal ?? 0) > 0
+              ? Math.round(((chapter.learnt ?? 0) / (chapter.ideasTotal ?? 1)) * 100)
+              : subject.currentPercent;
           return (
             <ListRow
               key={chapter.chapterId ?? chapter.index}
               title={localized(chapter.name, locale)}
-              subtitle={
-                chapter.chapterId
-                  ? undefined
-                  : t("learn.lessons", { n: formatNumber(LESSONS_PER_CHAPTER) })
-              }
+              subtitle={chapterSubtitle(chapter, t, formatNumber)}
               leading={
                 <View
                   className={cx(
@@ -116,7 +132,7 @@ export function SubjectScreen({ id }: { id: string | string[] | undefined }) {
               badge={
                 <StatusBadge
                   status={status}
-                  percent={subject.currentPercent}
+                  percent={ringPercent}
                   ringColor={colors.subject[subject.art]}
                 />
               }
@@ -138,9 +154,59 @@ export function SubjectScreen({ id }: { id: string | string[] | undefined }) {
   );
 }
 
-function ChapterListState({ state }: { state: SubjectsState }) {
+function mergeSubjectChapters(
+  subject: Subject | undefined,
+  items: ChapterIndexItem[] | undefined,
+): Subject | undefined {
+  if (!subject) return undefined;
+  if (!items) return subject;
+  const mapped = chaptersFromIndex(items);
+  return {
+    ...subject,
+    chapters: mapped.chapters,
+    doneCount: mapped.doneCount,
+    currentPercent: mapped.currentPercent,
+  };
+}
+
+function chapterSubtitle(
+  chapter: Chapter,
+  t: ReturnType<typeof useLocale>["t"],
+  formatNumber: ReturnType<typeof useLocale>["formatNumber"],
+): string | undefined {
+  if (chapter.ideasTotal != null) {
+    if ((chapter.learnt ?? 0) >= chapter.ideasTotal && chapter.ideasTotal > 0) {
+      return t("learn.allIdeasLearnt", { n: formatNumber(chapter.ideasTotal) });
+    }
+    if ((chapter.learnt ?? 0) > 0) {
+      return t("learn.ideasProgress", {
+        learnt: formatNumber(chapter.learnt ?? 0),
+        total: formatNumber(chapter.ideasTotal),
+        due: formatNumber(chapter.dueToday ?? 0),
+      });
+    }
+    return t("learn.ideasNotStarted", {
+      total: formatNumber(chapter.ideasTotal),
+      videos: formatNumber(chapter.videoCount ?? 0),
+    });
+  }
+  if (chapter.chapterId) return undefined;
+  return t("learn.lessons", { n: formatNumber(LESSONS_PER_CHAPTER) });
+}
+
+function ChapterListState({
+  state,
+  pendingChapters,
+}: {
+  state: SubjectsState;
+  pendingChapters: boolean;
+}) {
   const { t } = useLocale();
-  const kind = useQueryStateKind({ ...state, hasData: false });
+  const kind = useQueryStateKind({
+    ...state,
+    isPending: state.isPending || pendingChapters,
+    hasData: false,
+  });
   if (kind === "loading" || kind === "error" || kind === "offline") {
     return <StateView kind={kind} onRetry={state.refetch} />;
   }

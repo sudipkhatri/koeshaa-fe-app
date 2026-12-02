@@ -69,6 +69,7 @@ export function useAlerts() {
     queryKey: keys.notifications,
     initialPageParam: null as string | null,
     staleTime: 15_000,
+    refetchOnWindowFocus: true,
     queryFn: async ({ pageParam }) => {
       if (!api) {
         return { items: MOCK_ALERTS, nextCursor: null as string | null };
@@ -93,6 +94,7 @@ export function useUnreadCount() {
   return useQuery({
     queryKey: keys.unreadCount,
     staleTime: 15_000,
+    refetchOnWindowFocus: true,
     queryFn: async () => {
       if (!api) return MOCK_ALERTS.filter((a) => !a.readAt).length;
       const { data } = await api.GET("/api/v1/notifications/unread-count");

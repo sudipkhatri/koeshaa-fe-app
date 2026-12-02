@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 
 import {
-  Banner,
   Chip,
   Icon,
   LinkButton,
@@ -17,9 +16,9 @@ import {
 import { cardShadow } from "@/components/ui/Card";
 import { SubjectsGate } from "@/features/learn/components/SubjectsGate";
 import { useClassInfo } from "@/features/enrollment/api";
-import { useSubjects } from "@/features/learn/api";
-import { useDevices, useDismissSecondDevice, useProfile } from "@/features/me/api";
-import { ClassPill, MAX_DEVICES } from "@/features/session";
+import { useSubjectsWithFreeSlice } from "@/features/learn/api";
+import { useProfile } from "@/features/me/api";
+import { ClassPill } from "@/features/session";
 import { SubjectCard } from "@/features/learn/components/SubjectGrid";
 import { StatusBadge } from "@/features/learn/components/StatusBadge";
 import { SubjectSquare } from "@/features/learn/components/SubjectSquare";
@@ -33,8 +32,11 @@ import { ParentHomeScreen } from "@/features/parent";
 
 import { ContinueHero } from "./components/ContinueHero";
 import { DailyGoal } from "./components/DailyGoal";
+import { PromptNudge } from "./components/PromptNudge";
+import { TodayShell } from "./components/TodayShell";
 import { DevSheet } from "./DevSheet";
 import { FIRST_LOAD_MS, STREAK_DAYS } from "./mock";
+import { useOpenPrompts } from "./prompts-api";
 
 /** Developer shortcut states (long-press the avatar in a dev build). */
 type ForcedState = "loading" | "offline" | null;
@@ -61,9 +63,8 @@ export function HomeScreen() {
   const { t, locale, formatNumber } = useLocale();
   const { scheme, setPreference, colors } = useTheme();
   const profile = useProfile();
-  const devices = useDevices();
-  const dismissNotice = useDismissSecondDevice();
-  const subjectsState = useSubjects();
+  const prompts = useOpenPrompts(profile.data?.role !== "parent");
+  const subjectsState = useSubjectsWithFreeSlice();
   const classInfo = useClassInfo();
   const [forced, setForced] = useState<ForcedState>(null);
   const [devOpen, setDevOpen] = useState(false);
@@ -71,9 +72,11 @@ export function HomeScreen() {
   const profileKind = useQueryStateKind({ ...profile, hasData: !!profile.data });
   const subjectsKind = useQueryStateKind({ ...subjectsState, hasData: subjectsState.hasClass });
   const kind = forced ?? profileKind ?? subjectsKind;
+  const openPrompt = prompts.data?.[0];
   const retry = () => {
     setForced(null);
     void profile.refetch();
+    void prompts.refetch();
     subjectsState.refetch();
   };
 
@@ -137,27 +140,20 @@ export function HomeScreen() {
             ) : null}
           </View>
 
-          {profile.data?.secondDeviceNotice ? (
-            <Banner icon="phone" onDismiss={() => dismissNotice.mutate()} className="mb-4">
-              {t("home.deviceNotice", {
-                used: formatNumber(devices.data?.length ?? 2),
-                max: formatNumber(MAX_DEVICES),
-              })}{" "}
-              <LinkButton
-                small
-                title={t("home.manageDevices")}
-                onPress={() => router.push("/me/devices")}
-                className="min-h-8 px-0"
-              />
-            </Banner>
-          ) : null}
+          {openPrompt ? <PromptNudge prompt={openPrompt} /> : null}
 
           <SubjectsGate state={subjectsState}>
             {(subjects) => {
               const current = subjects.find((s) => s.currentPercent > 0) ?? subjects[0];
               return (
                 <>
-                  {current ? <ContinueHero subject={current} /> : null}
+                  {isMockMode() ? (
+                    current ? (
+                      <ContinueHero subject={current} />
+                    ) : null
+                  ) : (
+                    <TodayShell />
+                  )}
 
                   <View className="mb-3 mt-6 flex-row items-center justify-between">
                     <Text variant="section" accessibilityRole="header">

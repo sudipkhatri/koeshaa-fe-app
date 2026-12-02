@@ -1,6 +1,8 @@
+import { enAccount } from "./en-account";
 import { enAdmin } from "./en-admin";
 import { enApp } from "./en-app";
 import { enAuth } from "./en-auth";
+import { enDrive } from "./en-drive";
 import { enSchool } from "./en-school";
 
 export const en = {
@@ -8,6 +10,8 @@ export const en = {
   ...enAuth,
   ...enAdmin,
   ...enSchool,
+  ...enAccount,
+  ...enDrive,
   app: {
     name: "Keoshaa",
     tagline: "Learn, revise and play, class by class.",
@@ -236,6 +240,12 @@ export const en = {
     themeSystem: "System",
     themeLight: "Light",
     themeDark: "Dark",
+    languageNote: "Questions written only in one language stay in that language.",
+    languageNotSaved: "This phone switched, but your account did not. Try again later.",
+    dataSaver: "Data saver",
+    dataSaverBody:
+      "Smaller pictures and no video unless you ask. A chapter costs a few megabytes instead of tens.",
+    dataSaverNotSaved: "Data saver did not change. {reason}",
   },
   kit: {
     title: "Component kit",

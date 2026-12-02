@@ -13,6 +13,9 @@ export const neSchool: Widen<typeof enSchool> = {
     thisSchool: "यो विद्यालय",
     people: "मानिसहरू",
     details: "विद्यालय विवरण",
+    drive: "ड्राइभ",
+    driveNote:
+      "विद्यालयको आफ्नै ड्राइभका लागि छुट्टै endpoint चाहिन्छ। Drive API ले प्लेटफर्मको ड्राइभ मात्र दिन्छ र विद्यालय छान्ने बाटो छैन, त्यसैले यो पृष्ठ ब्याकइन्डको प्रतीक्षामा छ।",
     accountOptions: "खाता विकल्प",
     schoolAdmin: "विद्यालय प्रशासन",
     pickerTitle: "तपाईंका विद्यालय",

@@ -8,6 +8,7 @@ apps/mobile/ios
 apps/mobile/android
 packages/api-client/openapi.json
 packages/api-client/src/schema.ts
+keoshaa-new-api-design
 package-lock.json
 apps/web/src/app/tokens.generated.css
 apps/mobile/global.css

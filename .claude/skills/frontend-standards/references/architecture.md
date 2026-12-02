@@ -30,13 +30,24 @@ src/
 - Route files only compose: read params, render a feature component. No data fetching logic, no business rules.
 - A feature owns its API hooks, components and tests. Another feature uses it through its public `index.ts`, never deep imports.
 - Generic components in `components/` know nothing about features or the API.
-- Each app keeps a small set of building blocks in `components/ui/` that every screen is made from: `Screen`, `Text`, `Button`, `Card`, `ListRow`, `Chip`, `TextField`, `Sheet` and `StateView` (loading, empty, error, no connection). This is the minimum set; add more when a pattern repeats. Screens use these instead of raw elements and styles. Each one is small, typed and styled only through token classes (`styling.md`).
+- Each app keeps a small set of building blocks in `components/ui/` that every screen is made from: `Screen`, `Text`, `Button`, `Card`, `ListRow`, `Chip`, `TextField`, `Sheet` and `StateView` (loading, empty, error, no connection). On web, also shared table chrome (`DataTableShell`, TanStack-backed `DataTable`, `TablePager`, `StatusPill`) and leaf motion helpers. This is the minimum set; add more when a pattern repeats. Screens use these instead of raw elements and styles. Each one is small, typed and styled only through token classes (`styling.md`).
 - `lib/` is wiring only; no business rules.
+
+### Web UI layers
+
+```
+components/ui/     primitives + composed patterns (no feature imports, no API calls)
+features/<name>/   screens, column defs, Zustand stores, *-api.ts
+app/               thin routes
+```
+
+Dependency direction: `app` → `features` → `components/ui` → packages. Features never deep-import another feature’s internals; use that feature’s `index.ts` or move shared UI into `components/ui`.
 
 ## Abstractions
 
 - Extract a shared component or hook after the second real use, not before.
 - Move code to `packages/` only when both apps use it.
 - Prefer composition (children, render props, hooks) over configuration-heavy components.
-- Keep it plain: no generic base-component factories, no wrapper per third-party component "just in case", no state library beyond TanStack Query and the one session provider, no styling library beyond Tailwind/NativeWind.
+- Keep it plain: no generic base-component factories, no wrapper per third-party component "just in case".
+- **Allowed client stack (web):** TanStack Query (server), React Hook Form + zod (forms), Zustand (domain client UI), TanStack Table (headless tables), `motion` (leaf animations), session provider (auth). No Redux, no AG Grid, no styling library beyond Tailwind/NativeWind unless an ADR says otherwise.
 - Do not add a feature the specs have not confirmed (`AGENTS.md`).

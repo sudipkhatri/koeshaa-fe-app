@@ -15,9 +15,6 @@ export interface LegalPage {
   version: string;
 }
 
-/** The backend's configured version until staff publish a page (sign-in guide: consents). */
-export const FALLBACK_CONSENT_VERSION = "2026-10";
-
 async function loadPage(
   api: ApiClient,
   slug: LegalSlug,
@@ -48,14 +45,10 @@ export function useLegalPage(slug: LegalSlug, enabled = true) {
   });
 }
 
-/** The versions to send with sign-up: the newest published English pages, else the configured ones. */
+/** The versions people must agree to, as the server enforces them on sign-up. */
 export async function currentConsentVersions(api: ApiClient) {
-  const [terms, privacy] = await Promise.all([
-    loadPage(api, "terms", "en"),
-    loadPage(api, "privacy", "en"),
-  ]);
-  return {
-    termsVersion: terms?.version ?? FALLBACK_CONSENT_VERSION,
-    privacyVersion: privacy?.version ?? FALLBACK_CONSENT_VERSION,
-  };
+  const { data } = await api.GET("/api/v1/public/consent-versions");
+  const versions = data?.data;
+  if (!versions) throw new Error("Empty consent versions response");
+  return { termsVersion: versions.terms_version, privacyVersion: versions.privacy_version };
 }

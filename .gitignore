@@ -9,8 +9,13 @@ dist/
 .env*.local
 .claude/settings.local.json
 project/
+keoshaa-ne
+
 
 # apps keep their own ignores (apps/web/.gitignore, apps/mobile/.gitignore)
 
 # HTML design prototypes (shared as artifacts, not shipped)
 prototype/
+keoshaa-new-api-design
+.env
+

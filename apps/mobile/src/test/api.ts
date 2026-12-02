@@ -120,6 +120,7 @@ export function tokensBody(access: string, refresh: string, name = "Aarav") {
       source: "self",
       locale: "en",
       mfa_required: false,
+      must_change_password: false,
       under_13: false,
       identifiers: [],
       created_at: "2026-01-01T00:00:00Z",

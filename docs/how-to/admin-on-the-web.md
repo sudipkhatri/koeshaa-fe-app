@@ -17,7 +17,43 @@ The area calls every admin endpoint the API currently publishes:
 | Deliveries      | `GET /api/v1/notifications/admin/deliveries`                                                                                                                                    |
 | Site pages      | `POST /api/v1/admin/site-pages`                                                                                                                                                 |
 | Content edits   | `GET /api/v1/content/changes`, `GET /api/v1/content/changes/{change_id}` (See it), `POST …/decision`                                                                            |
+| Open reviews    | `GET /api/v1/content/reviews?status=draft`, `POST /api/v1/content/reviews/{review_id}/submit` then `POST …/decision` (`approved`)                                               |
+| Subject pools   | Draft **Delete draft** (after confirmation): `DELETE /api/v1/curriculum/pool-versions/{version_id}`                                                                             |
+| Account family  | **Link a parent**: find by phone, email or username (`GET /api/v1/users?identifier_kind=…&identifier=…`), then `POST /api/v1/users/{user_id}/guardianships`                     |
 | Session         | Sign-in cookie restore; account menu **Sign out** (`POST /api/v1/auth/sign-out`) and **Sign out of all devices** (`POST /api/v1/auth/sign-out-everywhere`)                      |
+| My account      | `/admin/account`, `/admin/account/security`, `/admin/account/notifications`: see [Staff account pages](#staff-account-pages)                                                    |
+| Drive           | `/admin/drive`: see [Drive](#drive)                                                                                                                                             |
+
+## Drive
+
+`/admin/drive` (System group) shows the platform drive (`features/drive`):
+
+| Action             | Endpoints                                                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Quota              | `GET /api/v1/drive`                                                                                                                                           |
+| Browse             | `GET /drive/children` (root) and `GET /drive/nodes/{node_id}/children`, cursor paging; the list refreshes every 5 seconds while a file is being checked       |
+| New folder, rename | `POST /drive/folders`; `PATCH /drive/nodes/{node_id}` with `name`                                                                                             |
+| Delete, restore    | `DELETE /drive/nodes/{node_id}` moves to **Deleted files** (`GET /drive/trash`); `POST /drive/nodes/{node_id}/restore`                                        |
+| Upload             | `POST /drive/uploads`, `PUT` each part to its signed URL, `POST /drive/uploads/{upload_id}/parts/refresh` for missing or expired URLs, then `POST …/complete` |
+| Download, versions | `GET /drive/nodes/{node_id}/download` (clean files only, opens the signed URL); `GET /drive/nodes/{node_id}/versions`                                         |
+
+A file appears as "Being checked" until its virus scan is clean. If the folder already has a file with that name, the upload asks whether to **Replace** (adds a version) or **Keep both**. Parts go straight from the browser to storage, three at a time, so the storage bucket must allow cross-origin `PUT` from the web origin. Moving items between folders (`PATCH` with `parent_id`) is not shown yet. `GET /drive/nodes/{node_id}` is not used because the folder path is kept while browsing.
+
+The school portal has a Drive page marked "API to be added": the Drive API serves only the platform drive and cannot choose a school.
+
+## Staff account pages
+
+The account menu links to three pages, shared by the admin console and the school portal (`features/account`; each shell supplies its own page frame and sign-out handlers):
+
+| Page                 | Endpoints                                                                                                                                                                                                                                    |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Profile              | `GET` and `PATCH /api/v1/me`; `POST /me/identifiers/code`, then `POST /me/identifiers` or `POST /me/identifiers/replace`; `DELETE /me/identifiers/{identifier_id}` with the current password                                                 |
+| Security and devices | `POST /me/password`; `GET /me/devices` and `DELETE /me/devices/{device_id}`; sign out everywhere; `POST /me/close/code` and `POST /me/close`; `POST /me/mfa/recovery-codes`                                                                  |
+| Notifications        | `GET /notifications` (`unread`, `limit`, `cursor`), `GET /notifications/unread-count`, `POST /notifications/{notification_id}/read`, `POST /notifications/read-all`, `GET` and `PUT /notifications/preferences`, `GET /notifications/stream` |
+
+The stream is read with `fetch` because `EventSource` cannot send the bearer token. Any event refreshes the list and the unread count; a dropped stream reconnects with backoff (up to 30 seconds) and the lists refresh on window focus in the meantime. Notification links are followed only when they are a same-site path or an `http(s)` address.
+
+Agreeing to an outstanding document (`missing_consents` on `GET /me`) has no self-serve endpoint yet, so Profile only flags it.
 
 The backend must list the web origin in `AUTH_ALLOWED_ORIGINS` so the refresh cookie is sent. See [Configuration](../reference/configuration.md).
 

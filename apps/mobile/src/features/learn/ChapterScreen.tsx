@@ -1,18 +1,39 @@
 import { router } from "expo-router";
+import { useState } from "react";
 import { View } from "react-native";
 
-import { Chip, Header, ListRow, Screen, StateView, Text, subjectFill } from "@/components/ui";
+import {
+  Banner,
+  Chip,
+  Header,
+  LinkButton,
+  ListRow,
+  Screen,
+  StateView,
+  Text,
+  subjectFill,
+  useQueryStateKind,
+} from "@/components/ui";
 import { StatusBadge } from "./components/StatusBadge";
 import { cx } from "@/components/ui/cx";
 import { useLocale } from "@/lib/locale";
 import type { MessageKey } from "@keoshaa/i18n";
 
+import { ReportProblemSheet } from "@/features/feedback/ReportProblemSheet";
 import { chapterRefSchema, routeParam } from "@/features/shared/route-params";
 
 import { localized } from "./locale";
 import { useSubject } from "./api";
 import { SubjectMissing } from "./components/SubjectMissing";
 import { getTopics } from "./mock";
+import {
+  chaptersFromIndex,
+  mapTopicCard,
+  useChapterTopics,
+  useHideUpdateNotice,
+  useSaveReadingPosition,
+  useSubjectChapters,
+} from "./study-api";
 import type { TopicKind } from "./types";
 
 const kindLabel: Record<TopicKind, MessageKey> = {
@@ -23,13 +44,69 @@ const kindLabel: Record<TopicKind, MessageKey> = {
 const kindIcon = { video: "video", notes: "notes", practice: "practice" } as const;
 const kindTone = { video: "danger", notes: "sky", practice: "grape" } as const;
 
+function ReportChapter({ chapterId }: { chapterId: string }) {
+  const { t } = useLocale();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <LinkButton
+        title={t("feedback.open")}
+        onPress={() => setOpen(true)}
+        className="mt-6 self-center"
+      />
+      <ReportProblemSheet
+        visible={open}
+        onClose={() => setOpen(false)}
+        targetType="screen"
+        targetId={`learn.chapter:${chapterId}`}
+      />
+    </>
+  );
+}
+
 export function ChapterScreen({ chapterRef }: { chapterRef: string | string[] | undefined }) {
-  const { t, locale } = useLocale();
+  const { t, locale, formatNumber } = useLocale();
   const parsed = routeParam(chapterRefSchema).safeParse(chapterRef);
   const ref = parsed.success ? parsed.data : null;
-  const { subject, ...state } = useSubject(ref?.subjectId ?? null);
+  const { subject: base, ...state } = useSubject(ref?.subjectId ?? null);
+  const chaptersQuery = useSubjectChapters(base?.subjectId, Boolean(base?.subjectId));
+  const subject = (() => {
+    if (!base) return undefined;
+    if (!chaptersQuery.data?.chapters) return base;
+    const mapped = chaptersFromIndex(chaptersQuery.data.chapters);
+    return {
+      ...base,
+      chapters: mapped.chapters,
+      doneCount: mapped.doneCount,
+      currentPercent: mapped.currentPercent,
+    };
+  })();
   const chapter = subject?.chapters[ref?.index ?? -1];
-  if (!subject || !chapter) return <SubjectMissing state={state} />;
+  const chapterId = chapter?.chapterId;
+  const topicsQuery = useChapterTopics(chapterId, Boolean(chapterId));
+  const hideNotice = useHideUpdateNotice(chapterId ?? "");
+  const savePosition = useSaveReadingPosition();
+  const combined = {
+    ...state,
+    isPending:
+      state.isPending || chaptersQuery.isPending || (Boolean(chapterId) && topicsQuery.isPending),
+    isError: state.isError || chaptersQuery.isError || topicsQuery.isError,
+    error: topicsQuery.error ?? chaptersQuery.error ?? state.error,
+    refetch: () => {
+      state.refetch();
+      void chaptersQuery.refetch();
+      void topicsQuery.refetch();
+    },
+  };
+  const kind = useQueryStateKind({
+    ...combined,
+    hasData: chapterId ? Boolean(topicsQuery.data) : Boolean(subject && chapter),
+  });
+
+  if (!subject || !chapter) return <SubjectMissing state={combined} />;
+
+  const apiTopics = (topicsQuery.data?.topics ?? []).map(mapTopicCard);
+  const notice = topicsQuery.data?.update_notice;
 
   return (
     <Screen scroll edges={["top"]}>
@@ -40,14 +117,76 @@ export function ChapterScreen({ chapterRef }: { chapterRef: string | string[] | 
             {localized(subject.name, locale)}
           </Text>
         </View>
-        <StatusBadge status="free" />
+        <StatusBadge status={chapter.locked ? "locked" : "free"} />
       </View>
+
       {chapter.chapterId ? (
-        <StateView
-          kind="empty"
-          title={t("learn.contentSoonTitle")}
-          message={t("learn.contentSoonBody")}
-        />
+        kind === "loading" || kind === "error" || kind === "offline" ? (
+          <StateView kind={kind} onRetry={combined.refetch} />
+        ) : (
+          <View className="gap-2">
+            {notice && notice.count > 0 && !notice.hidden ? (
+              <Banner className="mb-2">
+                <Text variant="caption">
+                  {t("learn.updateNotice", { n: formatNumber(notice.count) })}
+                </Text>
+                <LinkButton
+                  small
+                  title={t("learn.hideUpdateNotice")}
+                  onPress={() => void hideNotice.mutateAsync()}
+                  className="min-h-8 px-0"
+                />
+              </Banner>
+            ) : null}
+            {apiTopics.length === 0 ? (
+              <StateView
+                kind="empty"
+                title={t("learn.contentSoonTitle")}
+                message={t("learn.contentSoonBody")}
+              />
+            ) : (
+              apiTopics.map((topic) => (
+                <ListRow
+                  key={topic.topicId ?? topic.index}
+                  title={localized(topic.title, locale)}
+                  subtitle={
+                    topic.ideas != null
+                      ? t("learn.topicIdeas", {
+                          learnt: formatNumber(topic.learnt ?? 0),
+                          total: formatNumber(topic.ideas),
+                          due: formatNumber(topic.dueToday ?? 0),
+                        })
+                      : localized(topic.detail, locale)
+                  }
+                  icon={kindIcon[topic.kind]}
+                  iconTone={kindTone[topic.kind]}
+                  trailing={
+                    <Chip
+                      variant="chip"
+                      label={t(kindLabel[topic.kind])}
+                      tone={kindTone[topic.kind]}
+                    />
+                  }
+                  onPress={() => {
+                    if (topic.topicId && topic.stepSlug) {
+                      void savePosition.mutateAsync({
+                        topicId: topic.topicId,
+                        stepSlug: topic.stepSlug,
+                      });
+                    }
+                    router.push({
+                      pathname: "/content/[ref]",
+                      params: {
+                        ref: `${subject.id}:${chapter.index}:${topic.index}`,
+                      },
+                    });
+                  }}
+                />
+              ))
+            )}
+            <ReportChapter chapterId={chapter.chapterId} />
+          </View>
+        )
       ) : (
         <View className="gap-2">
           {getTopics().map((topic) => (

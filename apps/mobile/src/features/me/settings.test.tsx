@@ -13,15 +13,6 @@ describe("Settings", () => {
     await fireEvent.press(screen.getByRole("radio", { name: "नेपाली" }));
     expect(await screen.findByText("भाषा")).toBeTruthy();
   });
-
-  it("toggles a notification", async () => {
-    await renderWithProviders(<SettingsScreen />);
-    const toggle = screen.getByLabelText("Updates for my parent");
-    await fireEvent(toggle, "valueChange", true);
-    expect(screen.getByLabelText("Updates for my parent").props.accessibilityState.checked).toBe(
-      true,
-    );
-  });
 });
 
 describe("Legal", () => {

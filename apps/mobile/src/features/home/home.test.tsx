@@ -18,11 +18,11 @@ describe("Home", () => {
     expect(screen.getByText("Namaste, Aarav")).toBeTruthy();
   });
 
-  it("dismisses the device notice", async () => {
+  it("dismisses the second_device prompt nudge", async () => {
     await renderWithProviders(<HomeScreen />);
-    expect(await screen.findByText(/Signed in on 3 of 3 devices/)).toBeTruthy();
-    await fireEvent.press(screen.getByRole("button", { name: "Dismiss" }));
-    await waitFor(() => expect(screen.queryByText(/Signed in on 3 of 3 devices/)).toBeNull());
+    expect(await screen.findByText("Signed in on more than one device")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Not yet" }));
+    await waitFor(() => expect(screen.queryByText("Signed in on more than one device")).toBeNull());
   });
 
   it("greets in Nepali", async () => {

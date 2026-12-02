@@ -19,7 +19,8 @@ function reportFailure(source: "query" | "mutation", error: unknown): void {
   });
 }
 
-export function createQueryClient(options: { retry?: boolean } = {}): QueryClient {
+export function createQueryClient(options: { retry?: boolean; gcTime?: number } = {}): QueryClient {
+  const gcTime = options.gcTime === undefined ? {} : { gcTime: options.gcTime };
   return new QueryClient({
     queryCache: new QueryCache({ onError: (error) => reportFailure("query", error) }),
     mutationCache: new MutationCache({ onError: (error) => reportFailure("mutation", error) }),
@@ -28,8 +29,9 @@ export function createQueryClient(options: { retry?: boolean } = {}): QueryClien
         retry: options.retry === false ? false : shouldRetry,
         retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
         refetchOnWindowFocus: false,
+        ...gcTime,
       },
-      mutations: { retry: false },
+      mutations: { retry: false, ...gcTime },
     },
   });
 }
@@ -43,12 +45,19 @@ export const keys = {
   invitations: ["me", "guardian-invitations"] as const,
   notifications: ["notifications"] as const,
   unreadCount: ["notifications", "unread"] as const,
+  notificationPrefs: ["notifications", "preferences"] as const,
   enrollments: ["me", "enrollments"] as const,
-  dismissals: ["me", "prompts", "dismissals"] as const,
+  prompts: ["me", "prompts"] as const,
   academicYear: ["catalog", "academic-year"] as const,
   grades: ["catalog", "grade-levels"] as const,
   pool: (grade: string, stream: string | null) => ["catalog", "pool", grade, stream] as const,
   freeSlice: (grade: string, stream: string | null) =>
     ["catalog", "free-slice", grade, stream] as const,
+  access: ["me", "access"] as const,
+  subjectChapters: (subjectId: string) => ["me", "subjects", subjectId, "chapters"] as const,
+  chapter: (chapterId: string) => ["me", "chapters", chapterId] as const,
+  chapterTopics: (chapterId: string) => ["me", "chapters", chapterId, "topics"] as const,
+  dailySetToday: ["me", "daily-sets", "today"] as const,
+  practiceCandidates: ["me", "practice", "candidates"] as const,
   page: (slug: string, locale: string) => ["site-pages", slug, locale] as const,
 };

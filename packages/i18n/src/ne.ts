@@ -1,6 +1,8 @@
+import { neAccount } from "./ne-account";
 import { neAdmin } from "./ne-admin";
 import { neApp } from "./ne-app";
 import { neAuth } from "./ne-auth";
+import { neDrive } from "./ne-drive";
 import { neSchool } from "./ne-school";
 import type { Messages } from "./types";
 
@@ -9,6 +11,8 @@ export const ne = {
   ...neAuth,
   ...neAdmin,
   ...neSchool,
+  ...neAccount,
+  ...neDrive,
   app: {
     name: "केओशा",
     tagline: "कक्षा अनुसार सिक्नुहोस्, दोहोर्याउनुहोस् र खेल्नुहोस्।",
@@ -226,6 +230,12 @@ export const ne = {
     themeSystem: "सिस्टम",
     themeLight: "उज्यालो",
     themeDark: "अँध्यारो",
+    languageNote: "एउटै भाषामा मात्र लेखिएका प्रश्न त्यही भाषामा रहन्छन्।",
+    languageNotSaved: "यो फोन बदलियो, तर तपाईंको खाता बदलिएन। पछि फेरि प्रयास गर्नुहोस्।",
+    dataSaver: "डाटा बचत",
+    dataSaverBody:
+      "साना तस्बिर र तपाईंले नमागेसम्म भिडियो छैन। एउटा अध्यायमा दशौं होइन, केही मेगाबाइट मात्र लाग्छ।",
+    dataSaverNotSaved: "डाटा बचत बदलिएन। {reason}",
   },
   kit: {
     title: "कम्पोनेन्ट किट",

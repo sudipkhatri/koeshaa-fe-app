@@ -16,9 +16,16 @@ describe("createQueryClient", () => {
   });
 
   it("can turn retries off and never retries mutations", () => {
-    const client = createQueryClient({ retry: false });
+    const client = createQueryClient({ retry: false, gcTime: Infinity });
     expect(client.getDefaultOptions().queries!.retry).toBe(false);
     expect(client.getDefaultOptions().mutations!.retry).toBe(false);
+  });
+
+  it("can keep cache entries forever so tests leave no clean-up timers behind", () => {
+    const client = createQueryClient({ retry: false, gcTime: Infinity });
+    expect(client.getDefaultOptions().queries!.gcTime).toBe(Infinity);
+    expect(client.getDefaultOptions().mutations!.gcTime).toBe(Infinity);
+    expect(createQueryClient().getDefaultOptions().queries!.gcTime).toBeUndefined();
   });
 
   it("builds stable keys", () => {
@@ -43,7 +50,7 @@ describe("error reporting", () => {
     const error = new ApiError(503, { code: "X", message: "secret text", details: [] } as never, {
       requestId: "req-1",
     });
-    await fail(createQueryClient({ retry: false }), error);
+    await fail(createQueryClient({ retry: false, gcTime: Infinity }), error);
     expect(reporter).toHaveBeenCalledTimes(1);
     expect(reporter).toHaveBeenCalledWith(error, {
       source: "query",
@@ -54,7 +61,7 @@ describe("error reporting", () => {
   });
 
   it("reports unknown failures but not connection or client errors", async () => {
-    const client = createQueryClient({ retry: false });
+    const client = createQueryClient({ retry: false, gcTime: Infinity });
     await fail(client, new Error("boom"));
     await fail(client, new NetworkError());
     await fail(client, new ApiError(400, { code: "ODD", message: "m", details: [] } as never, {}));
@@ -62,7 +69,7 @@ describe("error reporting", () => {
   });
 
   it("reports failed mutations", async () => {
-    const client = createQueryClient({ retry: false });
+    const client = createQueryClient({ retry: false, gcTime: Infinity });
     await client
       .getMutationCache()
       .build(client, { mutationFn: () => Promise.reject(new Error("boom")) })

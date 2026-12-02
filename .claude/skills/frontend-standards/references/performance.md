@@ -16,8 +16,9 @@ Users are on low-end Android phones and 2G/3G. The spec's budget: sign-in, code 
 ## Rules
 
 - Measure, do not guess. Any change on a hot screen or adding a dependency reports numbers: `next build` route sizes for the web, `npx expo export` bundle size for mobile, and timings on a low-end device profile.
-- Prefer platform features and small libraries; check a dependency's size before adding it.
-- Virtualise long lists (`FlashList` on mobile, windowing on the web); stable keys; no inline functions recreated per row when measured to matter.
+- Prefer platform features and small libraries; check a dependency's size before adding it. Report `next build` route sizes when adding web deps (Zustand, TanStack Table, `motion`).
+- Prefer CSS for simple motion; load `motion` only in leaf client components (`LazyMotion` / `m` when the surface grows).
+- Virtualise long lists (`FlashList` on mobile, windowing on the web / TanStack Virtual when a table needs it); stable keys; no inline functions recreated per row when measured to matter.
 - Images: sized to their display box, modern formats, lazy below the fold; `expo-image` with caching on mobile.
 - Split code by route; load heavy screens (games, labs) on demand.
 - No request waterfalls: fetch in parallel, prefetch the next likely screen.

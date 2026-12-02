@@ -15,5 +15,7 @@ Forgot password on that sign-in screen is self-serve: the person asks for a code
 | Add students   | `/school/{organisationId}/import`   | Stub: no bulk upload route yet; add one-by-one from Students                                                                                                                                                |
 | Progress       | `/school/{organisationId}/progress` | `GET …/progress` and `GET …/progress/classes/{grade_level_id}`                                                                                                                                              |
 | Session        | Account menu                        | Sign out (`POST /api/v1/auth/sign-out`) and Sign out of all devices (`POST /api/v1/auth/sign-out-everywhere`)                                                                                               |
+| My account     | `/school/{organisationId}/account`  | Profile, Security and devices, Notifications: the same pages as the admin console, see [Staff account pages](admin-on-the-web.md#staff-account-pages)                                                       |
+| Drive          | `/school/{organisationId}/drive`    | Stub: the Drive API serves only the platform drive and cannot choose a school (see [Drive](admin-on-the-web.md#drive))                                                                                      |
 
 Landing **School sign in** points here. Platform staff still use `/admin`.

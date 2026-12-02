@@ -44,6 +44,8 @@ const profile = () =>
       success: true,
       data: {
         user: tokensBody("a", "r").data.user,
+        account_type: "student",
+        mfa_enabled: false,
         second_device_notice: false,
         missing_consents: [],
       },
@@ -59,6 +61,15 @@ beforeEach(() =>
   server.use(
     http.post(`${API}/api/v1/auth/refresh`, () => HttpResponse.json(tokensBody("a2", "r2"))),
     profile(),
+    http.get(`${API}/api/v1/me/prompts`, () =>
+      HttpResponse.json({ success: true, data: [], meta: {} }),
+    ),
+    http.get(`${API}/api/v1/me/daily-sets/today`, () =>
+      HttpResponse.json({ success: true, data: null, meta: {} }),
+    ),
+    http.get(`${API}/api/v1/me/practice/candidates`, () =>
+      HttpResponse.json({ success: true, data: [], meta: {} }),
+    ),
     currentAcademicYearHandler(),
     gradeLevelsHandler(),
     enrollmentsHandler([enrollmentFixture()]),

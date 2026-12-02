@@ -21,6 +21,7 @@ One source of truth for every colour, font, size, spacing step, radius and shado
 
 - The `@theme` in `apps/web/src/app/globals.css` is generated from the tokens; do not edit it by hand.
 - Mobile-first: design at 375 px wide, then add breakpoints.
+- Motion: CSS/Tailwind for hover and focus; `motion/react` only in leaf client components for state-driven / exit / layout animation (`react.md`).
 
 ## Mobile
 

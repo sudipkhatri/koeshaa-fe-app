@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react-native";
+import { fireEvent, screen } from "@testing-library/react-native";
 import { http, HttpResponse } from "msw";
 import type { ReactElement } from "react";
 
@@ -49,28 +49,38 @@ describe("ContentScreen with a bad reference (demo data)", () => {
   });
 });
 
-const emptySlice = () =>
-  http.get(`${API}/api/v1/catalog/grade-levels/:grade/free-slice`, () =>
+const SUBJECT = "s1";
+const CHAPTER = "01J9Z8Y7X6W5V4T3S2R1Q0P9N7";
+
+function emptyChapters() {
+  return http.get(`${API}/api/v1/me/subjects/:subjectId/chapters`, () =>
     HttpResponse.json({
       success: true,
-      data: { grade_level_id: "g7", stream_id: null, subjects: [] },
+      data: { subject_id: SUBJECT, availability: "available", chapters: [] },
       meta: {},
     }),
   );
+}
 
-function sliceNamed(name: string) {
-  return http.get(`${API}/api/v1/catalog/grade-levels/:grade/free-slice`, () =>
+function chaptersNamed(name: string) {
+  return http.get(`${API}/api/v1/me/subjects/:subjectId/chapters`, () =>
     HttpResponse.json({
       success: true,
       data: {
-        grade_level_id: "g7",
-        stream_id: null,
-        subjects: [
+        subject_id: SUBJECT,
+        availability: "available",
+        chapters: [
           {
-            subject_id: "01J9Z8Y7X6W5V4T3S2R1Q0P9N8",
-            code: "mathematics",
-            name: "Mathematics",
-            chapters: [{ chapter_id: "01J9Z8Y7X6W5V4T3S2R1Q0P9N7", number: 1, name }],
+            id: CHAPTER,
+            number: 1,
+            name,
+            status: "open",
+            ideas_total: 10,
+            learnt: 0,
+            due_today: 0,
+            video_count: 1,
+            locked: false,
+            reviewed: false,
           },
         ],
       },
@@ -78,8 +88,53 @@ function sliceNamed(name: string) {
     }),
   );
 }
+
+function emptyTopics() {
+  return http.get(`${API}/api/v1/me/chapters/:chapterId/topics`, () =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        chapter_id: CHAPTER,
+        topics: [],
+        update_notice: { count: 0, hidden: true },
+      },
+      meta: {},
+    }),
+  );
+}
+
+function topicsNamed(name: string) {
+  return http.get(`${API}/api/v1/me/chapters/:chapterId/topics`, () =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        chapter_id: CHAPTER,
+        topics: [
+          {
+            id: "01J9Z8Y7X6W5V4T3S2R1Q0P9T1",
+            number: 1,
+            name,
+            question_title: "What is pressure?",
+            concepts: 1,
+            ideas: 4,
+            learnt: 1,
+            due_today: 2,
+            has_video: true,
+            step_slug: "intro",
+          },
+        ],
+        update_notice: { count: 2, hidden: false },
+      },
+      meta: {},
+    }),
+  );
+}
+
 describe("real subjects", () => {
-  async function renderReal(ui: ReactElement, slice: ReturnType<typeof emptySlice> = emptySlice()) {
+  async function renderReal(
+    ui: ReactElement,
+    extras: ReturnType<typeof emptyChapters>[] = [emptyChapters()],
+  ) {
     process.env.EXPO_PUBLIC_USE_MOCKS = "0";
     const store = memoryTokenStore("refresh-1");
     await store.setTokens({ accessToken: "a1", expiresInSeconds: 900 });
@@ -88,49 +143,61 @@ describe("real subjects", () => {
       currentAcademicYearHandler(),
       gradeLevelsHandler(),
       enrollmentsHandler([enrollmentFixture()]),
-      slice,
+      ...extras,
     );
     await renderWithProviders(ui, undefined, testCore(store));
   }
 
-  it("says chapters are coming soon when the free slice has none", async () => {
+  it("says chapters are coming soon when the subject index is empty", async () => {
     await renderReal(<SubjectScreen id="mathematics" />);
     expect(await screen.findByText("Chapters are coming soon")).toBeTruthy();
     expect(screen.queryByText(/Fractions/)).toBeNull();
   });
 
-  it("shows the free chapter name from the API", async () => {
-    await renderReal(<SubjectScreen id="mathematics" />, sliceNamed("Algebra"));
+  it("shows chapter names from the subject chapters API", async () => {
+    await renderReal(<SubjectScreen id="mathematics" />, [chaptersNamed("Algebra")]);
     expect(await screen.findByText("Algebra")).toBeTruthy();
     expect(screen.queryByText("Chapters are coming soon")).toBeNull();
     expect(screen.queryByText(/Fractions/)).toBeNull();
   });
 
-  it("shows an error when the free slice fails", async () => {
-    await renderReal(
-      <SubjectScreen id="mathematics" />,
-      http.get(`${API}/api/v1/catalog/grade-levels/:grade/free-slice`, () =>
+  it("shows an error when the subject chapters call fails", async () => {
+    await renderReal(<SubjectScreen id="mathematics" />, [
+      http.get(`${API}/api/v1/me/subjects/:subjectId/chapters`, () =>
         HttpResponse.json(
           { success: false, error: { code: "HTTP_500", message: "no" } },
           { status: 500 },
         ),
       ),
-    );
+    ]);
     expect(await screen.findByText("Oops, that was on us")).toBeTruthy();
   });
 
-  it("says there is no connection when the free slice cannot be reached", async () => {
-    await renderReal(
-      <SubjectScreen id="mathematics" />,
-      http.get(`${API}/api/v1/catalog/grade-levels/:grade/free-slice`, () => HttpResponse.error()),
-    );
+  it("says there is no connection when the subject chapters call cannot be reached", async () => {
+    await renderReal(<SubjectScreen id="mathematics" />, [
+      http.get(`${API}/api/v1/me/subjects/:subjectId/chapters`, () => HttpResponse.error()),
+    ]);
     expect(await screen.findByText("No connection")).toBeTruthy();
   });
 
-  it("does not show demo lessons for a free chapter", async () => {
-    await renderReal(<ChapterScreen chapterRef="mathematics:0" />, sliceNamed("Algebra"));
-    expect(await screen.findByText("Lessons are coming soon")).toBeTruthy();
+  it("lists topics from the chapter topics API", async () => {
+    await renderReal(<ChapterScreen chapterRef="mathematics:0" />, [
+      chaptersNamed("Algebra"),
+      topicsNamed("Pressure"),
+    ]);
+    expect(await screen.findByText("Pressure")).toBeTruthy();
+    expect(screen.getByText(/2 updates/)).toBeTruthy();
     expect(screen.queryByText("Introduction")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Report a problem" }));
+    expect(await screen.findByText("What is wrong here?")).toBeTruthy();
+  });
+
+  it("says lessons are coming soon when topics are empty", async () => {
+    await renderReal(<ChapterScreen chapterRef="mathematics:0" />, [
+      chaptersNamed("Algebra"),
+      emptyTopics(),
+    ]);
+    expect(await screen.findByText("Lessons are coming soon")).toBeTruthy();
   });
 
   it("does not fall back to a demo subject for an unknown id", async () => {

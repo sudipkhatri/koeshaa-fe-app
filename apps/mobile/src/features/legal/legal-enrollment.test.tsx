@@ -52,7 +52,7 @@ async function signedInCore() {
 const wrapperFor = (core: ReturnType<typeof testCore>) =>
   function Wrapper({ children }: { children: ReactNode }) {
     return (
-      <AppProviders initial={defaultPreferences}>
+      <AppProviders initial={defaultPreferences} queryGcTime={Infinity}>
         <SessionRoot core={core}>{children}</SessionRoot>
       </AppProviders>
     );

@@ -9,6 +9,8 @@ import { streamIds } from "@/features/session/mock";
 import type { StreamId } from "@/features/session/mock";
 
 export interface ClassSubject {
+  /** Curriculum subject ULID (`EnrollmentSubjectRead.subject_id`). */
+  id: string;
   code: string;
   name: string;
   optional: boolean;
@@ -119,6 +121,7 @@ async function loadClassInfo(api: ApiClient): Promise<ClassInfo | null> {
     stream,
     confirmed: current.state !== "draft",
     subjects: current.subjects.map((s) => ({
+      id: s.subject_id,
       code: s.code,
       name: s.name,
       optional: s.kind !== "compulsory",
@@ -137,8 +140,8 @@ const MOCK_CLASS: ClassInfo = {
   stream: null,
   confirmed: true,
   subjects: [
-    { code: "sci", name: "Science", optional: false },
-    { code: "eng", name: "English", optional: false },
+    { id: "mock-sci", code: "sci", name: "Science", optional: false },
+    { id: "mock-eng", code: "eng", name: "English", optional: false },
   ],
   yearLabel: "2083",
   windowOpen: true,

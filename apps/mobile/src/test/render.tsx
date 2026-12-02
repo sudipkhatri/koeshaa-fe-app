@@ -15,7 +15,11 @@ export function renderWithProviders(
   core?: SessionCore | null,
 ) {
   return render(
-    <AppProviders initial={{ ...defaultPreferences, ...preferences }} retryQueries={false}>
+    <AppProviders
+      initial={{ ...defaultPreferences, ...preferences }}
+      retryQueries={false}
+      queryGcTime={Infinity}
+    >
       <SessionRoot {...(core !== undefined ? { core } : {})}>{ui}</SessionRoot>
     </AppProviders>,
   );
