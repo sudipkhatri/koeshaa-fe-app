@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 
-import { InvalidSchool } from "@/features/school-portal";
-import { SchoolMembershipGate } from "@/features/school-portal";
-import { organisationIdSchema } from "@/features/school-portal";
+import {
+  InvalidSchool,
+  SchoolMembershipGate,
+  organisationIdSchema,
+} from "@/features/school-portal";
 
 export const instant = false;
 

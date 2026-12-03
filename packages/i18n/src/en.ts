@@ -238,6 +238,9 @@ export const en = {
     errorMessage: "Something went wrong on our side. Your progress is safe. Please try again.",
     offlineTitle: "No connection",
     offlineMessage: "Check your mobile data or Wi-Fi, then try again.",
+    notFoundTitle: "Page not found",
+    notFoundMessage: "This page is not here, or the link is wrong.",
+    goHome: "Go to the home page",
   },
   settings: {
     language: "Language",

@@ -10,13 +10,9 @@ import { eventNames, type WebhookCreateValues } from "./webhook-schemas";
 
 type Schemas = components["schemas"];
 type DeliveryStatus = Schemas["DeliveryStatus"];
-
 type Channel = Schemas["Channel"];
-
 type Webhook = Schemas["WebhookRead"];
-
 type WebhookCreated = Schemas["WebhookCreated"];
-
 type Delivery = Schemas["DeliveryRead"];
 
 const webhookKeys = {

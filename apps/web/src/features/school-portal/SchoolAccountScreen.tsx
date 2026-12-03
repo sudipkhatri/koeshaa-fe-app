@@ -1,9 +1,13 @@
 "use client";
 
-import { AccountNotifications } from "@/features/account";
-import { AccountProfile } from "@/features/account";
-import { AccountSecurity } from "@/features/account";
-import { AccountTabs, accountSectionTitle, type AccountSection } from "@/features/account";
+import {
+  AccountNotifications,
+  AccountProfile,
+  AccountSecurity,
+  AccountTabs,
+  accountSectionTitle,
+  type AccountSection,
+} from "@/features/account";
 import { useSession } from "@/features/session";
 import { useMessages } from "@/lib/locale";
 

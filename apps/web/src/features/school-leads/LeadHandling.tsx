@@ -12,7 +12,7 @@ import { useMessages } from "@/lib/locale";
 
 import { AdminButton } from "@/components/admin/AdminButton";
 import { ApiTag } from "@/components/admin/ApiNote";
-import { useUpdateSchoolLead } from "./school-lead-api";
+import { useUpdateSchoolLead } from "./leads-api";
 import { formatWhen } from "@/lib/format";
 import { DetailSection } from "./LeadEnquiry";
 import { useAccountName } from "@/features/accounts";

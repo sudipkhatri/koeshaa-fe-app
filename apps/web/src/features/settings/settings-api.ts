@@ -8,7 +8,6 @@ import { LIST_STALE_MS, PAGE_LIMIT, cursorPage, requireData } from "@/lib/pagina
 
 type Schemas = components["schemas"];
 type Setting = Schemas["SettingRead"];
-
 type SettingChange = Schemas["SettingChangeRead"];
 
 const SETTINGS_STALE_MS = 60_000;

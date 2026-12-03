@@ -11,7 +11,7 @@ import { useMessages } from "@/lib/locale";
 
 import { AdminButton, AdminButtonLink } from "@/components/admin/AdminButton";
 import { AdminPage } from "@/components/admin/AdminPage";
-import { useSchoolLead, useUpdateSchoolLead } from "./school-lead-api";
+import { useSchoolLead, useUpdateSchoolLead } from "./leads-api";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { useCreateSchoolFromLead } from "./lead-detail-api";
 import { LeadEnquiry, LeadNextSteps } from "./LeadEnquiry";

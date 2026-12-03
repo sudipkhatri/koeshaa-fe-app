@@ -1,6 +1,6 @@
 export { InvalidSchool } from "./InvalidSchool";
 export { SchoolAccountScreen } from "./SchoolAccountScreen";
-export { SchoolApp, SchoolMembershipGate } from "./SchoolApp";
+export { SchoolApp, SchoolMembershipGate, SchoolShellStub } from "./SchoolApp";
 export { SchoolClassProgressScreen } from "./SchoolClassProgressScreen";
 export { SchoolDetailsScreen } from "./SchoolDetailsScreen";
 export { SchoolHomeScreen } from "./SchoolHomeScreen";

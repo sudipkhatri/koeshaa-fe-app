@@ -22,8 +22,7 @@ import {
   useDecideChangeRequest,
   type ChangeRequest,
 } from "./change-requests-api";
-import { useGradeLevels, useStreams } from "@/features/curriculum";
-import { useSubjectDirectory } from "@/features/curriculum";
+import { useGradeLevels, useStreams, useSubjectDirectory } from "@/features/curriculum";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { formatDay } from "@/lib/format";
 

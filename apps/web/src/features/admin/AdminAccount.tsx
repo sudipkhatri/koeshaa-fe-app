@@ -3,8 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { AccountMenuItems } from "@/features/account";
-import { AccountSignOutMenu } from "@/features/session";
-import { useDismissibleMenu } from "@/features/session";
+import { AccountSignOutMenu, useDismissibleMenu } from "@/features/session";
 import { useMessages } from "@/lib/locale";
 
 import { useAccount } from "./account-api";

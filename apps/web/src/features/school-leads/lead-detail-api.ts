@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/lib/api";
 
-import { leadKeys } from "./school-lead-api";
+import { leadKeys } from "./leads-api";
 import { cursorPage, requireData } from "@/lib/pagination";
 
 type Schemas = components["schemas"];

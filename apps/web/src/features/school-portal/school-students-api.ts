@@ -14,8 +14,8 @@ import {
   schoolSeatKeys,
   useOrganisationContracts,
   useOrganisationSeats,
+  organisationKeys,
 } from "@/features/organisations";
-import { organisationKeys } from "@/features/organisations";
 import { api } from "@/lib/api";
 
 import {

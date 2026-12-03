@@ -11,8 +11,12 @@ import { AdminIcon } from "@/components/admin/AdminIcon";
 import { AdminButton } from "@/components/admin/AdminButton";
 import { ApiNote } from "@/components/admin/ApiNote";
 import { AdminPage } from "@/components/admin/AdminPage";
-import { useGradeLevels, useStreams } from "@/features/curriculum";
-import { useAvailability, useSubjectCatalog } from "@/features/curriculum";
+import {
+  useGradeLevels,
+  useStreams,
+  useAvailability,
+  useSubjectCatalog,
+} from "@/features/curriculum";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { formatDay } from "@/lib/format";
 import { useAdminUser } from "@/features/accounts";

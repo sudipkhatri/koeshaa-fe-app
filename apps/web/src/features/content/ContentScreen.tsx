@@ -16,8 +16,7 @@ import { contentColumns, type CourseRow } from "./content-columns";
 import { useCourses, useWaitingEdits } from "./content-api";
 import { useContentTableStore } from "./content-table-store";
 import { OpenReviewsPanel } from "./OpenReviewsPanel";
-import { useAcademicYears, useGradeLevels } from "@/features/curriculum";
-import { useSubjectDirectory } from "@/features/curriculum";
+import { useAcademicYears, useGradeLevels, useSubjectDirectory } from "@/features/curriculum";
 import { QueryGate } from "@/components/admin/QueryGate";
 
 type Year = components["schemas"]["AcademicYearRead"];

@@ -6,6 +6,8 @@ Every merged change adds a line under **Unreleased** in the right section.
 
 ### Added
 
+- Web shows a **Page not found** page with a link home for unknown addresses (in the default language, because it renders outside the language switch; Nepali strings are in the catalogue), and the school portal now has the same error page as the admin console when a screen fails.
+
 - API client snapshot refreshed from the live backend: adds `POST /api/v1/documents` and `GET /api/v1/documents/{document_id}` (generated PDF, XLSX or XML documents). No UI uses them yet; no existing operation changed.
 - Web adopts an industry client stack for tables and shared UI state: **Zustand** (domain stores), **TanStack Table** (shared `components/ui/data-table`), and **`motion`** leaf helpers. School leads is the first screen on the new table; search still waits on the API. See [ADR 0006](adr/0006-web-client-stack-table-state-motion.md).
 - Shared DataTable fetch feedback is CSS-only (`aria-busy` + opacity); school leads no longer wraps the grid in a page-change fade so paging stays calm.
@@ -37,7 +39,7 @@ Every merged change adds a line under **Unreleased** in the right section.
 
 ### Changed
 
-- Web admin code is reorganised into per-domain feature folders, and ESLint now blocks deep imports between features. No behaviour change. Action: import another feature only through `@/features/<name>` (see [architecture](explanation/architecture.md)).
+- Web admin code is reorganised into per-domain feature folders, and ESLint now blocks deep imports between features. No behaviour change. Action: import another feature only through `@/features/<name>` (see [architecture](explanation/architecture.md)). Large content screens (`PoolEditor`, `PlacePicker`, `QuestionForm`) and the school-portal tests are split into smaller files; the unused `BuildingNextScreen` is removed.
 - Mobile sign-up and adding a child send the consent versions from `GET /public/consent-versions` instead of reading the published pages and falling back to a hard-coded version. If the versions cannot be read, nothing is registered and the error is shown.
 - DataTable cleanup after migration: each roles table keeps its own sort state; published releases sort the full in-memory list before paging (`pageWindow`); school-leads store uses `cursorListSlice`; TablePager/`searchDraft` naming tightened; vague store comments and the `leadTone` screen re-export removed.
 - Admin Accounts search filters stay top-aligned when identifier validation shows an error under the search field.

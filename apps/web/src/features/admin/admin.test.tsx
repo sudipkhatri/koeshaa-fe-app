@@ -8,8 +8,7 @@ import { API, server } from "@/test/server";
 import { AdminApp } from "./AdminApp";
 import { AdminHomeScreen } from "./AdminHomeScreen";
 import { AdminPage } from "@/components/admin/AdminPage";
-import { DeliveriesScreen } from "@/features/webhooks";
-import { WebhooksScreen } from "@/features/webhooks";
+import { DeliveriesScreen, WebhooksScreen } from "@/features/webhooks";
 import { SettingsScreen } from "@/features/settings";
 import { SitePageScreen } from "@/features/site-pages";
 
