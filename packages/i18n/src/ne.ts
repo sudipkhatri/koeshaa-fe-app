@@ -4,6 +4,7 @@ import { neApp } from "./ne-app";
 import { neAuth } from "./ne-auth";
 import { neDomainErrors } from "./ne-domain-errors";
 import { neDrive } from "./ne-drive";
+import { neLearning } from "./ne-learning";
 import { neSchool } from "./ne-school";
 import type { Messages } from "./types";
 
@@ -14,6 +15,7 @@ export const ne = {
   ...neSchool,
   ...neAccount,
   ...neDrive,
+  ...neLearning,
   app: {
     name: "केओशा",
     tagline: "कक्षा अनुसार सिक्नुहोस्, दोहोर्याउनुहोस् र खेल्नुहोस्।",

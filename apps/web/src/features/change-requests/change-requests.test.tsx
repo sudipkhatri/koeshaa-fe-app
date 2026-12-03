@@ -15,6 +15,7 @@ const DECIDER = "01J9Z8Y7X6W5V4T3S2R1Q0P9U1";
 const GRADE = "01J9Z8Y7X6W5V4T3S2R1Q0P9G9";
 const STREAM = "01J9Z8Y7X6W5V4T3S2R1Q0P9M6";
 const PHY = "01J9Z8Y7X6W5V4T3S2R1Q0P9L1";
+const SCHOOL = "01J9Z8Y7X6W5V4T3S2R1Q0P9K1";
 
 function listed(data: unknown[], total = data.length) {
   return HttpResponse.json({
@@ -58,6 +59,8 @@ function requestRow(overrides: Record<string, unknown> = {}) {
       stream_id: STREAM,
       optional_subject_ids: [PHY],
     },
+    route_to: "admin",
+    routed_to_organisation_id: null,
     status: "submitted",
     decided_by: null,
     decided_at: null,
@@ -213,6 +216,34 @@ describe("admin change requests", () => {
     expect(await screen.findByText(/Refused by Bina Karki/)).toBeTruthy();
     expect(screen.getByText(/Class 12 opens in Baisakh/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Approve the change" })).toBeNull();
+  });
+
+  it("links a request sent to a school to that school", async () => {
+    mockRequests([requestRow({ route_to: "school", routed_to_organisation_id: SCHOOL })]);
+    server.use(
+      http.get(`${API}/api/v1/organisations/${SCHOOL}`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            id: SCHOOL,
+            name: "Shree Janata School",
+            kind: "school",
+            status: "active",
+            created_at: "2026-01-01T00:00:00Z",
+          },
+        }),
+      ),
+    );
+    renderAdmin(<ChangeRequestsScreen />);
+    const link = await screen.findByRole("link", { name: "Sent to Shree Janata School" });
+    expect(link.getAttribute("href")).toBe(`/admin/organisations/${SCHOOL}`);
+  });
+
+  it("does not name a school for a request sent to the admin queue", async () => {
+    mockRequests([requestRow()]);
+    renderAdmin(<ChangeRequestsScreen />);
+    await screen.findAllByRole("link", { name: "Sabina Khadka" });
+    expect(screen.queryByRole("link", { name: /^Sent to/ })).toBeNull();
   });
 
   it("shows an empty queue", async () => {

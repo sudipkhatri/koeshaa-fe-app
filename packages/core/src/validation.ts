@@ -19,5 +19,9 @@ export const identifierSchema = z
 
 export const codeSchema = z.string().regex(/^\d{6}$/, { error: "code.invalid" });
 
+/** Crockford base-32 ULID, the backend's id format. */
+export const ULID_PATTERN = /^[0-9A-HJKMNP-TV-Z]{26}$/;
+export const ulidSchema = z.string().regex(ULID_PATTERN);
+
 export const signInSchema = z.object({ identifier: identifierSchema, password: passwordSchema });
 export type SignInValues = z.infer<typeof signInSchema>;

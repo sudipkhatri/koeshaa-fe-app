@@ -35,54 +35,97 @@ function readPage(
   return { items: envelope.data, total };
 }
 
+/** Admin sees every request; a school sees the requests routed to it. */
+export type RequestScope = { organisationId: string | null };
+
+export const ADMIN_SCOPE: RequestScope = { organisationId: null };
+
+export interface DecisionInput {
+  requestId: string;
+  decision: "approved" | "refused";
+  note?: string | null;
+}
+
 export const changeRequestKeys = {
-  list: (status: string, limit: number, offset: number) =>
-    ["admin", "change-requests", "list", status, limit, offset] as const,
-  submittedCount: ["admin", "change-requests", "submitted", "count"] as const,
+  all: (scope: RequestScope) => ["change-requests", scope.organisationId ?? "admin"] as const,
+  list: (scope: RequestScope, status: string, limit: number, offset: number) =>
+    [...changeRequestKeys.all(scope), "list", status, limit, offset] as const,
+  submittedCount: (scope: RequestScope) =>
+    [...changeRequestKeys.all(scope), "submitted-count"] as const,
 };
 
-export function useChangeRequests(status: RequestStatusFilter, limit: number, offset: number) {
-  return useQuery({
-    queryKey: changeRequestKeys.list(status, limit, offset),
-    staleTime: LIST_STALE_MS,
-    queryFn: async (): Promise<RequestPage> => {
-      const { data } = await api.GET("/api/v1/enrollment/change-requests", {
+async function fetchRequests(
+  scope: RequestScope,
+  status: RequestStatusFilter,
+  limit: number,
+  offset: number,
+): Promise<RequestPage> {
+  const query = { ...(status === "any" ? {} : { status }), limit, offset };
+  if (scope.organisationId) {
+    const { data } = await api.GET(
+      "/api/v1/organisations/{organisation_id}/enrollment-change-requests",
+      { params: { path: { organisation_id: scope.organisationId }, query } },
+    );
+    return readPage(data);
+  }
+  const { data } = await api.GET("/api/v1/enrollment/change-requests", { params: { query } });
+  return readPage(data);
+}
+
+async function postDecision(scope: RequestScope, input: DecisionInput): Promise<ChangeRequest> {
+  const body = { decision: input.decision, note: input.note ?? null };
+  if (scope.organisationId) {
+    const { data } = await api.POST(
+      "/api/v1/organisations/{organisation_id}/enrollment-change-requests/{request_id}/decision",
+      {
         params: {
-          query: {
-            ...(status === "any" ? {} : { status }),
-            limit,
-            offset,
-          },
+          path: { organisation_id: scope.organisationId, request_id: input.requestId },
         },
-      });
-      return readPage(data);
+        body,
+      },
+    );
+    return requireData(data);
+  }
+  const { data } = await api.POST("/api/v1/enrollment/change-requests/{request_id}/decision", {
+    params: { path: { request_id: input.requestId } },
+    body,
+  });
+  return requireData(data);
+}
+
+export function useChangeRequests(
+  scope: RequestScope,
+  status: RequestStatusFilter,
+  limit: number,
+  offset: number,
+) {
+  return useQuery({
+    queryKey: changeRequestKeys.list(scope, status, limit, offset),
+    staleTime: LIST_STALE_MS,
+    queryFn: () => fetchRequests(scope, status, limit, offset),
+  });
+}
+
+export function useSubmittedRequestCount(scope: RequestScope) {
+  return useQuery({
+    queryKey: changeRequestKeys.submittedCount(scope),
+    staleTime: LIST_STALE_MS,
+    retry: false,
+    queryFn: async () => (await fetchRequests(scope, "submitted", 1, 0)).total,
+  });
+}
+
+export function useDecideChangeRequest(scope: RequestScope) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: DecisionInput) => postDecision(scope, input),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: changeRequestKeys.all(scope) });
     },
   });
 }
 
-export function useDecideChangeRequest() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({
-      requestId,
-      decision,
-      note,
-    }: {
-      requestId: string;
-      decision: "approved" | "refused";
-      note?: string | null;
-    }) => {
-      const { data } = await api.POST("/api/v1/enrollment/change-requests/{request_id}/decision", {
-        params: { path: { request_id: requestId } },
-        body: { decision, note: note ?? null },
-      });
-      return requireData(data);
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["admin", "change-requests"] });
-    },
-  });
-}
+export type DecideChangeRequest = ReturnType<typeof useDecideChangeRequest>;
 
 export function requestTone(status: string): "reward" | "success" | "danger" | "quiet" {
   if (status === "submitted") return "reward";

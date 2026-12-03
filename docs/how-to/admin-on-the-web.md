@@ -6,23 +6,24 @@ Admin list and nested tables use the shared TanStack Table shell (`components/ui
 
 The area calls every admin endpoint the API currently publishes:
 
-| Screen          | Endpoint                                                                                                                                                                        |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| School leads    | `GET /api/v1/admin/school-leads`, `GET` and `PATCH /api/v1/admin/school-leads/{lead_id}` (list shows `assigned_name`; PATCH still sends `assigned_to`)                          |
-| Change requests | `GET /api/v1/enrollment/change-requests`, `POST /api/v1/enrollment/change-requests/{request_id}/decision`                                                                       |
-| Duplicates      | `GET /api/v1/users/duplicates`, `POST /api/v1/users/duplicates/{duplicate_id}/decision`                                                                                         |
-| Schools         | `GET` and `POST /api/v1/organisations`, `GET` and `PATCH /api/v1/organisations/{organisation_id}`, `POST .../status`, `POST` and `DELETE .../members`, `GET /api/v1/me/schools` |
-| Settings        | `GET /api/v1/admin/settings`, `PUT /api/v1/admin/settings/{key}`, `GET /api/v1/admin/settings/{key}/history`                                                                    |
-| Webhooks        | `GET` and `POST /api/v1/notifications/admin/webhooks`, `PATCH` and `DELETE .../{endpoint_id}`                                                                                   |
-| Deliveries      | `GET /api/v1/notifications/admin/deliveries`                                                                                                                                    |
-| Site pages      | `POST /api/v1/admin/site-pages`                                                                                                                                                 |
-| Content edits   | `GET /api/v1/content/changes`, `GET /api/v1/content/changes/{change_id}` (See it), `POST …/decision`                                                                            |
-| Open reviews    | `GET /api/v1/content/reviews?status=draft`, `POST /api/v1/content/reviews/{review_id}/submit` then `POST …/decision` (`approved`)                                               |
-| Subject pools   | Draft **Delete draft** (after confirmation): `DELETE /api/v1/curriculum/pool-versions/{version_id}`                                                                             |
-| Account family  | **Link a parent**: find by phone, email or username (`GET /api/v1/users?identifier_kind=…&identifier=…`), then `POST /api/v1/users/{user_id}/guardianships`                     |
-| Session         | Sign-in cookie restore; account menu **Sign out** (`POST /api/v1/auth/sign-out`) and **Sign out of all devices** (`POST /api/v1/auth/sign-out-everywhere`)                      |
-| My account      | `/admin/account`, `/admin/account/security`, `/admin/account/notifications`: see [Staff account pages](#staff-account-pages)                                                    |
-| Drive           | `/admin/drive`: see [Drive](#drive)                                                                                                                                             |
+| Screen          | Endpoint                                                                                                                                                                          |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| School leads    | `GET /api/v1/admin/school-leads`, `GET` and `PATCH /api/v1/admin/school-leads/{lead_id}` (list shows `assigned_name`; PATCH still sends `assigned_to`)                            |
+| Change requests | `GET /api/v1/enrollment/change-requests`, `POST /api/v1/enrollment/change-requests/{request_id}/decision`; a request with `route_to: school` names and links its school           |
+| Duplicates      | `GET /api/v1/users/duplicates`, `POST /api/v1/users/duplicates/{duplicate_id}/decision`                                                                                           |
+| Schools         | `GET` and `POST /api/v1/organisations`, `GET` and `PATCH /api/v1/organisations/{organisation_id}`, `POST .../status`, `POST` and `DELETE .../members`, `GET /api/v1/me/schools`   |
+| Settings        | `GET /api/v1/admin/settings`, `PUT /api/v1/admin/settings/{key}`, `GET /api/v1/admin/settings/{key}/history`                                                                      |
+| Webhooks        | `GET` and `POST /api/v1/notifications/admin/webhooks`, `PATCH` and `DELETE .../{endpoint_id}`                                                                                     |
+| Deliveries      | `GET /api/v1/notifications/admin/deliveries`                                                                                                                                      |
+| Site pages      | `POST /api/v1/admin/site-pages`                                                                                                                                                   |
+| Content edits   | `GET /api/v1/content/changes`, `GET /api/v1/content/changes/{change_id}` (See it), `POST …/decision`                                                                              |
+| Open reviews    | `GET /api/v1/content/reviews` (`draft`, `in_review`, `changes_requested`); list only, the console does not submit or close reviews                                                |
+| Demo sets       | `/admin/content/demo-sets`: current set from `GET /api/v1/catalog/grade-levels/{grade}/demo`, saved with `PUT /api/v1/content/demo-sets/{grade_level_id}` (15 to 30 question ids) |
+| Subject pools   | Draft **Delete draft** (after confirmation): `DELETE /api/v1/curriculum/pool-versions/{version_id}`                                                                               |
+| Account family  | **Link a parent**: find by phone, email or username (`GET /api/v1/users?identifier_kind=…&identifier=…`), then `POST /api/v1/users/{user_id}/guardianships`                       |
+| Session         | Sign-in cookie restore; account menu **Sign out** (`POST /api/v1/auth/sign-out`) and **Sign out of all devices** (`POST /api/v1/auth/sign-out-everywhere`)                        |
+| My account      | `/admin/account`, `/admin/account/security`, `/admin/account/notifications`: see [Staff account pages](#staff-account-pages)                                                      |
+| Drive           | `/admin/drive`: see [Drive](#drive)                                                                                                                                               |
 
 ## Drive
 
