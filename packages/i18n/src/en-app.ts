@@ -27,6 +27,7 @@ export const enApp = {
   tabs: {
     home: "Home",
     learn: "Learn",
+    play: "Play",
     search: "Search",
     me: "Me",
     children: "Children",

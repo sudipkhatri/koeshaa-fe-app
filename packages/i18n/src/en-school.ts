@@ -6,6 +6,10 @@ export const enSchool = {
     students: "Students",
     import: "Add students",
     progress: "Progress",
+    changeRequests: "Change requests",
+    requestsIntro:
+      "Your students ask here to move class, stream or optional subjects after their correction window has closed. Requests routed to this school wait for your decision, oldest first.",
+    requestsFilterNote: "Status is the only filter.",
     thisSchool: "This school",
     people: "People",
     details: "School details",

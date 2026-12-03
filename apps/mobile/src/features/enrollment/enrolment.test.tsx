@@ -170,6 +170,8 @@ describe("Enrolment manage", () => {
               reason_code: "wrong_class",
               reason_text: null,
               proposed: {},
+              route_to: "admin",
+              routed_to_organisation_id: null,
               status: "submitted",
               decided_by: null,
               decided_at: null,

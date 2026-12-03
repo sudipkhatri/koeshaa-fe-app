@@ -17,7 +17,10 @@ jest.mock("expo-secure-store", () => {
     deleteItemAsync: async (key: string) => void store.delete(key),
   };
 });
-jest.mock("expo-crypto", () => ({ randomUUID: () => "00000000-0000-4000-8000-000000000000" }));
+jest.mock("expo-crypto", () => ({
+  randomUUID: () => "00000000-0000-4000-8000-000000000000",
+  getRandomBytes: (count: number) => Uint8Array.from({ length: count }, (_, index) => index * 7),
+}));
 jest.mock("expo-device", () => ({ deviceName: "Test phone", modelName: "Test" }));
 jest.mock("expo-network", () => ({
   getNetworkStateAsync: async () => ({ isConnected: true, isInternetReachable: true }),

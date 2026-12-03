@@ -30,6 +30,7 @@ export const neApp = {
   tabs: {
     home: "गृह",
     learn: "सिक्ने",
+    play: "खेल",
     search: "खोज",
     me: "म",
     children: "बच्चाहरू",

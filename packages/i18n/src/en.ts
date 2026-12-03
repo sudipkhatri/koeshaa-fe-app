@@ -4,6 +4,7 @@ import { enApp } from "./en-app";
 import { enAuth } from "./en-auth";
 import { enDomainErrors } from "./en-domain-errors";
 import { enDrive } from "./en-drive";
+import { enLearning } from "./en-learning";
 import { enSchool } from "./en-school";
 
 export const en = {
@@ -13,6 +14,7 @@ export const en = {
   ...enSchool,
   ...enAccount,
   ...enDrive,
+  ...enLearning,
   app: {
     name: "Keoshaa",
     tagline: "Learn, revise and play, class by class.",
