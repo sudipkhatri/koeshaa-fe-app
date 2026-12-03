@@ -39,6 +39,10 @@ Every merged change adds a line under **Unreleased** in the right section.
 
 ### Changed
 
+- Web colours follow the Keosha Study brand in a light, mostly neutral theme: Paper and white backgrounds, grey text and borders, Forest green only for main actions and headings. The web stays light whatever the system setting (dark tokens remain for mobile). Lexend replaces Inter. A contrast test keeps text readable in both palettes.
+- Admin **Roles** is redesigned: one list with All / Platform / Organisation tabs and search; a role opens in a side panel (`/admin/roles/{id}` still links to it) with permissions shown as one row per area and an action pill for each permission, a select-all per area, a save bar that only enables when something changed, and a confirmation before deleting. New roles are created in the same panel. Permission names are now grouped by `area:action` (they were split on `.` and every permission became its own group).
+- New shared admin components: `OffCanvas` (side panel with title, close, expand, and a Cancel/Save footer that stays in view) and `Modal` (confirmations).
+
 - Web admin code is reorganised into per-domain feature folders, and ESLint now blocks deep imports between features. No behaviour change. Action: import another feature only through `@/features/<name>` (see [architecture](explanation/architecture.md)). Large content screens (`PoolEditor`, `PlacePicker`, `QuestionForm`) and the school-portal tests are split into smaller files; the unused `BuildingNextScreen` is removed.
 - Mobile sign-up and adding a child send the consent versions from `GET /public/consent-versions` instead of reading the published pages and falling back to a hard-coded version. If the versions cannot be read, nothing is registered and the error is shown.
 - DataTable cleanup after migration: each roles table keeps its own sort state; published releases sort the full in-memory list before paging (`pageWindow`); school-leads store uses `cursorListSlice`; TablePager/`searchDraft` naming tightened; vague store comments and the `leadTone` screen re-export removed.

@@ -7,8 +7,8 @@ import { buildMobileCss, buildWebTheme } from "./theme.ts";
 describe("theme builders", () => {
   it("defines every colour for light and dark", () => {
     expect(Object.keys(color.dark)).toEqual(Object.keys(color.light));
-    expect(buildMobileCss()).toContain("--color-primary: #056B67;");
-    expect(buildMobileCss()).toContain("--color-primary: #0A7A74;");
+    expect(buildMobileCss()).toContain("--color-primary: #11532D;");
+    expect(buildMobileCss()).toContain("--color-primary: #F2F2EF;");
     expect(buildWebTheme()).toContain("--color-subject-science: #047857;");
   });
 });

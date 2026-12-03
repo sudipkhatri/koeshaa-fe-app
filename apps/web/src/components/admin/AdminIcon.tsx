@@ -115,6 +115,34 @@ const paths = {
   chevronLeft: <path d="M12 5 7 10l5 5" strokeLinecap="round" strokeLinejoin="round" />,
   chevronRight: <path d="m8 5 5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />,
   plus: <path d="M10 4.5v11M4.5 10h11" strokeLinecap="round" />,
+  check: <path d="m4.5 10.5 3.5 3.5 7.5-8" strokeLinecap="round" strokeLinejoin="round" />,
+  maximize: (
+    <path
+      d="M11.5 4.5h4v4M8.5 15.5h-4v-4M15.5 4.5l-5 5M4.5 15.5l5-5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+  minimize: (
+    <path
+      d="M14.5 9.5h-4v-4M5.5 10.5h4v4M10.5 9.5l5-5M9.5 10.5l-5 5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+  close: <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" strokeLinecap="round" />,
+  search: (
+    <>
+      <circle cx="9" cy="9" r="5" />
+      <path d="m16 16-3.4-3.4" strokeLinecap="round" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="4.5" y="9" width="11" height="7.5" rx="1.5" />
+      <path d="M7 9V6.8a3 3 0 0 1 6 0V9" />
+    </>
+  ),
 } as const;
 
 export type AdminIconName = keyof typeof paths;

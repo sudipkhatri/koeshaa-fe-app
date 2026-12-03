@@ -1,13 +1,20 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { API, server } from "@/test/server";
 
 import { AccountStatesScreen } from "@/features/accounts";
 import { renderAdmin } from "@/test/admin-test-utils";
-import { RoleScreen } from "./RoleScreen";
 import { RolesScreen } from "./RolesScreen";
+
+const push = vi.fn();
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push, replace: vi.fn() }),
+  usePathname: () => "/admin/roles",
+}));
+
+beforeEach(() => push.mockReset());
 
 const ROLE = "01J9Z8Y7X6W5V4T3S2R1Q0P9N3";
 const ORG_ROLE = "01J9Z8Y7X6W5V4T3S2R1Q0P9N2";
@@ -24,14 +31,15 @@ function role(id: string, extra: Record<string, unknown> = {}) {
     scope_kind: "platform",
     is_system: true,
     description: "Runs the platform",
-    permissions: ["content.draft.read"],
+    permissions: ["content:read"],
     ...extra,
   };
 }
 
 const catalog = [
-  { name: "content.draft.read", description: "Read drafts" },
-  { name: "content.draft.write", description: "Write drafts" },
+  { name: "content:read", description: "Read content" },
+  { name: "content:manage", description: "Add and change content" },
+  { name: "school_students:read", description: "See a school's students" },
 ];
 
 const bothRoles = [
@@ -54,70 +62,55 @@ function mockRoles(roles: unknown[] = bothRoles) {
 }
 
 describe("admin roles", () => {
-  it("splits roles by scope and leaves the people count unmarked", async () => {
+  it("lists every role in one table with scope tabs", async () => {
     mockRoles();
     renderAdmin(<RolesScreen />);
     const platform = await screen.findByRole("link", { name: "Platform admin" });
     expect(platform.getAttribute("href")).toBe(`/admin/roles/${ROLE}`);
-    expect(platform.className).not.toContain("underline");
     expect(screen.getByRole("link", { name: "School teacher" }).getAttribute("href")).toBe(
       `/admin/roles/${ORG_ROLE}`,
     );
     expect(screen.getByText("Built in")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "View" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Edit" })).toBeTruthy();
-    expect(screen.getByText(/Nothing returns how many accounts/)).toBeTruthy();
-    expect(screen.getAllByText("API to be added")).toHaveLength(2);
+    expect(screen.queryByText("API to be added")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Organisation/ }));
+    expect(screen.queryByRole("link", { name: "Platform admin" })).toBeNull();
+    expect(screen.getByRole("link", { name: "School teacher" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^All/ }));
+    expect(screen.getByRole("link", { name: "Platform admin" })).toBeTruthy();
   });
 
-  it("sorts platform and organisation tables independently", async () => {
+  it("searches roles by name or description", async () => {
+    mockRoles();
+    renderAdmin(<RolesScreen />);
+    const search = await screen.findByPlaceholderText("Search roles");
+    fireEvent.change(search, { target: { value: "teaches" } });
+    expect(screen.queryByRole("link", { name: "Platform admin" })).toBeNull();
+    expect(screen.getByRole("link", { name: "School teacher" })).toBeTruthy();
+    fireEvent.change(search, { target: { value: "nobody" } });
+    expect(screen.getByText("No role matches your search.")).toBeTruthy();
+  });
+
+  it("sorts the table by role name", async () => {
     mockRoles([
-      role(ROLE, { name: "Zebra platform" }),
-      role("01J9Z8Y7X6W5V4T3S2R1Q0P9N4", {
-        name: "Alpha platform",
-        scope_kind: "platform",
-        is_system: false,
-        description: "Second platform",
-        permissions: [],
-      }),
-      role(ORG_ROLE, {
-        name: "Zebra org",
-        account_kind: "member",
-        scope_kind: "organisation",
-        is_system: false,
-        description: "First org",
-        permissions: [],
-      }),
-      role("01J9Z8Y7X6W5V4T3S2R1Q0P9N5", {
-        name: "Alpha org",
-        account_kind: "member",
-        scope_kind: "organisation",
-        is_system: false,
-        description: "Second org",
-        permissions: [],
-      }),
+      role(ROLE, { name: "Zebra" }),
+      role(ORG_ROLE, { name: "Alpha", scope_kind: "organisation", is_system: false }),
     ]);
     renderAdmin(<RolesScreen />);
-    await screen.findByRole("link", { name: "Alpha platform" });
-    const headers = screen.getAllByRole("button", { name: "Role" });
-    fireEvent.click(headers[0]!);
-    const platformLinks = screen
-      .getAllByRole("link")
-      .map((link) => link.textContent)
-      .filter((name) => name?.includes("platform"));
-    const orgLinks = screen
-      .getAllByRole("link")
-      .map((link) => link.textContent)
-      .filter((name) => name?.includes("org"));
-    expect(platformLinks).toEqual(["Zebra platform", "Alpha platform"]);
-    expect(orgLinks).toEqual(["Alpha org", "Zebra org"]);
+    await screen.findByRole("link", { name: "Alpha" });
+    const names = () =>
+      screen
+        .getAllByRole("link")
+        .map((link) => link.textContent)
+        .filter((name) => name === "Alpha" || name === "Zebra");
+    expect(names()).toEqual(["Alpha", "Zebra"]);
+    fireEvent.click(screen.getByRole("button", { name: "Role" }));
+    expect(names()).toEqual(["Zebra", "Alpha"]);
   });
 
   it("says when there are no roles", async () => {
     mockRoles([]);
     renderAdmin(<RolesScreen />);
     expect(await screen.findByText("Platform roles will show up here.")).toBeTruthy();
-    expect(screen.getByText("Organisation roles will show up here.")).toBeTruthy();
   });
 
   it("says there is no connection when roles cannot load", async () => {
@@ -147,6 +140,7 @@ describe("admin roles", () => {
     );
     renderAdmin(<RolesScreen />);
     fireEvent.click(await screen.findByRole("button", { name: "New role" }));
+    expect(screen.getByRole("dialog", { name: "New role" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Create role" }));
     expect(await screen.findByText("Enter a name.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Helper" } });
@@ -162,7 +156,7 @@ describe("admin roles", () => {
       }),
     );
     expect(screen.getByLabelText("Name")).toHaveProperty("value", "Helper");
-    expect(screen.getByRole("button", { name: "No connection" })).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toBe("No connection");
   });
 });
 
@@ -176,49 +170,88 @@ describe("admin role", () => {
         return ok(
           role(ROLE, {
             is_system: false,
-            permissions: ["content.draft.read", "content.draft.write"],
+            permissions: ["content:read", "content:manage"],
           }),
         );
       }),
     );
-    renderAdmin(<RoleScreen roleId={ROLE} />);
-    const write = await screen.findByRole("checkbox", { name: /content\.draft\.write/ });
-    expect(screen.getByRole("group", { name: "content" })).toBeTruthy();
+    renderAdmin(<RolesScreen roleId={ROLE} />);
+    const panel = await screen.findByRole("dialog", { name: "Platform admin" });
+    const write = within(panel).getByRole("checkbox", { name: "Content Manage" });
+    const save = within(panel).getByRole("button", { name: "Save permissions" });
+    expect(within(panel).getByRole("group", { name: "Content" })).toBeTruthy();
+    expect(within(panel).getByRole("group", { name: "School students" })).toBeTruthy();
+    expect(within(panel).getByText("1 permissions in 1 areas")).toBeTruthy();
+    expect(save).toHaveProperty("disabled", true);
     fireEvent.click(write);
-    fireEvent.click(screen.getByRole("button", { name: "Discard" }));
-    expect(write).toHaveProperty("checked", false);
+    expect(save).toHaveProperty("disabled", false);
     fireEvent.click(write);
-    fireEvent.click(screen.getByRole("button", { name: "Save permissions" }));
+    expect(save).toHaveProperty("disabled", true);
+    fireEvent.click(write);
+    fireEvent.click(save);
     await waitFor(() =>
       expect(body).toMatchObject({
         description: "Runs the platform",
-        permissions: ["content.draft.read", "content.draft.write"],
+        permissions: ["content:read", "content:manage"],
       }),
     );
-    expect(await screen.findByText("Permissions saved.")).toBeTruthy();
+    expect(await within(panel).findByText("Permissions saved.")).toBeTruthy();
+  });
+
+  it("closes the panel back to the list", async () => {
+    mockRoles();
+    renderAdmin(<RolesScreen roleId={ROLE} />);
+    const panel = await screen.findByRole("dialog", { name: "Platform admin" });
+    expect(screen.getByRole("link", { name: "School teacher" })).toBeTruthy();
+    fireEvent.click(within(panel).getByRole("button", { name: "Close" }));
+    expect(push).toHaveBeenCalledWith("/admin/roles");
+  });
+
+  it("expands the panel", async () => {
+    mockRoles();
+    renderAdmin(<RolesScreen roleId={ROLE} />);
+    const panel = await screen.findByRole("dialog", { name: "Platform admin" });
+    fireEvent.click(within(panel).getByRole("button", { name: "Expand panel" }));
+    expect(within(panel).getByRole("button", { name: "Shrink panel" })).toBeTruthy();
   });
 
   it("filters permissions by the catalogue text", async () => {
     mockRoles([role(ROLE, { is_system: false })]);
-    renderAdmin(<RoleScreen roleId={ROLE} />);
+    renderAdmin(<RolesScreen roleId={ROLE} />);
     fireEvent.change(await screen.findByLabelText("Filter permissions"), {
-      target: { value: "write" },
+      target: { value: "students" },
     });
-    expect(screen.queryByRole("checkbox", { name: /content\.draft\.read/ })).toBeNull();
-    expect(screen.getByRole("checkbox", { name: /content\.draft\.write/ })).toBeTruthy();
+    expect(screen.queryByRole("group", { name: "Content" })).toBeNull();
+    expect(screen.getByRole("group", { name: "School students" })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Filter permissions"), { target: { value: "zzz" } });
+    expect(screen.getByText("No permissions match.")).toBeTruthy();
   });
 
   it("does not let a built-in role be changed or deleted", async () => {
     mockRoles([role(ROLE)]);
-    renderAdmin(<RoleScreen roleId={ROLE} />);
-    const box = await screen.findByRole("checkbox", { name: /content\.draft\.read/ });
+    renderAdmin(<RolesScreen roleId={ROLE} />);
+    const box = await screen.findByRole("checkbox", { name: "Content Read" });
     expect(box).toHaveProperty("disabled", true);
+    expect(screen.getByText("A built-in role cannot be changed or deleted.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Save permissions" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Delete role" })).toHaveProperty("disabled", true);
-    expect(screen.getByText(/holders of a role are not listed/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Delete role" })).toBeNull();
   });
 
-  it("deletes a custom role", async () => {
+  it("selects a whole group at once", async () => {
+    mockRoles([role(ROLE, { is_system: false })]);
+    renderAdmin(<RolesScreen roleId={ROLE} />);
+    const all = await screen.findByRole("button", { name: "Select all Content permissions" });
+    expect(screen.getByText("1 of 2")).toBeTruthy();
+    fireEvent.click(all);
+    expect(screen.getByRole("checkbox", { name: "Content Manage" })).toHaveProperty(
+      "checked",
+      true,
+    );
+    expect(screen.getByText("2 of 2")).toBeTruthy();
+    expect(screen.getByText("You have unsaved changes")).toBeTruthy();
+  });
+
+  it("asks before deleting a custom role, and can cancel", async () => {
     mockRoles([role(ROLE, { is_system: false })]);
     let deleted = false;
     server.use(
@@ -227,22 +260,42 @@ describe("admin role", () => {
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    renderAdmin(<RoleScreen roleId={ROLE} />);
+    renderAdmin(<RolesScreen roleId={ROLE} />);
     fireEvent.click(await screen.findByRole("button", { name: "Delete role" }));
-    expect(await screen.findByText("Role deleted.")).toBeTruthy();
-    expect(deleted).toBe(true);
+    const dialog = screen.getByRole("dialog", { name: "Delete this role?" });
+    expect(within(dialog).getByText(/Everyone holding Platform admin loses it/)).toBeTruthy();
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Delete this role?" })).toBeNull();
+    expect(screen.getByRole("dialog", { name: "Platform admin" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Delete role" }));
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "Delete this role?" })).getByRole("button", {
+        name: "Cancel",
+      }),
+    );
+    expect(screen.queryByRole("dialog", { name: "Delete this role?" })).toBeNull();
+    expect(deleted).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Delete role" }));
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "Delete this role?" })).getByRole("button", {
+        name: "Delete role",
+      }),
+    );
+    await waitFor(() => expect(deleted).toBe(true));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/admin/roles"));
   });
 
   it("says when the role is not in the list", async () => {
     mockRoles([role(ROLE)]);
-    renderAdmin(<RoleScreen roleId={ORG_ROLE} />);
-    expect(await screen.findByRole("heading", { name: "Nothing here yet" })).toBeTruthy();
+    renderAdmin(<RolesScreen roleId={ORG_ROLE} />);
+    expect(await screen.findByText(/That role is not in the list/)).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("says there is no connection when the role cannot load", async () => {
     mockRoles();
     server.use(http.get(`${API}/api/v1/rbac/roles`, () => HttpResponse.error()));
-    renderAdmin(<RoleScreen roleId={ROLE} />);
+    renderAdmin(<RolesScreen roleId={ROLE} />);
     expect(await screen.findByRole("heading", { name: "No connection" })).toBeTruthy();
   });
 });

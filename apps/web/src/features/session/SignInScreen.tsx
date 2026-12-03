@@ -95,24 +95,24 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
 
   return (
     <main className="flex min-h-dvh flex-wrap bg-canvas text-text">
-      <section className="flex min-w-0 flex-1 basis-80 flex-col justify-between gap-10 bg-primary px-6 py-10 text-on-primary sm:px-10 sm:py-14 lg:basis-96">
+      <section className="flex min-w-0 flex-1 basis-80 flex-col justify-between gap-10 border-line bg-canvas px-6 py-10 text-text sm:px-10 sm:py-14 lg:basis-96">
         <p className="flex items-center gap-2 text-lg font-bold">
-          <Mark tone="inverse" />
+          <Mark />
           {translate("app.name")}
         </p>
         <div className="flex max-w-xs flex-col gap-4">
-          <h1 className="text-4xl font-bold tracking-tight">{translate(aside.title)}</h1>
-          <p className="text-base text-on-primary/80">{translate(aside.body)}</p>
+          <h1 className="text-4xl font-semibold tracking-tight text-primary">
+            {translate(aside.title)}
+          </h1>
+          <p className="text-base text-text-muted">{translate(aside.body)}</p>
         </div>
         {step === "password" ? (
           <p>
             <span className="block text-2xl font-bold">{translate("auth.staffAsideRange")}</span>
-            <span className="text-sm text-on-primary/80">
-              {translate("auth.staffAsideRangeNote")}
-            </span>
+            <span className="text-sm text-text-muted">{translate("auth.staffAsideRangeNote")}</span>
           </p>
         ) : (
-          <p className="text-sm text-on-primary/80">{translate(aside.note)}</p>
+          <p className="text-sm text-text-muted">{translate(aside.note)}</p>
         )}
       </section>
       <section className="flex min-w-0 flex-1 basis-80 flex-col items-center justify-center gap-6 bg-mist px-4 py-10 sm:px-6 sm:py-14 lg:basis-96">

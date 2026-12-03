@@ -8,8 +8,6 @@ import Link from "next/link";
 import { type DataTableFeatures } from "@/components/ui/data-table";
 import { StatusPill } from "@/components/ui/StatusPill";
 
-import { ApiTag } from "@/components/admin/ApiNote";
-
 export type RoleRow = components["schemas"]["RoleRead"];
 
 type AccountKind = components["schemas"]["AccountKind"];
@@ -30,22 +28,36 @@ export function rolesColumns(opts: { translate: (key: MessageKey) => string }) {
       cell: (info) => {
         const role = info.row.original;
         return (
-          <>
-            <Link
-              href={`/admin/roles/${role.id}`}
-              className="font-semibold text-primary hover:text-primary-pressed"
-            >
-              {info.getValue()}
-            </Link>
-            {role.is_system ? (
-              <StatusPill tone="sky">{translate("admin.builtIn")}</StatusPill>
-            ) : null}
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <span className="flex flex-wrap items-center gap-2">
+              <Link
+                href={`/admin/roles/${role.id}`}
+                className="font-semibold text-admin-ink after:absolute after:inset-0 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                {info.getValue()}
+              </Link>
+              {role.is_system ? (
+                <StatusPill tone="quiet">{translate("admin.builtIn")}</StatusPill>
+              ) : null}
+            </span>
             {role.description ? (
-              <p className="text-caption text-admin-soft">{role.description}</p>
+              <span className="line-clamp-1 text-caption text-admin-soft">{role.description}</span>
             ) : null}
-          </>
+          </div>
         );
       },
+    }),
+    helper.accessor("scope_kind", {
+      id: "scope",
+      header: translate("admin.scope"),
+      enableSorting: true,
+      cell: (info) => (
+        <StatusPill tone={info.getValue() === "platform" ? "primary" : "reward"}>
+          {translate(
+            info.getValue() === "platform" ? "admin.scopePlatform" : "admin.scopeOrganisation",
+          )}
+        </StatusPill>
+      ),
     }),
     helper.accessor("account_kind", {
       id: "givenTo",
@@ -58,31 +70,6 @@ export function rolesColumns(opts: { translate: (key: MessageKey) => string }) {
       header: translate("admin.permissions"),
       enableSorting: true,
       meta: { align: "right" },
-    }),
-    helper.display({
-      id: "people",
-      header: () => (
-        <span className="inline-flex items-center gap-1.5">
-          {translate("admin.people")}
-          <ApiTag />
-        </span>
-      ),
-      cell: () => "—",
-    }),
-    helper.display({
-      id: "actions",
-      header: translate("admin.actions"),
-      cell: (info) => {
-        const role = info.row.original;
-        return (
-          <Link
-            href={`/admin/roles/${role.id}`}
-            className="text-caption font-semibold text-primary hover:text-primary-pressed"
-          >
-            {translate(role.is_system ? "admin.viewRole" : "admin.editRole")}
-          </Link>
-        );
-      },
     }),
   ]);
 }

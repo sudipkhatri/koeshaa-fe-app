@@ -11,17 +11,7 @@ import { rolesColumns, type RoleRow } from "./roles-columns";
 const emptyRoles: RoleRow[] = [];
 const initialSorting: SortingState = [{ id: "name", desc: false }];
 
-export function RoleTable({
-  title,
-  hint,
-  roles,
-  empty,
-}: {
-  title: string;
-  hint: string;
-  roles: RoleRow[];
-  empty: string;
-}) {
+export function RoleTable({ roles }: { roles: RoleRow[] }) {
   const { translate } = useMessages();
   const [sorting, setSorting] = useState<SortingState>(initialSorting);
   const data = roles.length === 0 ? emptyRoles : roles;
@@ -40,16 +30,10 @@ export function RoleTable({
   });
 
   return (
-    <section className="flex flex-col gap-3">
-      <div>
-        <h2 className="text-body font-semibold">{title}</h2>
-        <p className="text-caption text-admin-soft">{hint}</p>
-      </div>
-      {roles.length === 0 ? (
-        <p className="text-caption text-admin-soft">{empty}</p>
-      ) : (
-        <DataTable table={table} minWidth="min-w-190" />
-      )}
-    </section>
+    <DataTable
+      table={table}
+      minWidth="min-w-160"
+      rowClassName={() => "relative cursor-pointer hover:bg-admin-subtle"}
+    />
   );
 }
