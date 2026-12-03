@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { ChoiceField } from "@/components/ui/ChoiceField";
-import { useStreams } from "@/features/admin/curriculum-api";
+import { useStreams } from "@/features/curriculum";
 import { fieldText, recordFormFailure } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
 

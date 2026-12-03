@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { server } from "@/test/server";
 
 import { AccountSecurity } from "./AccountSecurity";
-import { ME, apiError, me, phone, renderAccount, serveMe } from "./account-test-utils";
+import { ME, apiError, me, phone, renderAccount, serveMe } from "@/test/account-test-utils";
 
 const username = {
   ...phone,

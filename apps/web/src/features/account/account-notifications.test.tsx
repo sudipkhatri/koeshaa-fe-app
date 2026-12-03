@@ -6,7 +6,7 @@ import { setAccessToken } from "@/lib/session";
 import { API, server } from "@/test/server";
 
 import { AccountNotifications } from "./AccountNotifications";
-import { apiError, renderAccount } from "./account-test-utils";
+import { apiError, renderAccount } from "@/test/account-test-utils";
 
 const LIST = `${API}/api/v1/notifications`;
 const FIRST = "01J9Z8Y7X6W5V4T3S2R1Q0P9A1";

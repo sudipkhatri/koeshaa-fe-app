@@ -4,9 +4,9 @@ import type { components } from "@keoshaa/api-client";
 import Link from "next/link";
 import { useState } from "react";
 
-import { useGradeLevels } from "@/features/admin/curriculum-api";
-import { formatDay } from "@/features/admin/format";
-import { LoadMore, QueryGate } from "@/features/admin/QueryGate";
+import { useGradeLevels } from "@/features/curriculum";
+import { formatDay } from "@/lib/format";
+import { LoadMore, QueryGate } from "@/components/admin/QueryGate";
 import { ChoiceField } from "@/components/ui/ChoiceField";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { useMessages } from "@/lib/locale";

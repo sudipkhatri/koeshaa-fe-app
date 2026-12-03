@@ -8,14 +8,18 @@ import { useMemo, useState } from "react";
 import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
-import { AdminButtonLink, ApiTag, Panel } from "./admin-ui";
-import { AdminIcon } from "./AdminIcon";
-import { AdminPage } from "./AdminPage";
-import { flattenPages, useDeliveries, useSchoolLeads } from "./api";
-import { homeLeadsColumns, type HomeLeadRow } from "./home-leads-columns";
+import { AdminButtonLink } from "@/components/admin/AdminButton";
+import { ApiTag } from "@/components/admin/ApiNote";
+import { Panel } from "@/components/admin/Panel";
+import { AdminIcon } from "@/components/admin/AdminIcon";
+import { AdminPage } from "@/components/admin/AdminPage";
+import { flattenPages } from "@/lib/pagination";
+import { useDeliveries } from "@/features/webhooks";
+import { useSchoolLeads } from "@/features/school-leads";
+import { homeLeadsColumns, type HomeLeadRow } from "@/features/school-leads";
 import { CountCard } from "./OverviewCards";
-import { useOrganisations } from "./organisations-api";
-import { QueryGate } from "./QueryGate";
+import { useOrganisations } from "@/features/organisations";
+import { QueryGate } from "@/components/admin/QueryGate";
 
 type Lead = components["schemas"]["SchoolLeadRead"];
 type Delivery = components["schemas"]["DeliveryRead"];

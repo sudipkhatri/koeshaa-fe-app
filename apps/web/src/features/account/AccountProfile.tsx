@@ -1,7 +1,7 @@
 "use client";
 
-import { ApiNote } from "@/features/admin/admin-ui";
-import { QueryGate } from "@/features/admin/QueryGate";
+import { ApiNote } from "@/components/admin/ApiNote";
+import { QueryGate } from "@/components/admin/QueryGate";
 import { useMessages } from "@/lib/locale";
 
 import { AccountFacts } from "./AccountFacts";

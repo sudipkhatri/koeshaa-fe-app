@@ -1,4 +1,4 @@
-import { ContentNewScreen } from "@/features/admin/ContentNewScreen";
+import { ContentNewScreen } from "@/features/content";
 
 export const instant = false;
 

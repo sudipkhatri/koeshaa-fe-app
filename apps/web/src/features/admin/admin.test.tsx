@@ -7,13 +7,13 @@ import { API, server } from "@/test/server";
 
 import { AdminApp } from "./AdminApp";
 import { AdminHomeScreen } from "./AdminHomeScreen";
-import { AdminPage } from "./AdminPage";
-import { DeliveriesScreen } from "./DeliveriesScreen";
-import { SettingsScreen } from "./SettingsScreen";
-import { SitePageScreen } from "./SitePageScreen";
-import { WebhooksScreen } from "./WebhooksScreen";
+import { AdminPage } from "@/components/admin/AdminPage";
+import { DeliveriesScreen } from "@/features/webhooks";
+import { WebhooksScreen } from "@/features/webhooks";
+import { SettingsScreen } from "@/features/settings";
+import { SitePageScreen } from "@/features/site-pages";
 
-import { LEAD_ID, page, renderAdmin } from "./admin-test-utils";
+import { LEAD_ID, page, renderAdmin } from "@/test/admin-test-utils";
 
 describe("admin session", () => {
   it("shows sign-in when the session check has no connection", async () => {

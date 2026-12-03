@@ -10,7 +10,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 
-import { cursorPage, requireData } from "@/features/admin/api";
+import { cursorPage, requireData } from "@/lib/pagination";
 import { api } from "@/lib/api";
 
 export type DriveNode = components["schemas"]["NodeRead"];

@@ -4,14 +4,15 @@ import { Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } f
 
 import { AdminSkeleton } from "@/components/ui/Skeleton";
 import { StateView } from "@/components/ui/StateView";
-import { SessionProvider, SignInScreen, useSession } from "@/features/session";
+import { SessionProvider, useSession } from "@/features/session";
+import { SignInScreen } from "@/features/session";
 import { LocaleProvider, useMessages } from "@/lib/locale";
 import { QueryProvider } from "@/lib/query";
 
 import { AdminNav, CurrentAdminNav } from "./AdminNav";
-import { AdminShellContext } from "./admin-shell";
-import { ViewSessionBanner } from "./ViewSessionBanner";
-import { clearViewSession } from "./view-session";
+import { AdminShellContext } from "@/components/admin/admin-shell";
+import { ViewSessionBanner } from "@/features/accounts";
+import { clearViewSession } from "@/features/accounts";
 
 const COLLAPSED_KEY = "keoshaa.adminNav";
 

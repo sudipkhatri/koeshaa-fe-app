@@ -4,12 +4,12 @@ import { useTable } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 
 import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
-import { AdminButton } from "@/features/admin/admin-ui";
-import { QueryGate } from "@/features/admin/QueryGate";
+import { AdminButton } from "@/components/admin/AdminButton";
+import { QueryGate } from "@/components/admin/QueryGate";
 import { errorMessage, formatRetryTime } from "@/lib/errors";
 import { useMessages } from "@/lib/locale";
 
-import { FormAlert } from "./AccountCard";
+import { FormAlert } from "@/components/admin/FormAlert";
 import { deviceColumns } from "./device-columns";
 import { useDevices, useSignOutDevice, type Device } from "./security-api";
 

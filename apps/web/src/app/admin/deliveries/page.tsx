@@ -1,4 +1,4 @@
-import { DeliveriesScreen } from "@/features/admin/DeliveriesScreen";
+import { DeliveriesScreen } from "@/features/webhooks";
 
 export const instant = false;
 

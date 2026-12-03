@@ -9,13 +9,13 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import { LIST_STALE_MS, requireData } from "@/features/admin/api";
+import { LIST_STALE_MS, requireData } from "@/lib/pagination";
 import {
   schoolSeatKeys,
   useOrganisationContracts,
   useOrganisationSeats,
-} from "@/features/admin/organisation-seats-api";
-import { organisationKeys } from "@/features/admin/organisations-api";
+} from "@/features/organisations";
+import { organisationKeys } from "@/features/organisations";
 import { api } from "@/lib/api";
 
 import {

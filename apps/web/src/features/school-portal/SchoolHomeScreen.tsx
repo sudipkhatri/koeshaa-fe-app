@@ -3,9 +3,9 @@
 import type { components } from "@keoshaa/api-client";
 import Link from "next/link";
 
-import { currentContract } from "@/features/admin/organisation-seats-api";
-import { formatDay, formatPaisa } from "@/features/admin/format";
-import { QueryGate } from "@/features/admin/QueryGate";
+import { currentContract } from "@/features/organisations";
+import { formatDay, formatPaisa } from "@/lib/format";
+import { QueryGate } from "@/components/admin/QueryGate";
 import { useMessages } from "@/lib/locale";
 
 import { SchoolPage } from "./SchoolPage";

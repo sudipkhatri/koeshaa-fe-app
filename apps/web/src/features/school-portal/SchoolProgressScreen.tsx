@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 
-import { formatDay } from "@/features/admin/format";
-import { QueryGate } from "@/features/admin/QueryGate";
+import { formatDay } from "@/lib/format";
+import { QueryGate } from "@/components/admin/QueryGate";
 import { useMessages } from "@/lib/locale";
 
 import { SchoolPage } from "./SchoolPage";

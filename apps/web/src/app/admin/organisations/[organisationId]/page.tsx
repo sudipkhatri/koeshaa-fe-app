@@ -1,4 +1,4 @@
-import { OrganisationScreen } from "@/features/admin/OrganisationScreen";
+import { OrganisationScreen } from "@/features/organisations";
 
 export const instant = false;
 

@@ -6,8 +6,8 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { AccountMenuItems } from "@/features/account";
-import { AccountSignOutMenu } from "@/features/session/AccountSignOutMenu";
-import { useDismissibleMenu } from "@/features/session/useDismissibleMenu";
+import { AccountSignOutMenu } from "@/features/session";
+import { useDismissibleMenu } from "@/features/session";
 import { useMessages } from "@/lib/locale";
 
 import { SchoolIcon, type SchoolIconName } from "./SchoolIcons";

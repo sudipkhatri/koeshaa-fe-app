@@ -1,4 +1,4 @@
-import { RoleScreen } from "@/features/admin/RoleScreen";
+import { RoleScreen } from "@/features/access";
 
 export const instant = false;
 

@@ -1,4 +1,4 @@
-import { PoolScreen } from "@/features/admin/PoolScreen";
+import { PoolScreen } from "@/features/content";
 
 export const instant = false;
 

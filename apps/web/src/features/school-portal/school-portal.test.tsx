@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { LEAD_ID, renderAdmin } from "@/features/admin/admin-test-utils";
+import { LEAD_ID, renderAdmin } from "@/test/admin-test-utils";
 import { API, server } from "@/test/server";
 
 import { SchoolShellStub } from "./SchoolApp";

@@ -4,7 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 
 import { ChoiceField } from "@/components/ui/ChoiceField";
-import { AdminButton, AdminTextInput } from "@/features/admin/admin-ui";
+import { AdminButton } from "@/components/admin/AdminButton";
+import { AdminTextInput } from "@/components/admin/AdminTextInput";
 import { fieldText, recordFormFailure } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
 

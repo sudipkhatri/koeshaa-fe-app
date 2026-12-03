@@ -1,4 +1,4 @@
-import { AdminHomeScreen } from "@/features/admin/AdminHomeScreen";
+import { AdminHomeScreen } from "@/features/admin";
 
 export const instant = false;
 

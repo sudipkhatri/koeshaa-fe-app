@@ -4,8 +4,8 @@ import type { Locale, MessageKey } from "@keoshaa/i18n";
 import { createColumnHelper } from "@tanstack/react-table";
 
 import { type DataTableFeatures } from "@/components/ui/data-table";
-import { AdminButton } from "@/features/admin/admin-ui";
-import { formatDay } from "@/features/admin/format";
+import { AdminButton } from "@/components/admin/AdminButton";
+import { formatDay } from "@/lib/format";
 
 import type { DriveNode } from "./api";
 import { formatBytes } from "./format";

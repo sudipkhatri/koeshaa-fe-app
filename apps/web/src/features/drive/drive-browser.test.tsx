@@ -3,8 +3,8 @@ import { http, HttpResponse } from "msw";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { page, renderAdmin } from "@/features/admin/admin-test-utils";
-import { apiError } from "@/features/account/account-test-utils";
+import { page, renderAdmin } from "@/test/admin-test-utils";
+import { apiError } from "@/test/account-test-utils";
 import { server } from "@/test/server";
 
 import { DriveBrowser, DriveTabs, type DriveView } from "./DriveBrowser";
@@ -17,7 +17,7 @@ import {
   node,
   serveQuota,
   serveRoot,
-} from "./drive-test-utils";
+} from "@/test/drive-test-utils";
 
 function Drive() {
   const [view, setView] = useState<DriveView>("files");

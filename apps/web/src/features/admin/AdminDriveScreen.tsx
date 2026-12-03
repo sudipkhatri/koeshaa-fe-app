@@ -5,7 +5,7 @@ import { useState } from "react";
 import { DriveBrowser, DriveTabs, type DriveView } from "@/features/drive";
 import { useMessages } from "@/lib/locale";
 
-import { AdminPage } from "./AdminPage";
+import { AdminPage } from "@/components/admin/AdminPage";
 
 export function AdminDriveScreen() {
   const { translate } = useMessages();

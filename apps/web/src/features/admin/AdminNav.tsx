@@ -7,8 +7,8 @@ import { Fragment, useEffect } from "react";
 import { useMessages } from "@/lib/locale";
 
 import { AdminAccount } from "./AdminAccount";
-import { AdminIcon } from "./AdminIcon";
-import { useAdminShell } from "./admin-shell";
+import { AdminIcon } from "@/components/admin/AdminIcon";
+import { useAdminShell } from "@/components/admin/admin-shell";
 import { useNavBadges, type BadgeTone, type NavBadge } from "./nav-counts";
 import { isCurrent, NAV_GROUPS, OVERVIEW, type NavItem } from "./nav-items";
 

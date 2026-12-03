@@ -1,4 +1,4 @@
-import { AccountStatesScreen } from "@/features/admin/AccountStatesScreen";
+import { AccountStatesScreen } from "@/features/accounts";
 
 export const instant = false;
 

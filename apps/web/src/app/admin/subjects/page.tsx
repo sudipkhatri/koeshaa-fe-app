@@ -1,4 +1,4 @@
-import { SubjectsScreen } from "@/features/admin/SubjectsScreen";
+import { SubjectsScreen } from "@/features/curriculum";
 
 export const instant = false;
 

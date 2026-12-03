@@ -5,8 +5,8 @@ import { createColumnHelper } from "@tanstack/react-table";
 
 import { type DataTableFeatures } from "@/components/ui/data-table";
 import { StatusPill } from "@/components/ui/StatusPill";
-import { AdminButton } from "@/features/admin/admin-ui";
-import { formatDay, formatWhen } from "@/features/admin/format";
+import { AdminButton } from "@/components/admin/AdminButton";
+import { formatDay, formatWhen } from "@/lib/format";
 
 import type { Device } from "./security-api";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { AdminButton } from "@/features/admin/admin-ui";
+import { AdminButton } from "@/components/admin/AdminButton";
 import { errorMessage, formatRetryTime } from "@/lib/errors";
 import { useMessages } from "@/lib/locale";
 

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { API, server } from "@/test/server";
 
 import { PartUploadError, contentTypeOf, uploadFile, type UploadSession } from "./upload";
-import { UPLOAD_ID, node } from "./drive-test-utils";
+import { UPLOAD_ID, node } from "@/test/drive-test-utils";
 
 const STORAGE = "https://storage.test";
 

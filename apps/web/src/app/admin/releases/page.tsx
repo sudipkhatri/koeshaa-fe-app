@@ -1,4 +1,4 @@
-import { ReleasesScreen } from "@/features/admin/ReleasesScreen";
+import { ReleasesScreen } from "@/features/releases";
 
 export const instant = false;
 

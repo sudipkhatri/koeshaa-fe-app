@@ -6,7 +6,7 @@ import type { MessageKey } from "@keoshaa/i18n";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 
-import { formatDay, formatPhone } from "@/features/admin/format";
+import { formatDay, formatPhone } from "@/lib/format";
 import { recordFormFailure, fieldText } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
 

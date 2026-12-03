@@ -1,6 +1,6 @@
 import { NetworkError } from "@keoshaa/core";
 
-import { requireData } from "@/features/admin/api";
+import { requireData } from "@/lib/pagination";
 import { api } from "@/lib/api";
 
 import type { DriveNode } from "./api";

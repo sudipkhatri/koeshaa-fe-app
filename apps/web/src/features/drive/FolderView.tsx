@@ -4,8 +4,8 @@ import { useTable } from "@tanstack/react-table";
 import { useCallback, useMemo, useRef, useState } from "react";
 
 import { DataTable, TablePager, dataTableFeatures } from "@/components/ui/data-table";
-import { FormAlert } from "@/features/account/AccountCard";
-import { AdminButton } from "@/features/admin/admin-ui";
+import { FormAlert } from "@/components/admin/FormAlert";
+import { AdminButton } from "@/components/admin/AdminButton";
 
 import { errorMessage, formatRetryTime } from "@/lib/errors";
 import { useMessages } from "@/lib/locale";

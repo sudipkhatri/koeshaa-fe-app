@@ -37,6 +37,7 @@ Every merged change adds a line under **Unreleased** in the right section.
 
 ### Changed
 
+- Web admin code is reorganised into per-domain feature folders, and ESLint now blocks deep imports between features. No behaviour change. Action: import another feature only through `@/features/<name>` (see [architecture](explanation/architecture.md)).
 - Mobile sign-up and adding a child send the consent versions from `GET /public/consent-versions` instead of reading the published pages and falling back to a hard-coded version. If the versions cannot be read, nothing is registered and the error is shown.
 - DataTable cleanup after migration: each roles table keeps its own sort state; published releases sort the full in-memory list before paging (`pageWindow`); school-leads store uses `cursorListSlice`; TablePager/`searchDraft` naming tightened; vague store comments and the `leadTone` screen re-export removed.
 - Admin Accounts search filters stay top-aligned when identifier validation shows an error under the search field.

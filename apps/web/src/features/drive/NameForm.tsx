@@ -2,8 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 
-import { FormAlert } from "@/features/account/AccountCard";
-import { AdminButton, AdminTextInput } from "@/features/admin/admin-ui";
+import { FormAlert } from "@/components/admin/FormAlert";
+import { AdminButton } from "@/components/admin/AdminButton";
+import { AdminTextInput } from "@/components/admin/AdminTextInput";
 import { errorMessage, formatRetryTime } from "@/lib/errors";
 import { useMessages } from "@/lib/locale";
 
