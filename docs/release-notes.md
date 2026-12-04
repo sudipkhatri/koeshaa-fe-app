@@ -6,6 +6,8 @@ Every merged change adds a line under **Unreleased** in the right section.
 
 ### Added
 
+- Table toolbars have a **Search this table** box that matches text in any column of the rows shown (Accounts keeps its exact server search).
+
 - **Toasts**: a shared `Toast` (icon, variant success / error / info / warning, title, description) and `toast()` helper, shown top right. Used for create account, create school, new role, saved permissions, and finished or failed background tasks; errors stay until closed.
 - Accounts rows have a "⋮" menu: open account, resume, reset two-step sign-in and sign out everywhere. Table pagers use compact arrow buttons.
 
