@@ -3,7 +3,14 @@
 import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 
-import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
+import { useQueryClient } from "@tanstack/react-query";
+
+import {
+  DataTable,
+  DataTableToolbar,
+  SelectionBar,
+  dataTableFeatures,
+} from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
 import { AdminButton } from "@/components/admin/AdminButton";
@@ -24,6 +31,7 @@ export function GradeLevels({
   onIncludeRetiredChange: (next: boolean) => void;
 }) {
   const { locale, translate } = useMessages();
+  const queryClient = useQueryClient();
   const grades = useGradeLevels(includeRetired);
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -95,6 +103,14 @@ export function GradeLevels({
         emptyTitle="admin.emptyGrades"
         emptyMessage="admin.emptyGradesBody"
       >
+        <DataTableToolbar
+          table={table}
+          exportName="grades.csv"
+          onRefresh={() =>
+            void queryClient.invalidateQueries({ queryKey: ["admin", "curriculum"] })
+          }
+        />
+        <SelectionBar table={table} exportName="grades.csv" />
         <DataTable
           table={table}
           minWidth="min-w-150"

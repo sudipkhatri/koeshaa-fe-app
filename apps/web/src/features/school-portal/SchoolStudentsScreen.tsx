@@ -35,8 +35,9 @@ export function SchoolStudentsScreen({ organisationId }: { organisationId: strin
 
   return (
     <SchoolPage
+      icon="accounts"
       title={translate("school.students")}
-      subtitle={
+      description={
         seats
           ? translate("school.studentsSubtitle", {
               used: String(seats.used),

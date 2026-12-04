@@ -207,12 +207,16 @@ describe("admin role", () => {
     expect(push).toHaveBeenCalledWith("/admin/roles");
   });
 
-  it("expands the panel", async () => {
+  it("resizes the panel from the handle", async () => {
     mockRoles();
     renderAdmin(<RolesScreen roleId={ROLE} />);
     const panel = await screen.findByRole("dialog", { name: "Platform admin" });
-    fireEvent.click(within(panel).getByRole("button", { name: "Expand panel" }));
-    expect(within(panel).getByRole("button", { name: "Shrink panel" })).toBeTruthy();
+    const handle = within(panel).getByRole("separator", { name: /Resize panel/ });
+    const start = Number(handle.getAttribute("aria-valuenow"));
+    fireEvent.keyDown(handle, { key: "ArrowRight" });
+    expect(Number(handle.getAttribute("aria-valuenow"))).toBe(start - 48);
+    fireEvent.keyDown(handle, { key: "ArrowLeft" });
+    expect(Number(handle.getAttribute("aria-valuenow"))).toBe(start);
   });
 
   it("filters permissions by the catalogue text", async () => {
@@ -232,8 +236,13 @@ describe("admin role", () => {
     renderAdmin(<RolesScreen roleId={ROLE} />);
     const box = await screen.findByRole("checkbox", { name: "Content Read" });
     expect(box).toHaveProperty("disabled", true);
-    expect(screen.getByText("A built-in role cannot be changed or deleted.")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Save permissions" })).toBeNull();
+    expect(
+      screen.getAllByText("A built-in role cannot be changed or deleted.").length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Save permissions" })).toHaveProperty(
+      "disabled",
+      true,
+    );
     expect(screen.queryByRole("button", { name: "Delete role" })).toBeNull();
   });
 

@@ -104,10 +104,15 @@ describe("admin session", () => {
     expect(screen.getByRole("link", { name: "Change requests" })).toBeTruthy();
     expect(await screen.findByText("9")).toBeTruthy();
     expect(await screen.findByText("Super admin")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Collapse menu" }));
-    expect(screen.getByRole("button", { name: "Expand menu" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Unpin the menu" }));
+    fireEvent.mouseLeave(nav);
+    expect(screen.getByRole("button", { name: "Pin the menu open" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Overview" }).getAttribute("title")).toBe("Overview");
-    fireEvent.click(screen.getByRole("button", { name: "Expand menu" }));
+    fireEvent.mouseEnter(nav);
+    expect(
+      screen.getByRole("button", { name: "Pin the menu open" }).getAttribute("aria-pressed"),
+    ).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: "Pin the menu open" }));
     expect(await screen.findByRole("button", { name: /Bina Karki/ })).toBeTruthy();
     expect(screen.queryByRole("menuitem", { name: "Sign out" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Account options/ }));

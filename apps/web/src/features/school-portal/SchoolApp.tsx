@@ -86,7 +86,7 @@ function SchoolFrame({ children }: { children: ReactNode }) {
 
   return (
     <SchoolShellContext.Provider value={{ menuOpen, toggleMenu: () => setMenuOpen((o) => !o) }}>
-      <div className="min-h-dvh bg-admin-page text-small text-admin-ink">
+      <div className="min-h-dvh bg-admin-page font-console text-small text-admin-ink antialiased">
         {menuOpen ? (
           <button
             type="button"

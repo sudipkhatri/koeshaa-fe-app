@@ -5,7 +5,7 @@ import type { Locale, MessageKey } from "@keoshaa/i18n";
 import { createColumnHelper } from "@tanstack/react-table";
 import Link from "next/link";
 
-import { type DataTableFeatures } from "@/components/ui/data-table";
+import { type DataTableFeatures, selectColumn } from "@/components/ui/data-table";
 import { StatusPill } from "@/components/ui/StatusPill";
 
 import { courseTone } from "./content-api";
@@ -25,6 +25,10 @@ export function contentColumns(opts: {
 }) {
   const { locale, translate, subjectFor, gradeNameFor } = opts;
   return helper.columns([
+    selectColumn<CourseRow>({
+      all: translate("admin.selectAllRows"),
+      one: translate("admin.selectThisRow"),
+    }),
     helper.accessor("subject_id", {
       id: "subject",
       header: translate("admin.subject"),

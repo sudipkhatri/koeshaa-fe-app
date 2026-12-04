@@ -41,8 +41,9 @@ export function ChangeRequestsScreen() {
 
   return (
     <AdminPage
+      icon="requests"
       title={translate("admin.changeRequests")}
-      subtitle={translate("admin.requestsSubtitle")}
+      description={translate("admin.requestsSubtitle")}
       badge={
         waitingTotal === undefined ? null : (
           <span className="rounded-full bg-reward-tint px-2.5 py-0.75 text-tag font-semibold text-on-reward-tint">

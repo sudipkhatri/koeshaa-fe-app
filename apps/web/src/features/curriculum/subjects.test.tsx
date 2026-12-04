@@ -190,7 +190,7 @@ describe("admin subjects", () => {
     const chemistryRow = (await screen.findByText("Chemistry")).closest("tr");
     if (!chemistryRow) throw new Error("missing Chemistry row");
     fireEvent.click(within(chemistryRow).getByRole("button", { name: "Edit" }));
-    const form = await screen.findByRole("form", { name: "Edit subject" });
+    const form = await screen.findByRole("dialog", { name: "Edit subject" });
     fireEvent.change(within(form).getByLabelText("Name"), { target: { value: "Chem" } });
     fireEvent.change(within(form).getByLabelText("Order"), { target: { value: "5" } });
     fireEvent.click(within(form).getByRole("button", { name: "Save" }));
@@ -249,7 +249,7 @@ describe("admin subjects", () => {
     );
     renderAdmin(<SubjectsScreen />);
     fireEvent.click(await screen.findByRole("button", { name: "Add a subject" }));
-    const form = await screen.findByRole("form", { name: "Add a subject" });
+    const form = await screen.findByRole("dialog", { name: "Add a subject" });
     fireEvent.click(within(form).getByRole("button", { name: "Add a subject" }));
     expect(await within(form).findByText("Enter a name.")).toBeTruthy();
     fireEvent.change(within(form).getByLabelText("Name"), { target: { value: "Biology" } });

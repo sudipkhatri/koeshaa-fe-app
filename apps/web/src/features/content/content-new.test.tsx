@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { API, server } from "@/test/server";
 
 import { renderAdmin } from "@/test/admin-test-utils";
-import { ContentNewScreen } from "./ContentNewScreen";
+import { ContentNewPanel } from "./ContentNewPanel";
 
 const GRADE = "01J9Z8Y7X6W5V4T3S2R1Q0P9G9";
 const MATH = "01J9Z8Y7X6W5V4T3S2R1Q0P9S1";
@@ -111,7 +111,7 @@ function mockPlace() {
 }
 
 async function openScreen() {
-  renderAdmin(<ContentNewScreen />);
+  renderAdmin(<ContentNewPanel onClose={() => undefined} />);
   expect(await screen.findByRole("heading", { name: "Add a question" })).toBeTruthy();
   fireEvent.click(await screen.findByLabelText("Subject"));
   fireEvent.click(await screen.findByRole("option", { name: "Mathematics · Class 9" }));
@@ -217,7 +217,7 @@ describe("add a question", () => {
       http.get(`${API}/api/v1/me/schools`, () => HttpResponse.json({ success: true, data: [] })),
       http.get(`${API}/api/v1/content/releases`, () => listed([])),
     );
-    renderAdmin(<ContentNewScreen />);
+    renderAdmin(<ContentNewPanel onClose={() => undefined} />);
     fireEvent.change(await screen.findByLabelText("Question"), {
       target: { value: "What is added?" },
     });

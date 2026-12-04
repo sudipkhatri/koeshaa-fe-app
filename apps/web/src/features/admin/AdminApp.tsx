@@ -10,6 +10,8 @@ import { QueryProvider } from "@/lib/query";
 
 import { AdminNav, CurrentAdminNav } from "./AdminNav";
 import { AdminShellContext } from "@/components/admin/admin-shell";
+import { TasksPanel } from "@/components/admin/TasksPanel";
+import { NotificationsPanel } from "@/features/account";
 import { ViewSessionBanner, clearViewSession } from "@/features/accounts";
 
 const COLLAPSED_KEY = "keoshaa.adminNav";
@@ -51,6 +53,12 @@ function AdminFrame({ children }: { children: ReactNode }) {
   }, [menuOpen]);
   const shell = useMemo(
     () => ({
+      topBar: (
+        <>
+          <TasksPanel />
+          <NotificationsPanel />
+        </>
+      ),
       menuOpen,
       toggleMenu: () => setMenuOpen((open) => !open),
       collapsed,
@@ -80,7 +88,7 @@ function AdminFrame({ children }: { children: ReactNode }) {
 
   return (
     <AdminShellContext.Provider value={shell}>
-      <div className="min-h-dvh bg-admin-page text-small text-admin-ink">
+      <div className="min-h-dvh bg-admin-page font-console text-small text-admin-ink antialiased">
         {menuOpen ? (
           <button
             type="button"

@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { components } from "@keoshaa/api-client";
 import { normaliseIdentifier, normalisePhone } from "@keoshaa/core";
+import { useId } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { ChoiceField } from "@/components/ui/ChoiceField";
@@ -11,7 +12,7 @@ import { useMessages } from "@/lib/locale";
 
 import { accountCreateSchema, type AccountCreateValues } from "./account-schemas";
 import { useCreateAccount } from "./accounts-api";
-import { AdminButton } from "@/components/admin/AdminButton";
+import { OffCanvas, OffCanvasSection } from "@/components/admin/OffCanvas";
 import { AdminTextInput } from "@/components/admin/AdminTextInput";
 
 type User = components["schemas"]["UserRead"];
@@ -31,12 +32,11 @@ function normalised(kind: AccountCreateValues["identifierKind"], raw: string): s
   return parsed?.kind === kind ? parsed.value : null;
 }
 
+/** "Create account" in the side panel; Save in the panel footer submits the form. */
 export function CreateAccountPanel({
-  id,
   onCreated,
   onCancel,
 }: {
-  id: string;
   onCreated: (user: User) => void;
   onCancel: () => void;
 }) {
@@ -49,19 +49,29 @@ export function CreateAccountPanel({
   const accountKind = useWatch({ control: form.control, name: "accountKind" });
   const identifierKind = useWatch({ control: form.control, name: "identifierKind" });
   const errors = form.formState.errors;
+  const formId = useId();
 
   return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-title`}
-      className="flex flex-col gap-4.5 rounded-xl border border-admin-border bg-admin-surface px-6 py-5.5"
+    <OffCanvas
+      title={translate("admin.createAccount")}
+      onClose={onCancel}
+      formId={formId}
+      saveLabel={translate("admin.createAccount")}
+      pending={form.formState.isSubmitting}
+      footerNote={
+        errors.root?.message ? (
+          <span role="alert" className="text-admin-danger">
+            {errors.root.type === "offline"
+              ? translate("common.noConnection")
+              : errors.root.message}
+          </span>
+        ) : null
+      }
     >
-      <h2 id={`${id}-title`} className="text-body font-semibold">
-        {translate("admin.createAccount")}
-      </h2>
       <form
+        id={formId}
         noValidate
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+        aria-label={translate("admin.createAccount")}
         onSubmit={form.handleSubmit(async (values) => {
           const identifier = normalised(values.identifierKind, values.identifier);
           if (!identifier) {
@@ -75,61 +85,52 @@ export function CreateAccountPanel({
           }
         })}
       >
-        <AdminTextInput
-          label={translate("admin.name")}
-          maxLength={200}
-          error={fieldText(errors.name?.message, translate)}
-          {...form.register("name")}
-        />
-        <ChoiceField
-          label={translate("admin.accountKind")}
-          {...form.register("accountKind")}
-          value={accountKind}
+        <OffCanvasSection
+          className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2"
+          title={translate("admin.accountSection")}
+          description={translate("admin.accountSectionHint")}
         >
-          {KINDS.map((item) => (
-            <option key={item} value={item}>
-              {translate(`admin.userKind.${item}`)}
-            </option>
-          ))}
-        </ChoiceField>
-        <ChoiceField
-          label={translate("admin.signsInWith")}
-          {...form.register("identifierKind")}
-          value={identifierKind}
-        >
-          {IDENTIFIERS.map((item) => (
-            <option key={item} value={item}>
-              {translate(`admin.findByOption.${item}`)}
-            </option>
-          ))}
-        </ChoiceField>
-        <AdminTextInput
-          label={translate(
-            identifierKind === "phone"
-              ? "admin.phoneNumber"
-              : identifierKind === "email"
-                ? "admin.emailAddress"
-                : "admin.username",
-          )}
-          error={fieldText(errors.identifier?.message, translate)}
-          {...form.register("identifier")}
-        />
-        {errors.root?.message ? (
-          <p role="alert" className="text-caption text-admin-danger sm:col-span-2">
-            {errors.root.message}
-          </p>
-        ) : null}
-        <div className="flex flex-wrap gap-3 sm:col-span-2">
-          <AdminButton type="submit" size="lg" pending={form.formState.isSubmitting}>
-            {translate(
-              errors.root?.type === "offline" ? "common.noConnection" : "admin.createAccount",
+          <AdminTextInput
+            label={translate("admin.name")}
+            maxLength={200}
+            error={fieldText(errors.name?.message, translate)}
+            {...form.register("name")}
+          />
+          <ChoiceField
+            label={translate("admin.accountKind")}
+            {...form.register("accountKind")}
+            value={accountKind}
+          >
+            {KINDS.map((item) => (
+              <option key={item} value={item}>
+                {translate(`admin.userKind.${item}`)}
+              </option>
+            ))}
+          </ChoiceField>
+          <ChoiceField
+            label={translate("admin.signsInWith")}
+            {...form.register("identifierKind")}
+            value={identifierKind}
+          >
+            {IDENTIFIERS.map((item) => (
+              <option key={item} value={item}>
+                {translate(`admin.findByOption.${item}`)}
+              </option>
+            ))}
+          </ChoiceField>
+          <AdminTextInput
+            label={translate(
+              identifierKind === "phone"
+                ? "admin.phoneNumber"
+                : identifierKind === "email"
+                  ? "admin.emailAddress"
+                  : "admin.username",
             )}
-          </AdminButton>
-          <AdminButton tone="quiet" size="lg" onClick={onCancel}>
-            {translate("admin.cancel")}
-          </AdminButton>
-        </div>
+            error={fieldText(errors.identifier?.message, translate)}
+            {...form.register("identifier")}
+          />
+        </OffCanvasSection>
       </form>
-    </section>
+    </OffCanvas>
   );
 }

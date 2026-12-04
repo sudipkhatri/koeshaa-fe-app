@@ -1,10 +1,17 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import type { components } from "@keoshaa/api-client";
 import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
 import { useMemo } from "react";
 
-import { DataTable, TablePager, dataTableFeatures } from "@/components/ui/data-table";
+import {
+  DataTable,
+  TablePager,
+  dataTableFeatures,
+  DataTableToolbar,
+  SelectionBar,
+} from "@/components/ui/data-table";
 import { ChoiceField } from "@/components/ui/TextField";
 import { useMessages } from "@/lib/locale";
 
@@ -23,6 +30,7 @@ const emptyDeliveries: DeliveryRow[] = [];
 
 export function DeliveriesScreen() {
   const { locale, translate } = useMessages();
+  const queryClient = useQueryClient();
   const status = useDeliveriesTableStore((s) => s.status);
   const channel = useDeliveriesTableStore((s) => s.channel);
   const pageSize = useDeliveriesTableStore((s) => s.pageSize);
@@ -59,7 +67,12 @@ export function DeliveriesScreen() {
   });
 
   return (
-    <AdminPage title={translate("admin.deliveries")} gap="gap-4">
+    <AdminPage
+      icon="deliveries"
+      description={translate("admin.pageInfo.deliveries")}
+      title={translate("admin.deliveries")}
+      gap="gap-4"
+    >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label={translate("admin.deliveryStatus.sent")} />
         <Stat label={translate("admin.deliveryStatus.pending")} />
@@ -101,6 +114,12 @@ export function DeliveriesScreen() {
         </AdminButton>
         <ApiTag />
       </div>
+      <DataTableToolbar
+        table={table}
+        exportName="deliveries.csv"
+        onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "deliveries"] })}
+      />
+      <SelectionBar table={table} exportName="deliveries.csv" />
       <QueryGate
         query={page}
         isEmpty={deliveries.length === 0 && cursors.length === 1}

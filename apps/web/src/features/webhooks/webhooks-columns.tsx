@@ -4,7 +4,7 @@ import type { components } from "@keoshaa/api-client";
 import type { MessageKey } from "@keoshaa/i18n";
 import { createColumnHelper } from "@tanstack/react-table";
 
-import { type DataTableFeatures } from "@/components/ui/data-table";
+import { type DataTableFeatures, selectColumn } from "@/components/ui/data-table";
 import { StatusPill, type PillTone } from "@/components/ui/StatusPill";
 
 import { WebhookActiveToggle, WebhookRemoveButton } from "./WebhookActions";
@@ -37,6 +37,10 @@ function shownUrl(url: string): string {
 export function webhooksColumns(opts: { translate: (key: MessageKey) => string }) {
   const { translate } = opts;
   return helper.columns([
+    selectColumn<WebhookRow>({
+      all: translate("admin.selectAllRows"),
+      one: translate("admin.selectThisRow"),
+    }),
     helper.accessor("name", {
       header: translate("admin.name"),
       enableSorting: true,

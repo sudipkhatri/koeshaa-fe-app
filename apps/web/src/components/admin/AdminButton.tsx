@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 
 const buttonTone = {
   primary: "bg-primary text-on-primary enabled:hover:bg-primary-pressed",
@@ -33,7 +33,12 @@ export function AdminButton({
   className = "",
   children,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: Tone; size?: Size; pending?: boolean }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  tone?: Tone;
+  size?: Size;
+  pending?: boolean;
+  ref?: Ref<HTMLButtonElement>;
+}) {
   return (
     <button
       type={type}

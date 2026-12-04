@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { AdminIcon } from "@/components/admin/AdminIcon";
 import { FormAlert } from "@/components/admin/FormAlert";
-import { OffCanvas } from "@/components/admin/OffCanvas";
+import { OffCanvas, OffCanvasSection } from "@/components/admin/OffCanvas";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { errorMessage, formatRetryTime } from "@/lib/errors";
 import { useMessages } from "@/lib/locale";
@@ -66,13 +66,18 @@ export function RolePanel({
         </>
       }
       onClose={onClose}
-      readOnly={readOnly}
+      defaultWidth={1120}
       saveLabel={translate("admin.savePermissions")}
       pending={update.isPending}
-      saveDisabled={!dirty}
+      saveDisabled={readOnly || !dirty}
       onSave={() => update.mutate({ description, permissions: [...selected] })}
       footerNote={
-        failure ? (
+        readOnly ? (
+          <span className="inline-flex items-center gap-1.5">
+            <AdminIcon name="lock" className="size-3.5" />
+            {translate("admin.systemRoleNote")}
+          </span>
+        ) : failure ? (
           <FormAlert message={failure} />
         ) : matchesSaved ? (
           <span role="status">{translate("admin.permissionsSaved")}</span>
@@ -81,22 +86,8 @@ export function RolePanel({
         ) : null
       }
     >
-      {readOnly ? (
-        <p className="flex items-center gap-2.5 rounded-xl border border-admin-border bg-admin-surface px-4 py-3 text-caption text-admin-quiet">
-          <AdminIcon name="lock" className="size-4.5 text-admin-soft" />
-          {translate("admin.systemRoleNote")}
-        </p>
-      ) : null}
-      <div className="flex flex-wrap items-start gap-5">
-        <div className="min-w-0 grow basis-96">
-          <PermissionMatrix
-            catalog={catalog}
-            selected={selected}
-            readOnly={readOnly}
-            onChange={setSelected}
-          />
-        </div>
-        <div className="min-w-0 grow basis-72">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
           <RoleDetails
             role={role}
             description={description}
@@ -104,18 +95,25 @@ export function RolePanel({
             onDescription={setDescription}
           />
         </div>
+        {readOnly ? (
+          <OffCanvasSection
+            title={translate("admin.builtIn")}
+            description={translate("admin.systemRoleNote")}
+          />
+        ) : (
+          <OffCanvasSection
+            title={translate("admin.deleteRole")}
+            description={translate("admin.deleteRoleNote")}
+            action={<DeleteRoleButton role={role} onDeleted={onClose} />}
+          />
+        )}
       </div>
-      {readOnly ? null : (
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-admin-danger-line bg-admin-surface px-5 py-4">
-          <div className="min-w-0">
-            <h3 className="text-caption font-semibold text-admin-danger">
-              {translate("admin.deleteRole")}
-            </h3>
-            <p className="text-micro text-admin-soft">{translate("admin.deleteRoleNote")}</p>
-          </div>
-          <DeleteRoleButton role={role} onDeleted={onClose} />
-        </section>
-      )}
+      <PermissionMatrix
+        catalog={catalog}
+        selected={selected}
+        readOnly={readOnly}
+        onChange={setSelected}
+      />
     </OffCanvas>
   );
 }

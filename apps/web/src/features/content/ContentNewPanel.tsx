@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { useMessages } from "@/lib/locale";
 
-import { AdminPage } from "@/components/admin/AdminPage";
+import { OffCanvas } from "@/components/admin/OffCanvas";
 import { useSubjectReleases } from "./content-api";
 import { useCreateQuestion, type SignOff } from "./content-new-api";
 import { useGradeLevels, useSubjectDirectory } from "@/features/curriculum";
@@ -14,7 +14,8 @@ import { QueryGate } from "@/components/admin/QueryGate";
 import { ReviewBox, WhatSavingDoes } from "./QuestionAside";
 import { QuestionForm } from "./QuestionForm";
 
-export function ContentNewScreen() {
+/** Add a question, in the wide side panel over Content. */
+export function ContentNewPanel({ onClose }: { onClose: () => void }) {
   const { translate } = useMessages();
   const subjects = useSubjectDirectory();
   const grades = useGradeLevels();
@@ -45,9 +46,17 @@ export function ContentNewScreen() {
   };
 
   return (
-    <AdminPage
+    <OffCanvas
       title={translate("admin.addQuestion")}
-      back={{ href: "/admin/content", label: translate("admin.content") }}
+      subtitle={
+        <span className="text-caption text-admin-soft">
+          {translate("admin.pageInfo.contentNew")}
+        </span>
+      }
+      onClose={onClose}
+      readOnly
+      saveLabel={translate("admin.addQuestion")}
+      defaultWidth={1240}
     >
       <QueryGate
         query={subjects}
@@ -96,6 +105,6 @@ export function ContentNewScreen() {
           </aside>
         </div>
       </QueryGate>
-    </AdminPage>
+    </OffCanvas>
   );
 }

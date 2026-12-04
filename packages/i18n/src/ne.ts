@@ -17,6 +17,7 @@ export const ne = {
   app: {
     name: "केओशा",
     tagline: "कक्षा अनुसार सिक्नुहोस्, दोहोर्याउनुहोस् र खेल्नुहोस्।",
+    copyright: "© {year} Keoshaa · v{version}",
   },
   landing: {
     language: "भाषा",

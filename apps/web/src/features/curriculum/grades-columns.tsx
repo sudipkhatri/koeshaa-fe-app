@@ -4,7 +4,7 @@ import type { components } from "@keoshaa/api-client";
 import type { Locale, MessageKey } from "@keoshaa/i18n";
 import { createColumnHelper } from "@tanstack/react-table";
 
-import { type DataTableFeatures } from "@/components/ui/data-table";
+import { type DataTableFeatures, selectColumn } from "@/components/ui/data-table";
 
 import { formatDay } from "@/lib/format";
 import { GradeActions } from "./GradeActions";
@@ -20,6 +20,10 @@ export function gradesColumns(opts: {
 }) {
   const { locale, translate, onEdit } = opts;
   return helper.columns([
+    selectColumn<GradeRow>({
+      all: translate("admin.selectAllRows"),
+      one: translate("admin.selectThisRow"),
+    }),
     helper.accessor("sort_order", {
       header: translate("admin.order"),
       enableSorting: true,

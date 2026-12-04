@@ -5,8 +5,7 @@ import type { MessageKey } from "@keoshaa/i18n";
 import { createColumnHelper } from "@tanstack/react-table";
 import Link from "next/link";
 
-import { type DataTableFeatures } from "@/components/ui/data-table";
-import { StatusPill } from "@/components/ui/StatusPill";
+import { Badge, selectColumn, type DataTableFeatures } from "@/components/ui/data-table";
 
 export type RoleRow = components["schemas"]["RoleRead"];
 
@@ -19,9 +18,15 @@ const kindKey = {
   staff: "admin.userKind.staff",
 } as const satisfies Record<AccountKind, MessageKey>;
 
-export function rolesColumns(opts: { translate: (key: MessageKey) => string }) {
+export function rolesColumns(opts: {
+  translate: (key: MessageKey, params?: Readonly<Record<string, string | number>>) => string;
+}) {
   const { translate } = opts;
   return helper.columns([
+    selectColumn<RoleRow>({
+      all: translate("admin.selectAllRows"),
+      row: (role) => translate("admin.selectRow", { name: role.name }),
+    }),
     helper.accessor("name", {
       header: translate("admin.role"),
       enableSorting: true,
@@ -36,9 +41,7 @@ export function rolesColumns(opts: { translate: (key: MessageKey) => string }) {
               >
                 {info.getValue()}
               </Link>
-              {role.is_system ? (
-                <StatusPill tone="quiet">{translate("admin.builtIn")}</StatusPill>
-              ) : null}
+              {role.is_system ? <Badge icon="lock">{translate("admin.builtIn")}</Badge> : null}
             </span>
             {role.description ? (
               <span className="line-clamp-1 text-caption text-admin-soft">{role.description}</span>
@@ -52,24 +55,24 @@ export function rolesColumns(opts: { translate: (key: MessageKey) => string }) {
       header: translate("admin.scope"),
       enableSorting: true,
       cell: (info) => (
-        <StatusPill tone={info.getValue() === "platform" ? "primary" : "reward"}>
+        <Badge tone={info.getValue() === "platform" ? "primary" : "reward"}>
           {translate(
             info.getValue() === "platform" ? "admin.scopePlatform" : "admin.scopeOrganisation",
           )}
-        </StatusPill>
+        </Badge>
       ),
     }),
     helper.accessor("account_kind", {
       id: "givenTo",
       header: translate("admin.givenTo"),
       enableSorting: true,
-      cell: (info) => translate(kindKey[info.getValue()]),
+      cell: (info) => <Badge icon="user">{translate(kindKey[info.getValue()])}</Badge>,
     }),
     helper.accessor((row) => row.permissions.length, {
       id: "permissions",
       header: translate("admin.permissions"),
       enableSorting: true,
-      meta: { align: "right" },
+      meta: { muted: true },
     }),
   ]);
 }

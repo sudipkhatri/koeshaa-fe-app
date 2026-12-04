@@ -33,7 +33,11 @@ function isKnownStatus(status: string): status is User["status"] {
 export function AccessHomeScreen() {
   const { translate } = useMessages();
   return (
-    <AdminPage title={translate("admin.access")}>
+    <AdminPage
+      icon="roles"
+      description={translate("admin.pageInfo.access")}
+      title={translate("admin.access")}
+    >
       <p className="text-caption text-admin-soft">{translate("admin.accessFromAccount")}</p>
     </AdminPage>
   );

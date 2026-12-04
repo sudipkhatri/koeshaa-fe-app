@@ -3,80 +3,80 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { AppFooter } from "@/components/admin/AppFooter";
 import { LocaleSwitch } from "@/components/ui/LocaleSwitch";
 import { useMessages } from "@/lib/locale";
 
 import { useAdminShell } from "./admin-shell";
-import { AdminIcon } from "./AdminIcon";
+import { AdminIcon, type AdminIconName } from "./AdminIcon";
+import { PageTitle } from "./PageTitle";
 
-/** One admin page: the white title bar from the boards, then the content column. */
+/** One admin page: the title bar (icon, title, description, actions), content, then the footer. */
 export function AdminPage({
   title,
   back,
+  icon,
   leading,
-  subtitle,
+  description,
   badge,
   actions,
   tabs,
   gap = "gap-6",
+  footer,
   children,
 }: {
   title: ReactNode;
   back?: { href: string; label: string };
+  icon?: AdminIconName;
   leading?: ReactNode;
-  subtitle?: ReactNode;
+  description?: ReactNode;
   badge?: ReactNode;
   actions?: ReactNode;
   tabs?: ReactNode;
   gap?: "gap-4" | "gap-5" | "gap-6";
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   const { translate } = useMessages();
-  const { menuOpen, toggleMenu } = useAdminShell();
+  const { menuOpen, toggleMenu, topBar } = useAdminShell();
   return (
     <>
-      <header
-        className={`sticky top-0 z-10 flex flex-col gap-2.5 border-b border-admin-border bg-admin-surface px-4 sm:px-7 ${tabs ? "pb-0" : "pb-4"} ${back ? "pt-3.5" : "pt-4"}`}
-      >
-        {back ? (
-          <Link
-            href={back.href}
-            className="inline-flex items-center gap-1.5 self-start text-caption font-semibold text-primary hover:text-primary-pressed"
-          >
-            <AdminIcon name="chevronLeft" className="size-3.75" strokeWidth={1.8} />
-            {back.label}
-          </Link>
-        ) : null}
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            className="inline-flex min-h-12 cursor-pointer items-center rounded-lg px-3 font-semibold md:hidden"
-            aria-expanded={menuOpen}
-            aria-controls="admin-sidebar"
-            onClick={toggleMenu}
-          >
-            {translate(menuOpen ? "landing.closeMenu" : "landing.openMenu")}
-          </button>
-          {leading || subtitle ? (
-            <div className="flex min-w-0 grow items-center gap-3">
-              {leading}
-              <div className="min-w-0">
-                <h1 className="text-heading font-semibold">{title}</h1>
-                {subtitle ? <div className="text-caption text-admin-soft">{subtitle}</div> : null}
-              </div>
-            </div>
-          ) : (
-            <h1 className="min-w-0 grow text-heading font-semibold">{title}</h1>
-          )}
-          {badge}
+      <header className="sticky top-0 z-10 flex min-h-14 items-center gap-3 border-b border-admin-border bg-admin-surface/95 px-4 backdrop-blur sm:px-7">
+        <button
+          type="button"
+          className="inline-flex min-h-11 cursor-pointer items-center rounded-lg px-3 font-semibold md:hidden"
+          aria-expanded={menuOpen}
+          aria-controls="admin-sidebar"
+          onClick={toggleMenu}
+        >
+          {translate(menuOpen ? "landing.closeMenu" : "landing.openMenu")}
+        </button>
+        <div className="ml-auto flex items-center gap-1.5">
+          {topBar}
           <LocaleSwitch variant="admin" />
-          {actions}
         </div>
-        {tabs}
       </header>
-      <main className="px-4 pt-6 pb-10 sm:px-7">
-        <div className={`flex max-w-295 flex-col ${gap}`}>{children}</div>
+      <main className="grow px-4 pt-5 pb-10 sm:px-7">
+        <div className="mb-5 flex flex-col gap-3">
+          {back ? (
+            <Link
+              href={back.href}
+              className="inline-flex items-center gap-1.5 self-start text-caption font-semibold text-admin-soft hover:text-admin-ink"
+            >
+              <AdminIcon name="chevronLeft" className="size-3.75" strokeWidth={1.8} />
+              {back.label}
+            </Link>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-3">
+            <PageTitle icon={icon} leading={leading} title={title} description={description} />
+            {badge}
+            {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+          </div>
+          {tabs ? <div className="border-b border-admin-border">{tabs}</div> : null}
+        </div>
+        <div className={`flex w-full min-w-0 flex-col ${gap}`}>{children}</div>
       </main>
+      <AppFooter>{footer}</AppFooter>
     </>
   );
 }

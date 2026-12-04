@@ -1,10 +1,17 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import type { components } from "@keoshaa/api-client";
 import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 
-import { DataTable, TablePager, dataTableFeatures } from "@/components/ui/data-table";
+import {
+  DataTable,
+  TablePager,
+  dataTableFeatures,
+  DataTableToolbar,
+  SelectionBar,
+} from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
 import { AdminIcon } from "@/components/admin/AdminIcon";
@@ -47,6 +54,7 @@ function preferredStream(
 
 export function SubjectsScreen() {
   const { locale, translate } = useMessages();
+  const queryClient = useQueryClient();
   const grades = useGradeLevels();
   const streams = useStreams();
   const gradeChoice = useSubjectsTableStore((s) => s.gradeChoice);
@@ -115,6 +123,8 @@ export function SubjectsScreen() {
 
   return (
     <AdminPage
+      icon="curriculum"
+      description={translate("admin.pageInfo.subjects")}
       title={translate("admin.subjects")}
       back={{ href: "/admin/curriculum", label: translate("admin.curriculum") }}
       actions={
@@ -152,6 +162,12 @@ export function SubjectsScreen() {
         onStream={setStreamChoice}
         onShowRetired={setShowRetired}
       />
+      <DataTableToolbar
+        table={table}
+        exportName="subjects.csv"
+        onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "subjects"] })}
+      />
+      <SelectionBar table={table} exportName="subjects.csv" />
       <QueryGate
         query={subjects}
         isEmpty={subjects.isSuccess && items.length === 0}

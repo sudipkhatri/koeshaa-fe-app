@@ -17,8 +17,9 @@ export function SchoolProgressScreen({ organisationId }: { organisationId: strin
 
   return (
     <SchoolPage
+      icon="overview"
       title={translate("school.progress")}
-      subtitle={
+      description={
         progress.data
           ? translate("school.refreshedAt", {
               when: formatDay(progress.data.refreshed_at, locale),

@@ -3,7 +3,14 @@
 import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 
-import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
+import { useQueryClient } from "@tanstack/react-query";
+
+import {
+  DataTable,
+  DataTableToolbar,
+  SelectionBar,
+  dataTableFeatures,
+} from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
 import { AdminButton } from "@/components/admin/AdminButton";
@@ -19,6 +26,7 @@ const emptyYears: YearRow[] = [];
 
 export function AcademicYears() {
   const { locale, translate } = useMessages();
+  const queryClient = useQueryClient();
   const years = useAcademicYears();
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -76,6 +84,14 @@ export function AcademicYears() {
         emptyTitle="admin.emptyYears"
         emptyMessage="admin.emptyYearsBody"
       >
+        <DataTableToolbar
+          table={table}
+          exportName="academic-years.csv"
+          onRefresh={() =>
+            void queryClient.invalidateQueries({ queryKey: ["admin", "curriculum"] })
+          }
+        />
+        <SelectionBar table={table} exportName="academic-years.csv" />
         <DataTable
           table={table}
           minWidth="min-w-190"

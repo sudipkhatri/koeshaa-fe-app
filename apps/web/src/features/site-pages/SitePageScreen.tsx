@@ -28,6 +28,8 @@ export function SitePageScreen() {
 
   return (
     <AdminPage
+      icon="sitePages"
+      description={translate("admin.pageInfo.sitePage")}
       title={translate("admin.sitePages")}
       actions={
         <>

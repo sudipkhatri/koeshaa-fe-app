@@ -39,6 +39,8 @@ export function SchoolHomeScreen({ organisationId }: { organisationId: string })
 
   return (
     <SchoolPage
+      icon="overview"
+      description={translate("school.pageInfo.schoolHome")}
       title={translate("school.overview")}
       actions={
         <Link

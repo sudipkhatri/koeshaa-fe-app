@@ -130,6 +130,132 @@ const paths = {
       strokeLinejoin="round"
     />
   ),
+  grip: (
+    <>
+      <circle cx="7.5" cy="5" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="12.5" cy="5" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="7.5" cy="10" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="12.5" cy="10" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="7.5" cy="15" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="12.5" cy="15" r="1.2" fill="currentColor" stroke="none" />
+    </>
+  ),
+  more: (
+    <>
+      <circle cx="10" cy="4.5" r="1.3" fill="currentColor" stroke="none" />
+      <circle cx="10" cy="10" r="1.3" fill="currentColor" stroke="none" />
+      <circle cx="10" cy="15.5" r="1.3" fill="currentColor" stroke="none" />
+    </>
+  ),
+  arrowLeft: (
+    <path d="M15.5 10h-11M9 5.5 4.5 10 9 14.5" strokeLinecap="round" strokeLinejoin="round" />
+  ),
+  arrowRight: (
+    <path d="M4.5 10h11M11 5.5l4.5 4.5-4.5 4.5" strokeLinecap="round" strokeLinejoin="round" />
+  ),
+  arrowDown: (
+    <path d="M10 4.5v11M5.5 11l4.5 4.5 4.5-4.5" strokeLinecap="round" strokeLinejoin="round" />
+  ),
+  arrowUp: (
+    <path d="M10 15.5v-11M5.5 9 10 4.5 14.5 9" strokeLinecap="round" strokeLinejoin="round" />
+  ),
+  refresh: (
+    <path
+      d="M15.5 9.5a5.5 5.5 0 1 1-1.6-3.9M15.5 4v3.5H12"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+  trash: (
+    <path
+      d="M4.5 6h11M8 6V4.5h4V6M6 6l.7 9.5h6.6L14 6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+  grid: (
+    <>
+      <rect x="4" y="4" width="5" height="5" rx="1" />
+      <rect x="11" y="4" width="5" height="5" rx="1" />
+      <rect x="4" y="11" width="5" height="5" rx="1" />
+      <rect x="11" y="11" width="5" height="5" rx="1" />
+    </>
+  ),
+  list: (
+    <path d="M7.5 5.5h8M7.5 10h8M7.5 14.5h8M4.5 5.5h0M4.5 10h0M4.5 14.5h0" strokeLinecap="round" />
+  ),
+  upload: (
+    <path
+      d="M10 13V4.5M6.5 8 10 4.5 13.5 8M4.5 13.5v2h11v-2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+  folderPlus: (
+    <path
+      d="M3.5 6.5a1 1 0 0 1 1-1h3.2l1.5 1.5h6.3a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1ZM10 9.5v3.5M8.25 11.25h3.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+  folder: (
+    <path
+      d="M3.5 6.5a1 1 0 0 1 1-1h3.2l1.5 1.5h6.3a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1Z"
+      strokeLinejoin="round"
+    />
+  ),
+  file: <path d="M5.5 3.5h5.5l3.5 3.5v9.5h-9ZM11 3.5V7h3.5" strokeLinejoin="round" />,
+  image: (
+    <>
+      <rect x="3.5" y="4.5" width="13" height="11" rx="1.5" />
+      <circle cx="7.5" cy="8.5" r="1.2" />
+      <path d="m4 14 4-3.5 3 2.5 2-1.5 3 2.5" strokeLinejoin="round" />
+    </>
+  ),
+  video: (
+    <>
+      <rect x="3.5" y="5" width="9.5" height="10" rx="1.5" />
+      <path d="m13 8.5 3.5-2v7L13 11.5" strokeLinejoin="round" />
+    </>
+  ),
+  columns: (
+    <>
+      <rect x="3.5" y="4.5" width="13" height="11" rx="1.5" />
+      <path d="M8 4.5v11M12 4.5v11" />
+    </>
+  ),
+  mail: (
+    <>
+      <rect x="3.5" y="5" width="13" height="10" rx="1.5" />
+      <path d="m4 6 6 4.5L16 6" strokeLinejoin="round" />
+    </>
+  ),
+  phone: (
+    <path
+      d="M6.5 3.5h-2a1 1 0 0 0-1 1.1A12 12 0 0 0 15.4 16.5a1 1 0 0 0 1.1-1v-2l-3-1.2-1.4 1.4a8 8 0 0 1-4.3-4.3L9.2 8 8 5Z"
+      strokeLinejoin="round"
+    />
+  ),
+  user: (
+    <>
+      <circle cx="10" cy="7" r="3" />
+      <path d="M4.5 16.5c.6-2.8 2.8-4.5 5.5-4.5s4.9 1.7 5.5 4.5" strokeLinecap="round" />
+    </>
+  ),
+  bell: (
+    <path
+      d="M6 13.5V9a4 4 0 0 1 8 0v4.5l1.5 1.5h-11ZM8.5 16.5a1.5 1.5 0 0 0 3 0"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+  pin: (
+    <path
+      d="M7.5 3.5h5l-.8 4.2 2.8 2.8v1.5h-9v-1.5l2.8-2.8ZM10 12v4.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
   close: <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" strokeLinecap="round" />,
   search: (
     <>

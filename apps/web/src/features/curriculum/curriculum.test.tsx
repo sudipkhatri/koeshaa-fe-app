@@ -152,7 +152,7 @@ describe("admin curriculum", () => {
     );
     renderAdmin(<CurriculumScreen />);
     fireEvent.click(await screen.findByRole("button", { name: "Add a grade" }));
-    const form = screen.getByRole("form", { name: "Add a grade" });
+    const form = screen.getByRole("dialog", { name: "Add a grade" });
     fireEvent.change(within(form).getByLabelText("Name"), { target: { value: "Class 9" } });
     fireEvent.change(within(form).getByLabelText("Code"), { target: { value: "C9" } });
     fireEvent.change(within(form).getByLabelText("Order"), { target: { value: "9" } });
@@ -203,7 +203,7 @@ describe("admin curriculum", () => {
     const gradeEdit = edit.find((button) => button.closest("tr")?.textContent?.includes("Class 8"));
     if (!gradeEdit) throw new Error("missing Class 8 edit");
     fireEvent.click(gradeEdit);
-    const form = await screen.findByRole("form", { name: "Edit grade" });
+    const form = await screen.findByRole("dialog", { name: "Edit grade" });
     expect(within(form).getByText(/console cannot tell/)).toBeTruthy();
     expect(deleted).toBe(false);
     fireEvent.click(within(form).getByRole("button", { name: "Delete this grade" }));
@@ -245,7 +245,7 @@ describe("admin curriculum", () => {
     );
     renderAdmin(<CurriculumScreen />);
     fireEvent.click(await screen.findByRole("button", { name: "Add a year" }));
-    const form = screen.getByRole("form", { name: "Add a year" });
+    const form = screen.getByRole("dialog", { name: "Add a year" });
     fireEvent.click(within(form).getByRole("button", { name: "Add a year" }));
     expect(await within(form).findByText("Enter a name.")).toBeTruthy();
     fireEvent.change(within(form).getByLabelText("Year"), { target: { value: "2085" } });
@@ -276,7 +276,7 @@ describe("admin curriculum", () => {
     const first = edit[0];
     if (!first) throw new Error("missing edit");
     fireEvent.click(first);
-    const form = screen.getByRole("form", { name: "Edit dates" });
+    const form = screen.getByRole("dialog", { name: "Edit dates" });
     fireEvent.change(within(form).getByLabelText("Ends"), { target: { value: "2027-04-20" } });
     fireEvent.click(within(form).getByRole("button", { name: "Save" }));
     await waitFor(() =>

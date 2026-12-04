@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
@@ -7,18 +8,25 @@ import { AdminButton } from "@/components/admin/AdminButton";
 import { AdminIcon } from "@/components/admin/AdminIcon";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { QueryGate } from "@/components/admin/QueryGate";
+import {
+  DataTable,
+  DataTableFooter,
+  DataTableToolbar,
+  SelectionBar,
+} from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
 import { RoleCreatePanel } from "./RoleCreatePanel";
 import { RolePanel } from "./RolePanel";
-import { RoleTable } from "./RoleTable";
-import { usePermissions, useRoles } from "./rbac-api";
+import { useRolesTable } from "./RoleTable";
+import { rbacKeys, usePermissions, useRoles } from "./rbac-api";
 import { ScopeTabs, type ScopeFilter } from "./ScopeTabs";
 
 /** Roles list; `roleId` (from `/admin/roles/[roleId]`) opens that role in the side panel. */
 export function RolesScreen({ roleId }: { roleId?: string }) {
   const { translate } = useMessages();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const roles = useRoles();
   const permissions = usePermissions();
   const [creating, setCreating] = useState(false);
@@ -36,13 +44,15 @@ export function RolesScreen({ roleId }: { roleId?: string }) {
     );
   }, [all, scope, search]);
 
+  const table = useRolesTable(shown);
   const open = roleId ? all.find((role) => role.id === roleId) : undefined;
   const missing = roleId !== undefined && roles.isSuccess && open === undefined;
 
   return (
     <AdminPage
+      icon="roles"
       title={translate("admin.roles")}
-      subtitle={translate("admin.rolesSubtitle")}
+      description={translate("admin.rolesSubtitle")}
       actions={
         <AdminButton onClick={() => setCreating(true)}>
           <AdminIcon name="plus" className="size-4" />
@@ -57,30 +67,32 @@ export function RolesScreen({ roleId }: { roleId?: string }) {
         emptyTitle="admin.emptyPlatformRoles"
         emptyMessage="admin.emptyPlatformRolesBody"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <ScopeTabs roles={all} value={scope} onChange={setScope} />
-          <label className="relative w-full sm:w-72">
-            <span className="sr-only">{translate("admin.rolesSearch")}</span>
-            <AdminIcon
-              name="search"
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-admin-faint"
-            />
-            <input
-              type="search"
-              value={search}
-              placeholder={translate("admin.rolesSearch")}
-              className="min-h-11 w-full rounded-lg border border-admin-border bg-admin-surface pr-3 pl-9 text-admin-ink placeholder:text-admin-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:min-h-10"
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </label>
-        </div>
-        {shown.length === 0 ? (
-          <p className="rounded-xl border border-admin-border bg-admin-surface px-5 py-8 text-center text-caption text-admin-soft">
-            {translate("admin.rolesNoMatch")}
-          </p>
-        ) : (
-          <RoleTable roles={shown} />
-        )}
+        <DataTableToolbar
+          search={search}
+          onSearch={setSearch}
+          searchLabel={translate("admin.rolesSearch")}
+          filters={<ScopeTabs roles={all} value={scope} onChange={setScope} />}
+          table={table}
+          exportName="roles.csv"
+          refreshing={roles.isFetching}
+          onRefresh={() => void queryClient.invalidateQueries({ queryKey: rbacKeys.roles })}
+        />
+        <SelectionBar table={table} exportName="roles.csv" />
+        <DataTable
+          table={table}
+          minWidth="min-w-190"
+          rowClassName={() => "relative cursor-pointer"}
+          emptyRow={
+            <tr>
+              <td colSpan={99} className="px-5 py-10 text-center text-caption text-admin-soft">
+                {translate("admin.rolesNoMatch")}
+              </td>
+            </tr>
+          }
+          footer={
+            <DataTableFooter count={translate("admin.rolesCount", { count: shown.length })} />
+          }
+        />
       </QueryGate>
       {missing ? (
         <p role="status" className="text-caption text-admin-soft">

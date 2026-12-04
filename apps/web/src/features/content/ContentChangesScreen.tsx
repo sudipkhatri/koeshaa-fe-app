@@ -31,6 +31,8 @@ export function ContentChangesScreen() {
 
   return (
     <AdminPage
+      icon="content"
+      description={translate("admin.pageInfo.contentChanges")}
       title={translate("admin.edits")}
       back={{ href: "/admin/content", label: translate("admin.content") }}
       badge={

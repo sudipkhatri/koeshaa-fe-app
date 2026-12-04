@@ -134,9 +134,8 @@ describe("admin schools list", () => {
     );
     renderAdmin(<OrganisationsScreen />);
     const open = await screen.findByRole("button", { name: "Create a school" });
-    expect(open.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(open);
-    const panel = screen.getByRole("region", { name: "Create a school" });
+    const panel = screen.getByRole("dialog", { name: "Create a school" });
     fireEvent.change(within(panel).getByLabelText("Name"), { target: { value: "Shree School" } });
     fireEvent.click(within(panel).getByRole("button", { name: "Create a school" }));
     const done = (await screen.findByText(/Shree School is created\./)).closest("p");
@@ -145,14 +144,14 @@ describe("admin schools list", () => {
       `/admin/organisations/${ORG_ID}`,
     );
     expect(body).toMatchObject({ kind: "school", pan_number: null, vat_registered: false });
-    expect(screen.queryByRole("region", { name: "Create a school" })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Create a school" })).toBeNull();
   });
 
   it("shows a field error and keeps the input when the PAN is wrong", async () => {
     server.use(http.get(LIST, () => page([])));
     renderAdmin(<OrganisationsScreen />);
     fireEvent.click(await screen.findByRole("button", { name: "Create a school" }));
-    const panel = screen.getByRole("region", { name: "Create a school" });
+    const panel = screen.getByRole("dialog", { name: "Create a school" });
     fireEvent.change(within(panel).getByLabelText("Name"), { target: { value: "Shree School" } });
     fireEvent.change(within(panel).getByLabelText("PAN"), { target: { value: "12" } });
     fireEvent.click(within(panel).getByRole("button", { name: "Create a school" }));

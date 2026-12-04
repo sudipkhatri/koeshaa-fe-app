@@ -101,6 +101,8 @@ export function PoolScreen() {
 
   return (
     <AdminPage
+      icon="content"
+      description={translate("admin.pageInfo.pool")}
       title={translate("admin.poolTitle", {
         label: selected?.label ?? translate("admin.subjectPools"),
       })}

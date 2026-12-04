@@ -42,30 +42,25 @@ export function NameForm({
   };
 
   return (
-    <form
-      noValidate
-      onSubmit={submit}
-      className="flex flex-col gap-3 border-b border-admin-rule px-6 py-4"
-    >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+    <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4">
         <AdminTextInput
           label={label}
           value={name}
           maxLength={MAX_NAME}
           autoFocus
-          className="grow"
           error={missing ? translate("drive.nameRequired") : undefined}
           onChange={(event) => {
             setName(event.target.value);
             setMissing(false);
           }}
         />
-        <div className="flex gap-2">
-          <AdminButton type="submit" pending={pending}>
-            {submitLabel}
-          </AdminButton>
+        <div className="flex justify-end gap-2">
           <AdminButton type="button" tone="quiet" onClick={onCancel}>
             {translate("drive.cancel")}
+          </AdminButton>
+          <AdminButton type="submit" pending={pending}>
+            {submitLabel}
           </AdminButton>
         </div>
       </div>

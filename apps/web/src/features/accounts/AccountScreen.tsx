@@ -43,6 +43,7 @@ export function AccountScreen({ userId }: { userId: string }) {
 
   return (
     <AdminPage
+      icon="accounts"
       title={account?.name ?? translate("admin.account")}
       back={back}
       leading={
@@ -55,7 +56,7 @@ export function AccountScreen({ userId }: { userId: string }) {
           </span>
         ) : null
       }
-      subtitle={
+      description={
         account ? (
           <span className="inline-flex flex-wrap items-center gap-1.5">
             {translate(`admin.userKind.${account.account_kind}`)}

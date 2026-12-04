@@ -16,8 +16,9 @@ export function CurriculumScreen() {
 
   return (
     <AdminPage
+      icon="curriculum"
       title={translate("admin.curriculum")}
-      subtitle={translate("admin.curriculumSubtitle")}
+      description={translate("admin.curriculumSubtitle")}
       actions={
         <>
           <AdminButtonLink href="/admin/subjects" tone="quiet">

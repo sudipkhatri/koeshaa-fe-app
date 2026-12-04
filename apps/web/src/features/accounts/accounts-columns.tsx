@@ -5,18 +5,22 @@ import type { Locale, MessageKey } from "@keoshaa/i18n";
 import { createColumnHelper } from "@tanstack/react-table";
 import Link from "next/link";
 
-import { type DataTableFeatures } from "@/components/ui/data-table";
-import { StatusPill, type PillTone } from "@/components/ui/StatusPill";
-
-import { ApiTag } from "@/components/admin/ApiNote";
+import {
+  Badge,
+  IconTextCell,
+  selectColumn,
+  type BadgeTone,
+  type DataTableFeatures,
+} from "@/components/ui/data-table";
 import { daysUntil, formatDay, formatPhone } from "@/lib/format";
 
 export type AccountRow = components["schemas"]["UserRead"];
 type IdentifierKind = components["schemas"]["IdentifierKind"];
 
 const SIGN_IN_ORDER = ["phone", "email", "username", "google"] as const;
-const kindTone: Record<string, PillTone> = { staff: "primary", member: "quiet" };
-const statusTone: Record<string, PillTone> = {
+const kindTone: Record<string, BadgeTone> = { staff: "primary", member: "quiet" };
+const identifierIcon = { phone: "phone", email: "mail", username: "user", google: "mail" } as const;
+const statusTone: Record<string, BadgeTone> = {
   active: "success",
   paused: "reward",
   closing: "danger",
@@ -40,6 +44,10 @@ export function accountsColumns(opts: {
 }) {
   const { locale, translate, prefer } = opts;
   return helper.columns([
+    selectColumn<AccountRow>({
+      all: translate("admin.selectAllRows"),
+      row: (user) => translate("admin.selectRow", { name: user.name }),
+    }),
     helper.accessor("name", {
       header: translate("admin.name"),
       enableSorting: true,
@@ -49,11 +57,7 @@ export function accountsColumns(opts: {
         return (
           <Link
             href={`/admin/accounts/${user.id}`}
-            className={
-              muted
-                ? "text-admin-soft underline"
-                : "font-medium text-primary underline hover:text-primary-pressed"
-            }
+            className={muted ? "text-admin-soft" : "font-medium text-admin-ink hover:text-primary"}
           >
             {info.getValue()}
           </Link>
@@ -63,14 +67,14 @@ export function accountsColumns(opts: {
     helper.display({
       id: "signs_in",
       header: translate("admin.signsInWith"),
-      meta: { muted: true },
       cell: (info) => {
         const identifier = signIn(info.row.original, prefer);
-        if (!identifier) return translate("admin.unassigned");
+        if (!identifier) return <IconTextCell icon="user" value={null} />;
         return (
-          <span className={identifier.kind === "phone" ? "tabular-nums" : "text-caption"}>
-            {identifier.kind === "phone" ? formatPhone(identifier.value) : identifier.value}
-          </span>
+          <IconTextCell
+            icon={identifierIcon[identifier.kind]}
+            value={identifier.kind === "phone" ? formatPhone(identifier.value) : identifier.value}
+          />
         );
       },
     }),
@@ -81,22 +85,11 @@ export function accountsColumns(opts: {
         const kind = info.getValue();
         const known = kind === "member" || kind === "staff";
         return (
-          <StatusPill tone={kindTone[kind] ?? "quiet"}>
+          <Badge tone={kindTone[kind] ?? "quiet"} icon="user">
             {known ? translate(`admin.userKind.${kind}`) : kind}
-          </StatusPill>
+          </Badge>
         );
       },
-    }),
-    helper.display({
-      id: "capacity",
-      header: () => (
-        <span className="inline-flex items-center gap-2">
-          {translate("admin.capacity")}
-          <ApiTag />
-        </span>
-      ),
-      meta: { muted: true },
-      cell: () => translate("admin.unassigned"),
     }),
     helper.accessor("status", {
       header: translate("admin.status"),
@@ -110,13 +103,13 @@ export function accountsColumns(opts: {
           user.status === "closing" ||
           user.status === "closed";
         return (
-          <StatusPill tone={statusTone[user.status] ?? "quiet"}>
+          <Badge tone={statusTone[user.status] ?? "quiet"}>
             {user.status === "closing" && days !== null
               ? translate("admin.closingLeft", { days })
               : known
                 ? translate(`admin.userStatus.${user.status}`)
                 : user.status}
-          </StatusPill>
+          </Badge>
         );
       },
     }),
@@ -124,7 +117,7 @@ export function accountsColumns(opts: {
       id: "created_at",
       header: translate("admin.created"),
       enableSorting: true,
-      meta: { align: "right", muted: true },
+      meta: { muted: true },
       cell: (info) => formatDay(info.getValue(), locale),
     }),
   ]);

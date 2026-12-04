@@ -32,6 +32,8 @@ export function DuplicatesScreen() {
 
   return (
     <AdminPage
+      icon="accounts"
+      description={translate("admin.pageInfo.duplicates")}
       title={translate("admin.possibleDuplicates")}
       back={{ href: "/admin/accounts", label: translate("admin.accounts") }}
       badge={

@@ -16,6 +16,7 @@ export const en = {
   app: {
     name: "Keoshaa",
     tagline: "Learn, revise and play, class by class.",
+    copyright: "© {year} Keoshaa · v{version}",
   },
   landing: {
     language: "Language",

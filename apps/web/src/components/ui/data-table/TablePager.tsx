@@ -47,6 +47,7 @@ export function TablePager({
   pageIndex = 0,
   pageCount,
   onPage,
+  tools,
 }: {
   shown: number;
   pageSize: RowChoice;
@@ -60,6 +61,8 @@ export function TablePager({
   pageIndex?: number;
   pageCount?: number;
   onPage?: (pageIndex: number) => void;
+  /** Extra tools next to the count, such as Export. */
+  tools?: ReactNode;
 }) {
   const { translate } = useMessages();
   const pageSizeId = useId();
@@ -73,6 +76,7 @@ export function TablePager({
           {after}
         </p>
       )}
+      {tools}
       <label htmlFor={pageSizeId} className="flex items-center gap-2 text-caption text-admin-soft">
         {translate("admin.rows")}
         <select

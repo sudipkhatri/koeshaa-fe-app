@@ -1,13 +1,13 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { page, renderAdmin } from "@/test/admin-test-utils";
 import { apiError } from "@/test/account-test-utils";
 import { server } from "@/test/server";
 
-import { DriveBrowser, DriveTabs, type DriveView } from "./DriveBrowser";
+import { DriveBrowser } from "./DriveBrowser";
+import { DriveQuota } from "./DriveQuota";
 import {
   DRIVE,
   FILE_ID,
@@ -20,13 +20,17 @@ import {
 } from "@/test/drive-test-utils";
 
 function Drive() {
-  const [view, setView] = useState<DriveView>("files");
   return (
     <>
-      <DriveTabs view={view} onView={setView} />
-      <DriveBrowser view={view} />
+      <DriveBrowser />
+      <DriveQuota />
     </>
   );
+}
+
+function menuFor(name: string) {
+  fireEvent.click(screen.getByRole("button", { name: `More actions for ${name}` }));
+  return screen.getByRole("menu");
 }
 
 beforeEach(() => window.localStorage.clear());
@@ -50,13 +54,12 @@ describe("drive browser", () => {
     ).toBe("75");
     expect(screen.getByText("Being checked — ready in a moment")).toBeTruthy();
     expect(
-      (
-        screen.getByRole("button", {
-          name: "Download Chemistry past paper.pdf",
-        }) as HTMLButtonElement
-      ).disabled,
-    ).toBe(false);
-    expect(screen.queryByRole("button", { name: "Download Biology diagram.png" })).toBeNull();
+      within(menuFor("Chemistry past paper.pdf")).getByRole("menuitem", { name: "Download" }),
+    ).toBeTruthy();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(
+      within(menuFor("Biology diagram.png")).queryByRole("menuitem", { name: "Download" }),
+    ).toBeNull();
   });
 
   it("opens a folder and comes back through the path", async () => {
@@ -74,8 +77,49 @@ describe("drive browser", () => {
     const path = screen.getByRole("navigation", { name: "Folder path" });
     expect(within(path).getByText("Physics notes").getAttribute("aria-current")).toBe("page");
 
-    fireEvent.click(within(path).getByRole("button", { name: "All files" }));
+    fireEvent.click(screen.getByRole("button", { name: "Deleted files" }));
+    fireEvent.click(screen.getByRole("button", { name: "Deleted files" }));
+    expect(await screen.findByText("Waves.pdf")).toBeTruthy();
+
+    fireEvent.click(
+      within(screen.getByRole("navigation", { name: "Folder path" })).getByRole("button", {
+        name: "Home",
+      }),
+    );
     expect(await screen.findByRole("button", { name: "Open Physics notes" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(await screen.findByText("Waves.pdf")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Up one folder" }));
+    expect(await screen.findByRole("button", { name: "Open Physics notes" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    fireEvent.click(screen.getByRole("button", { name: "Forward" }));
+    expect(await screen.findByRole("button", { name: "Open Physics notes" })).toBeTruthy();
+  });
+
+  it("searches, filters by type and switches to the list", async () => {
+    serveQuota();
+    serveRoot();
+    await openDrive();
+
+    expect(screen.getByText("1 folders")).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText("Search this folder"), {
+      target: { value: "chem" },
+    });
+    expect(screen.queryByRole("button", { name: "Open Physics notes" })).toBeNull();
+    expect(screen.getByText("Chemistry past paper.pdf")).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText("Search this folder"), { target: { value: "" } });
+
+    fireEvent.change(screen.getByLabelText("File type"), { target: { value: "folders" } });
+    expect(screen.getByRole("button", { name: "Open Physics notes" })).toBeTruthy();
+    expect(screen.queryByText("Chemistry past paper.pdf")).toBeNull();
+    fireEvent.change(screen.getByLabelText("File type"), { target: { value: "videos" } });
+    expect(screen.getByText("Nothing in this folder matches.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("File type"), { target: { value: "all" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "List view" }));
+    expect(screen.getByRole("columnheader", { name: "Size" })).toBeTruthy();
+    expect(window.localStorage.getItem("keoshaa.driveLayout")).toBe("list");
   });
 
   it("shows the empty folder state", async () => {
@@ -113,10 +157,11 @@ describe("drive browser", () => {
     server.use(http.patch(`${DRIVE}/nodes/${FILE_ID}`, () => HttpResponse.error()));
     await openDrive();
 
-    fireEvent.click(screen.getByRole("button", { name: "Rename Chemistry past paper.pdf" }));
-    const input = screen.getByRole("textbox", {
-      name: "Rename Chemistry past paper.pdf",
-    }) as HTMLInputElement;
+    fireEvent.click(
+      within(menuFor("Chemistry past paper.pdf")).getByRole("menuitem", { name: "Rename" }),
+    );
+    expect(screen.getByRole("dialog", { name: "Rename Chemistry past paper.pdf" })).toBeTruthy();
+    const input = screen.getByRole("textbox", { name: "New name" }) as HTMLInputElement;
     fireEvent.change(input, { target: { value: "Paper 2082.pdf" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
@@ -144,7 +189,9 @@ describe("drive browser", () => {
     );
     await openDrive();
 
-    fireEvent.click(screen.getByRole("button", { name: "Delete Chemistry past paper.pdf" }));
+    fireEvent.click(
+      within(menuFor("Chemistry past paper.pdf")).getByRole("menuitem", { name: "Delete" }),
+    );
     await waitFor(() => expect(calls).toEqual(["delete"]));
 
     fireEvent.click(screen.getByRole("button", { name: "Deleted files" }));
@@ -152,6 +199,11 @@ describe("drive browser", () => {
       await screen.findByRole("button", { name: "Restore Chemistry past paper.pdf" }),
     );
     await waitFor(() => expect(calls).toEqual(["delete", "restore"]));
+
+    const path = screen.getByRole("navigation", { name: "Folder path" });
+    expect(within(path).getByText("Deleted files").getAttribute("aria-current")).toBe("page");
+    fireEvent.click(within(path).getByRole("button", { name: "Home" }));
+    expect(await screen.findByRole("button", { name: "Open Physics notes" })).toBeTruthy();
   });
 
   it("downloads through a signed link and lists versions", async () => {
@@ -199,7 +251,9 @@ describe("drive browser", () => {
     );
     await openDrive();
 
-    fireEvent.click(screen.getByRole("button", { name: "Download Chemistry past paper.pdf" }));
+    fireEvent.click(
+      within(menuFor("Chemistry past paper.pdf")).getByRole("menuitem", { name: "Download" }),
+    );
     await waitFor(() =>
       expect(open).toHaveBeenCalledWith(
         "https://storage.test/signed",
@@ -208,7 +262,9 @@ describe("drive browser", () => {
       ),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Versions of Chemistry past paper.pdf" }));
+    fireEvent.click(
+      within(menuFor("Chemistry past paper.pdf")).getByRole("menuitem", { name: "Versions" }),
+    );
     const panel = await screen.findByRole("region", {
       name: "Versions of Chemistry past paper.pdf",
     });
@@ -261,10 +317,115 @@ describe("drive browser", () => {
       await screen.findByText("Chemistry past paper.pdf is already in this folder."),
     ).toBeTruthy();
 
+    expect(screen.getByRole("region", { name: "Uploads" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Keep both" }));
     await waitFor(() => expect(starts).toHaveLength(2));
     expect(starts[1]).toMatchObject({ on_conflict: "keep_both" });
     await waitFor(() => expect(screen.queryByRole("region", { name: "Uploads" })).toBeNull());
+    fireEvent.click(screen.getByRole("button", { name: "Upload" }));
+    expect(await screen.findByText("Nothing in progress")).toBeTruthy();
+  });
+
+  it("selects items and deletes them from the bulk bar", async () => {
+    const deleted: string[] = [];
+    serveQuota();
+    serveRoot();
+    server.use(
+      http.delete(`${DRIVE}/nodes/:id`, ({ params }) => {
+        deleted.push(String(params.id));
+        return HttpResponse.json({ success: true, data: node() });
+      }),
+    );
+    await openDrive();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Physics notes" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Biology diagram.png" }), {
+      shiftKey: true,
+    });
+    const bar = screen.getByRole("toolbar", { name: "Selected items" });
+    expect(within(bar).getByText("2 selected")).toBeTruthy();
+    fireEvent.click(within(bar).getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(deleted).toHaveLength(2));
+    await waitFor(() => expect(screen.queryByRole("toolbar")).toBeNull());
+  });
+
+  it("moves an item into another folder", async () => {
+    let body: unknown;
+    serveQuota();
+    serveRoot();
+    server.use(
+      http.patch(`${DRIVE}/nodes/${FILE_ID}`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ success: true, data: node() });
+      }),
+    );
+    await openDrive();
+
+    fireEvent.click(
+      within(menuFor("Chemistry past paper.pdf")).getByRole("menuitem", { name: "Move to…" }),
+    );
+    const dialog = screen.getByRole("dialog", { name: "Move 1 items" });
+    expect(within(dialog).getByRole("button", { name: "Move here" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+    fireEvent.click(await within(dialog).findByRole("button", { name: /Physics notes/ }));
+    await waitFor(() =>
+      expect(within(dialog).getByRole("button", { name: "Move here" })).toHaveProperty(
+        "disabled",
+        false,
+      ),
+    );
+    fireEvent.click(within(dialog).getByRole("button", { name: "Move here" }));
+    await waitFor(() => expect(body).toEqual({ parent_id: FOLDER_ID }));
+  });
+
+  it("shows details and makes a subfolder from the menu", async () => {
+    let body: unknown;
+    serveQuota();
+    serveRoot();
+    server.use(
+      http.post(`${DRIVE}/folders`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ success: true, data: folder }, { status: 201 });
+      }),
+    );
+    await openDrive();
+
+    fireEvent.click(
+      within(menuFor("Chemistry past paper.pdf")).getByRole("menuitem", { name: "Details" }),
+    );
+    const details = screen.getByRole("dialog", { name: "Chemistry past paper.pdf" });
+    expect(within(details).getByText("Virus check")).toBeTruthy();
+    fireEvent.click(within(details).getByRole("button", { name: "Close" }));
+
+    fireEvent.click(
+      within(menuFor("Physics notes")).getByRole("menuitem", { name: "New subfolder" }),
+    );
+    fireEvent.change(screen.getByLabelText("Folder name"), { target: { value: "Waves" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+    await waitFor(() => expect(body).toEqual({ name: "Waves", parent_id: FOLDER_ID }));
+  });
+
+  it("answers keyboard shortcuts", async () => {
+    serveQuota();
+    serveRoot();
+    await openDrive();
+
+    fireEvent.keyDown(document.body, { key: "a", ctrlKey: true });
+    expect(
+      within(screen.getByRole("toolbar", { name: "Selected items" })).getByText("3 selected"),
+    ).toBeTruthy();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(screen.queryByRole("toolbar", { name: "Selected items" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Chemistry past paper.pdf" }));
+    fireEvent.keyDown(document.body, { key: "F2" });
+    expect(screen.getByRole("dialog", { name: "Rename Chemistry past paper.pdf" })).toBeTruthy();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+
+    fireEvent.keyDown(document.body, { key: "n" });
+    expect(screen.getByRole("dialog", { name: "New folder" })).toBeTruthy();
   });
 
   it("shows a retry when the folder fails to load", async () => {

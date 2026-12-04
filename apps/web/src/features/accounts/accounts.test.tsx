@@ -32,8 +32,9 @@ function user(id: string, name: string, extra: Record<string, unknown> = {}) {
 }
 
 function choose(label: string, option: string) {
-  fireEvent.click(screen.getByLabelText(label));
-  fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: option }));
+  const select = screen.getByLabelText(label) as HTMLSelectElement;
+  const value = within(select).getByRole("option", { name: option }).getAttribute("value") ?? "";
+  fireEvent.change(select, { target: { value } });
 }
 
 function mockLists() {
@@ -46,7 +47,7 @@ function mockLists() {
 describe("admin accounts", () => {
   beforeEach(() => useAccountsTableStore.getState().reset());
 
-  it("lists an account and explains that capacity is not stored", async () => {
+  it("lists accounts with sign-in, kind and status badges", async () => {
     server.use(
       http.get(DUPLICATES, () => page([{ id: OTHER_ID }], "more")),
       http.get(LIST, () =>
@@ -63,14 +64,12 @@ describe("admin accounts", () => {
     renderAdmin(<AccountsScreen />);
     const link = await screen.findByRole("link", { name: "Sita Shrestha" });
     expect(link.getAttribute("href")).toBe(`/admin/accounts/${LEAD_ID}`);
-    expect(link.className).toContain("underline");
     expect(screen.getByText("+977 9800000002")).toBeTruthy();
     expect(screen.getByText("asha2069")).toBeTruthy();
     expect(screen.getAllByText("Member").length).toBeGreaterThan(0);
     expect(screen.getByText("Active")).toBeTruthy();
     expect(screen.getByText(/Closing · \d+ days left/)).toBeTruthy();
-    expect(screen.getByText(/exact on an identifier/)).toBeTruthy();
-    expect(screen.getByText(/not a field on the account/)).toBeTruthy();
+    expect(screen.queryByText("API to be added")).toBeNull();
     expect(screen.getByRole("link", { name: /Duplicates/ }).textContent).toContain("1+");
   });
 
@@ -162,7 +161,7 @@ describe("admin accounts", () => {
     );
     renderAdmin(<AccountsScreen />);
     fireEvent.click(await screen.findByRole("button", { name: "Create an account" }));
-    const panel = screen.getByRole("heading", { name: "Create an account" }).closest("section");
+    const panel = screen.getByRole("dialog", { name: "Create an account" });
     if (!panel) throw new Error("Create account panel is missing");
     const form = within(panel);
     fireEvent.change(form.getByLabelText("Name"), { target: { value: "Sita Shrestha" } });
@@ -184,13 +183,13 @@ describe("admin accounts", () => {
     server.use(http.post(LIST, () => HttpResponse.error()));
     renderAdmin(<AccountsScreen />);
     fireEvent.click(await screen.findByRole("button", { name: "Create an account" }));
-    const panel = screen.getByRole("heading", { name: "Create an account" }).closest("section");
+    const panel = screen.getByRole("dialog", { name: "Create an account" });
     if (!panel) throw new Error("Create account panel is missing");
     const form = within(panel);
     fireEvent.change(form.getByLabelText("Name"), { target: { value: "Sita Shrestha" } });
     fireEvent.change(form.getByLabelText("Phone number"), { target: { value: "9800000002" } });
     fireEvent.click(form.getByRole("button", { name: "Create an account" }));
-    expect(await screen.findByRole("button", { name: "No connection" })).toBeTruthy();
+    expect((await within(panel).findByRole("alert")).textContent).toBe("No connection");
     expect(form.getByLabelText("Name")).toHaveProperty("value", "Sita Shrestha");
   });
 

@@ -3,6 +3,7 @@
 import type { components } from "@keoshaa/api-client";
 
 import { FieldLabel } from "@/components/admin/AdminTextInput";
+import { OffCanvasSection } from "@/components/admin/OffCanvas";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { useMessages } from "@/lib/locale";
 
@@ -22,8 +23,10 @@ export function RoleDetails({
 }) {
   const { translate } = useMessages();
   return (
-    <section className="flex flex-col gap-5 rounded-xl border border-admin-border bg-admin-surface p-5">
-      <h2 className="text-body font-semibold">{translate("admin.detailsHeading")}</h2>
+    <OffCanvasSection
+      title={translate("admin.detailsHeading")}
+      description={translate("admin.fixedNote")}
+    >
       <div className="flex flex-col gap-1.5">
         <FieldLabel htmlFor="role-description">{translate("admin.description")}</FieldLabel>
         <textarea
@@ -56,7 +59,6 @@ export function RoleDetails({
           </dd>
         </div>
       </dl>
-      <p className="text-micro text-admin-soft">{translate("admin.fixedNote")}</p>
-    </section>
+    </OffCanvasSection>
   );
 }

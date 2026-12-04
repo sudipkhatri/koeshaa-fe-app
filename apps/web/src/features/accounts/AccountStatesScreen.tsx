@@ -10,8 +10,9 @@ export function AccountStatesScreen() {
   const { translate } = useMessages();
   return (
     <AdminPage
+      icon="accounts"
       title={translate("admin.accountStatesTitle")}
-      subtitle={translate("admin.statesIntro")}
+      description={translate("admin.statesIntro")}
       gap="gap-5"
     >
       <div className="flex flex-wrap items-start gap-5">

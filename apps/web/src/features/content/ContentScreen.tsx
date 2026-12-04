@@ -1,15 +1,24 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import type { components } from "@keoshaa/api-client";
 import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
 import { useMemo } from "react";
 
 import { ChoiceField } from "@/components/ui/ChoiceField";
-import { DataTable, TablePager, dataTableFeatures } from "@/components/ui/data-table";
+import {
+  DataTable,
+  TablePager,
+  dataTableFeatures,
+  DataTableToolbar,
+  SelectionBar,
+} from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
 import { AdminIcon } from "@/components/admin/AdminIcon";
 import { AdminButtonLink } from "@/components/admin/AdminButton";
+import { ContentNewPanel } from "./ContentNewPanel";
 import { ApiNote } from "@/components/admin/ApiNote";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { contentColumns, type CourseRow } from "./content-columns";
@@ -23,7 +32,8 @@ type Year = components["schemas"]["AcademicYearRead"];
 
 const emptyCourses: CourseRow[] = [];
 
-export function ContentScreen() {
+/** Content; `adding` (from `/admin/content/new`) opens the add-question panel. */
+export function ContentScreen({ adding = false }: { adding?: boolean }) {
   const { translate } = useMessages();
   const years = useAcademicYears();
   const waiting = useWaitingEdits();
@@ -34,8 +44,9 @@ export function ContentScreen() {
 
   return (
     <AdminPage
+      icon="content"
       title={translate("admin.content")}
-      subtitle={translate("admin.contentSubtitle")}
+      description={translate("admin.contentSubtitle")}
       actions={
         <>
           <AdminButtonLink href="/admin/content/changes" tone="quiet" size="sm">
@@ -70,6 +81,7 @@ export function ContentScreen() {
           <ApiNote what={translate("admin.contentNamesNote")} />
         </section>
       </QueryGate>
+      {adding ? <AddQuestionRoute /> : null}
     </AdminPage>
   );
 }
@@ -105,6 +117,7 @@ function YearFilter({
 }
 
 function CourseTable({ yearId }: { yearId: string }) {
+  const queryClient = useQueryClient();
   const { locale, translate } = useMessages();
   const pageSize = useContentTableStore((s) => s.pageSize);
   const offset = useContentTableStore((s) => s.offset);
@@ -148,41 +161,54 @@ function CourseTable({ yearId }: { yearId: string }) {
   });
 
   return (
-    <QueryGate
-      query={courses}
-      isEmpty={courses.isSuccess && items.length === 0}
-      emptyTitle="admin.emptyContent"
-      emptyMessage="admin.emptyContentBody"
-    >
-      <DataTable
+    <>
+      <DataTableToolbar
         table={table}
-        minWidth="min-w-235"
-        fetching={courses.isFetching && !courses.isLoading}
-        footer={
-          <TablePager
-            shown={items.length}
-            pageSize={pageSize}
-            pending={courses.isFetching}
-            hasPrevious={offset > 0}
-            hasNext={end < total}
-            pageIndex={pageIndex}
-            pageCount={pageCount}
-            onPage={(page) => setOffset(page * pageSize)}
-            onPageSize={setPageSize}
-            onPrevious={() => setOffset(Math.max(0, offset - pageSize))}
-            onNext={() => setOffset(offset + pageSize)}
-            summary={
-              <p className="text-caption text-admin-soft tabular-nums">
-                {translate("admin.showingRange", {
-                  start: String(start),
-                  end: String(end),
-                  total: String(total),
-                })}
-              </p>
-            }
-          />
-        }
+        exportName="content.csv"
+        onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "content"] })}
       />
-    </QueryGate>
+      <SelectionBar table={table} exportName="content.csv" />
+      <QueryGate
+        query={courses}
+        isEmpty={courses.isSuccess && items.length === 0}
+        emptyTitle="admin.emptyContent"
+        emptyMessage="admin.emptyContentBody"
+      >
+        <DataTable
+          table={table}
+          minWidth="min-w-235"
+          fetching={courses.isFetching && !courses.isLoading}
+          footer={
+            <TablePager
+              shown={items.length}
+              pageSize={pageSize}
+              pending={courses.isFetching}
+              hasPrevious={offset > 0}
+              hasNext={end < total}
+              pageIndex={pageIndex}
+              pageCount={pageCount}
+              onPage={(page) => setOffset(page * pageSize)}
+              onPageSize={setPageSize}
+              onPrevious={() => setOffset(Math.max(0, offset - pageSize))}
+              onNext={() => setOffset(offset + pageSize)}
+              summary={
+                <p className="text-caption text-admin-soft tabular-nums">
+                  {translate("admin.showingRange", {
+                    start: String(start),
+                    end: String(end),
+                    total: String(total),
+                  })}
+                </p>
+              }
+            />
+          }
+        />
+      </QueryGate>
+    </>
   );
+}
+
+function AddQuestionRoute() {
+  const router = useRouter();
+  return <ContentNewPanel onClose={() => router.push("/admin/content")} />;
 }

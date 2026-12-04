@@ -1,5 +1,5 @@
 export { ContentChangesScreen } from "./ContentChangesScreen";
-export { ContentNewScreen } from "./ContentNewScreen";
+export { ContentNewPanel } from "./ContentNewPanel";
 export { ContentScreen } from "./ContentScreen";
 export { MarkdownEditor } from "./MarkdownEditor";
 export { PoolScreen } from "./PoolScreen";

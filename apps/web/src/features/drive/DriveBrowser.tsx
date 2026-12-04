@@ -1,61 +1,50 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { useMessages } from "@/lib/locale";
-
-import type { Crumb } from "./Breadcrumbs";
-import { DriveQuota } from "./DriveQuota";
+import { refreshDrive } from "./api";
+import { DriveToolbar } from "./DriveToolbar";
 import { FolderView } from "./FolderView";
 import { TrashView } from "./TrashView";
+import { useDriveHistory } from "./useDriveHistory";
 import { useUploads } from "./useUploads";
 
-export type DriveView = "files" | "trash";
-
-const VIEWS: readonly { id: DriveView; label: "drive.files" | "drive.trash" }[] = [
-  { id: "files", label: "drive.files" },
-  { id: "trash", label: "drive.trash" },
-];
-
-/** Files and Deleted files, for a page header's tab row. */
-export function DriveTabs({
-  view,
-  onView,
-}: {
-  view: DriveView;
-  onView: (next: DriveView) => void;
-}) {
-  const { translate } = useMessages();
-  return (
-    <div role="group" aria-label={translate("drive.views")} className="flex gap-5 overflow-x-auto">
-      {VIEWS.map((item) => {
-        const selected = item.id === view;
-        return (
-          <button
-            key={item.id}
-            type="button"
-            aria-pressed={selected}
-            onClick={() => onView(item.id)}
-            className={`cursor-pointer border-b-2 py-2.5 font-semibold whitespace-nowrap ${selected ? "border-primary text-admin-ink" : "border-transparent text-admin-soft hover:text-admin-ink"}`}
-          >
-            {translate(item.label)}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/** Drive files or deleted files; uploads keep running while switching folders or views. */
-export function DriveBrowser({ view }: { view: DriveView }) {
-  const [path, setPath] = useState<Crumb[]>([]);
+/** The drive: toolbar with history, then the folder or deleted files. Uploads keep running. */
+export function DriveBrowser() {
+  const queryClient = useQueryClient();
+  const history = useDriveHistory();
   const uploads = useUploads();
+  const [refreshing, setRefreshing] = useState(false);
+  const { location } = history;
+  const path = location.view === "files" ? location.path : [];
+  const leaveTrash = () => history.go({ view: "files", path: history.lastFolder });
 
   return (
-    <div className="flex flex-col gap-5">
-      <DriveQuota />
-      {view === "files" ? (
-        <FolderView path={path} onPath={setPath} uploads={uploads} />
+    <div className="flex flex-col gap-4">
+      <DriveToolbar
+        path={path}
+        canBack={history.canBack}
+        canForward={history.canForward}
+        inTrash={location.view === "trash"}
+        refreshing={refreshing}
+        onBack={history.back}
+        onForward={history.forward}
+        onPick={(next) => history.go({ view: "files", path: next })}
+        onRefresh={() => {
+          setRefreshing(true);
+          void refreshDrive(queryClient).finally(() => setRefreshing(false));
+        }}
+        onTrash={() => (location.view === "trash" ? leaveTrash() : history.go({ view: "trash" }))}
+        onLeaveTrash={() => history.go({ view: "files", path: [] })}
+      />
+      {location.view === "files" ? (
+        <FolderView
+          key={path.map((crumb) => crumb.id).join("/")}
+          path={path}
+          onOpen={(folder) => history.go({ view: "files", path: [...path, folder] })}
+          uploads={uploads}
+        />
       ) : (
         <TrashView />
       )}

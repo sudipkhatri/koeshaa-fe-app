@@ -4,7 +4,7 @@ import type { components } from "@keoshaa/api-client";
 import type { Locale, MessageKey } from "@keoshaa/i18n";
 import { createColumnHelper } from "@tanstack/react-table";
 
-import { type DataTableFeatures } from "@/components/ui/data-table";
+import { type DataTableFeatures, selectColumn } from "@/components/ui/data-table";
 import { StatusPill } from "@/components/ui/StatusPill";
 
 import { formatDay } from "@/lib/format";
@@ -29,6 +29,10 @@ export function subjectsColumns(opts: {
 }) {
   const { locale, translate, availabilityFor, onChange, onEdit } = opts;
   return helper.columns([
+    selectColumn<ListedSubject>({
+      all: translate("admin.selectAllRows"),
+      one: translate("admin.selectThisRow"),
+    }),
     helper.accessor("curriculum_order", {
       header: translate("admin.order"),
       enableSorting: true,

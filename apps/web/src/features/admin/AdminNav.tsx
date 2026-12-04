@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Fragment, useEffect } from "react";
+import { Fragment, useState, useEffect } from "react";
 
 import { useMessages } from "@/lib/locale";
 
@@ -55,8 +55,10 @@ export function AdminNav({
   const { translate } = useMessages();
   const { menuOpen, collapsed, toggleCollapsed } = useAdminShell();
   const badges = useNavBadges(translate);
-  const rail = collapsed && !menuOpen;
-  const width = collapsed ? "w-60 md:w-16" : "w-60";
+  const [peek, setPeek] = useState(false);
+  const rail = collapsed && !menuOpen && !peek;
+  const width = rail ? "w-60 md:w-16" : "w-60";
+  const floating = collapsed && peek && !menuOpen;
   const link = (item: NavItem) => (
     <NavLink
       item={item}
@@ -71,15 +73,21 @@ export function AdminNav({
     <nav
       id="admin-sidebar"
       aria-label={translate("admin.navigation")}
-      className={`${menuOpen ? "flex" : "hidden"} fixed inset-y-0 left-0 z-30 h-dvh ${width} flex-col border-r border-admin-border bg-admin-surface text-admin-ink md:flex ${rail ? "items-center gap-5 px-2 py-5" : "gap-5.5 px-3.5 py-5"}`}
+      onMouseEnter={() => setPeek(true)}
+      onMouseLeave={() => setPeek(false)}
+      onFocus={() => setPeek(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPeek(false);
+      }}
+      className={`${menuOpen ? "flex" : "hidden"} fixed inset-y-0 left-0 z-30 h-dvh ${width} ${floating ? "shadow-card" : ""} flex-col transition-all duration-150 border-r border-admin-border bg-admin-surface text-admin-ink md:flex ${rail ? "items-center gap-5 px-2 py-5" : "gap-5.5 px-3.5 py-5"}`}
     >
       {rail ? (
         <>
           <Brand compact />
           <button
             type="button"
-            aria-label={translate("admin.expandMenu")}
-            aria-expanded={false}
+            aria-label={translate("admin.pinMenu")}
+            aria-pressed={false}
             onClick={toggleCollapsed}
             className="hidden h-7 w-8 cursor-pointer items-center justify-center rounded-md border border-admin-border bg-admin-surface text-admin-soft md:flex"
           >
@@ -94,12 +102,13 @@ export function AdminNav({
           </span>
           <button
             type="button"
-            aria-label={translate("admin.collapseMenu")}
-            aria-expanded={true}
+            aria-label={translate(collapsed ? "admin.pinMenu" : "admin.unpinMenu")}
+            aria-pressed={!collapsed}
+            title={translate(collapsed ? "admin.pinMenu" : "admin.unpinMenu")}
             onClick={toggleCollapsed}
-            className="hidden size-6.5 shrink-0 cursor-pointer items-center justify-center rounded-md text-admin-soft hover:bg-admin-page md:flex"
+            className={`hidden size-7 shrink-0 cursor-pointer items-center justify-center rounded-md hover:bg-admin-page md:flex ${collapsed ? "text-admin-soft" : "bg-primary-tint text-on-primary-tint"}`}
           >
-            <AdminIcon name="collapse" className="size-3.75" strokeWidth={1.7} />
+            <AdminIcon name="pin" className="size-4" strokeWidth={1.7} />
           </button>
         </div>
       )}

@@ -1,10 +1,16 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
 import { useMemo } from "react";
 
 import { ChoiceField } from "@/components/ui/ChoiceField";
-import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
+import {
+  DataTable,
+  dataTableFeatures,
+  DataTableToolbar,
+  SelectionBar,
+} from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
 import { AdminTextInput } from "@/components/admin/AdminTextInput";
@@ -29,6 +35,7 @@ function settingScope(setting: SettingRow): string {
 
 export function SettingsScreen() {
   const { locale, translate } = useMessages();
+  const queryClient = useQueryClient();
   const settings = useSettings();
   const search = useSettingsTableStore((s) => s.search);
   const scope = useSettingsTableStore((s) => s.scope);
@@ -65,7 +72,12 @@ export function SettingsScreen() {
   });
 
   return (
-    <AdminPage title={translate("admin.settings")} gap="gap-4">
+    <AdminPage
+      icon="settings"
+      description={translate("admin.pageInfo.settings")}
+      title={translate("admin.settings")}
+      gap="gap-4"
+    >
       <p className="max-w-prose text-admin-soft">{translate("admin.settingsIntro")}</p>
       <div className="flex flex-wrap items-end gap-3">
         <AdminTextInput
@@ -91,6 +103,12 @@ export function SettingsScreen() {
         </div>
       </div>
       {scope === "grade_level" ? <ApiNote what={translate("admin.gradeScopeWhat")} /> : null}
+      <DataTableToolbar
+        table={table}
+        exportName="settings.csv"
+        onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "settings"] })}
+      />
+      <SelectionBar table={table} exportName="settings.csv" />
       <QueryGate
         query={settings}
         isEmpty={rows.length === 0}

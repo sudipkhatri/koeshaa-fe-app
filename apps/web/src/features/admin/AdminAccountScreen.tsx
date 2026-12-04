@@ -19,6 +19,8 @@ export function AdminAccountScreen({ section }: { section: AccountSection }) {
   const session = useSession();
   return (
     <AdminPage
+      icon="user"
+      description={translate("admin.pageInfo.myAccount")}
       title={translate(accountSectionTitle(section))}
       tabs={<AccountTabs base="/admin/account" current={section} />}
       gap="gap-5"

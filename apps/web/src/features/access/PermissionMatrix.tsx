@@ -10,7 +10,7 @@ import { humanise, permissionAreas, splitPermission } from "./permission-areas";
 
 type Permission = components["schemas"]["PermissionRead"];
 
-/** Permissions as one row per area, each action a toggle pill. */
+/** Permissions as a grid of area cards: each card has a select-all and one checkbox per action. */
 export function PermissionMatrix({
   catalog,
   selected,
@@ -37,15 +37,15 @@ export function PermissionMatrix({
   }
 
   return (
-    <section className="flex flex-col overflow-hidden rounded-2xl border border-admin-border bg-admin-surface">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+    <section className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-body font-semibold">{translate("admin.permissionsHeading")}</h2>
           <p className="text-caption text-admin-soft">
             {translate("admin.permissionSummary", { count: selected.size, areas: areaCount })}
           </p>
         </div>
-        <label className="relative w-full sm:w-64">
+        <label className="relative w-full sm:w-72">
           <span className="sr-only">{translate("admin.filterPermissions")}</span>
           <AdminIcon
             name="search"
@@ -55,74 +55,82 @@ export function PermissionMatrix({
             type="search"
             value={filter}
             placeholder={translate("admin.filterPermissions")}
-            className="min-h-11 w-full rounded-lg border border-admin-border bg-admin-page pr-3 pl-9 text-admin-ink placeholder:text-admin-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:min-h-10"
+            className="min-h-10 w-full rounded-lg border border-admin-border bg-admin-surface pr-3 pl-9 text-caption text-admin-ink outline-none placeholder:text-admin-faint focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15"
             onChange={(event) => setFilter(event.target.value)}
           />
         </label>
       </div>
       {areas.length === 0 ? (
-        <p className="border-t border-admin-rule px-5 py-10 text-center text-caption text-admin-soft">
+        <p className="rounded-xl border border-admin-border bg-admin-surface px-5 py-10 text-center text-caption text-admin-soft">
           {translate("admin.noPermissions")}
         </p>
       ) : (
-        <ul className="divide-y divide-admin-rule border-t border-admin-rule">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {areas.map((area) => {
             const names = area.items.map((item) => item.permission.name);
             const on = names.filter((name) => selected.has(name)).length;
+            const all = on === names.length;
             const label = humanise(area.key);
             return (
-              <li key={area.key}>
-                <fieldset className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4">
-                  <legend className="sr-only">{label}</legend>
-                  <div className="flex w-full min-w-0 items-center gap-3 sm:w-48">
-                    <span className="flex min-w-0 flex-col">
-                      <span className="truncate text-caption font-semibold text-admin-ink">
-                        {label}
-                      </span>
-                      <span className="text-micro text-admin-faint tabular-nums">
-                        {translate("admin.groupCount", { selected: on, total: names.length })}
-                      </span>
+              <fieldset
+                key={area.key}
+                className={`flex flex-col overflow-hidden rounded-xl border bg-admin-surface ${on > 0 ? "border-primary/40" : "border-admin-border"}`}
+              >
+                <legend className="sr-only">{label}</legend>
+                <div className="flex items-center gap-3 border-b border-admin-rule bg-admin-subtle px-4 py-2.5">
+                  <span className="min-w-0 grow">
+                    <span className="block truncate text-caption font-semibold">{label}</span>
+                    <span className="text-micro text-admin-faint tabular-nums">
+                      {translate("admin.groupCount", { selected: on, total: names.length })}
                     </span>
-                  </div>
-                  <div className="flex min-w-0 grow flex-wrap gap-2">
-                    {area.items.map(({ permission, action }) => {
-                      const checked = selected.has(permission.name);
-                      return (
-                        <label
-                          key={permission.name}
-                          title={permission.description}
-                          className={`relative inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary has-disabled:cursor-not-allowed md:min-h-9 ${checked ? "border-primary bg-primary text-on-primary" : "border-admin-border bg-admin-surface text-admin-quiet hover:border-admin-faint hover:text-admin-ink"} ${readOnly && !checked ? "opacity-60" : ""}`}
-                        >
-                          <input
-                            type="checkbox"
-                            className="sr-only"
-                            checked={checked}
-                            disabled={readOnly}
-                            aria-label={`${label} ${humanise(action)}`}
-                            onChange={(event) => setMany([permission.name], event.target.checked)}
-                          />
-                          {checked ? <AdminIcon name="check" className="size-3.5" /> : null}
-                          {humanise(action)}
-                        </label>
-                      );
-                    })}
-                  </div>
+                  </span>
                   {readOnly ? null : (
                     <button
                       type="button"
                       aria-label={translate("admin.selectGroup", { group: label })}
-                      aria-pressed={on === names.length}
-                      className="inline-flex min-h-9 shrink-0 cursor-pointer items-center rounded-md px-2.5 text-micro font-semibold text-admin-soft hover:bg-admin-page hover:text-admin-ink"
-                      onClick={() => setMany(names, on !== names.length)}
+                      aria-pressed={all}
+                      className="min-h-8 cursor-pointer rounded-md px-2.5 text-micro font-semibold text-admin-soft hover:bg-admin-page hover:text-admin-ink"
+                      onClick={() => setMany(names, !all)}
                     >
-                      {translate(on === names.length ? "admin.clearAll" : "admin.selectAll")}
+                      {translate(all ? "admin.clearAll" : "admin.selectAll")}
                     </button>
                   )}
-                </fieldset>
-              </li>
+                </div>
+                <ul className="flex flex-col divide-y divide-admin-rule">
+                  {area.items.map(({ permission, action }) => {
+                    const checked = selected.has(permission.name);
+                    return (
+                      <li key={permission.name}>
+                        <label
+                          className={`flex items-start gap-3 px-4 py-2.5 ${readOnly ? "cursor-default" : "cursor-pointer hover:bg-admin-subtle"}`}
+                        >
+                          <input
+                            type="checkbox"
+                            aria-label={`${label} ${humanise(action)}`}
+                            className="mt-0.5 size-4 shrink-0 cursor-pointer accent-primary disabled:cursor-default"
+                            checked={checked}
+                            disabled={readOnly}
+                            onChange={(event) => setMany([permission.name], event.target.checked)}
+                          />
+                          <span className="min-w-0">
+                            <span className="block text-caption font-medium text-admin-ink">
+                              {humanise(action)}
+                            </span>
+                            {permission.description ? (
+                              <span className="block text-micro text-admin-soft">
+                                {permission.description}
+                              </span>
+                            ) : null}
+                          </span>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </fieldset>
             );
           })}
-        </ul>
+        </div>
       )}
     </section>
   );

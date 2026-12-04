@@ -32,7 +32,13 @@ export function SchoolLeadScreen({ leadId }: { leadId: string }) {
 
   if (missing || !lead.data) {
     return (
-      <AdminPage title={translate("admin.leads")} back={back} gap="gap-5">
+      <AdminPage
+        icon="leads"
+        description={translate("admin.pageInfo.schoolLead")}
+        title={translate("admin.leads")}
+        back={back}
+        gap="gap-5"
+      >
         {!missing ? (
           <QueryGate
             query={lead}

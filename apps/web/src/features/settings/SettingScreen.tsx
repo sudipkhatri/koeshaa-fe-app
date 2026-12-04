@@ -35,7 +35,12 @@ export function SettingScreen({ settingKey }: { settingKey: string }) {
 
   if (!valid || (settings.isSuccess && !setting)) {
     return (
-      <AdminPage title={translate("admin.settings")} back={back}>
+      <AdminPage
+        icon="settings"
+        description={translate("admin.pageInfo.setting")}
+        title={translate("admin.settings")}
+        back={back}
+      >
         <StateView
           title={translate("admin.notFoundTitle")}
           message={translate("admin.notFoundBody")}

@@ -45,7 +45,7 @@ export function SchoolDetailsScreen({ organisationId }: { organisationId: string
 
   if (organisation.isPending) {
     return (
-      <SchoolPage title={translate("school.details")}>
+      <SchoolPage icon="schools" title={translate("school.details")}>
         <p className="text-caption text-admin-soft">{translate("ui.loading")}</p>
       </SchoolPage>
     );
@@ -64,7 +64,7 @@ export function SchoolDetailsScreen({ organisationId }: { organisationId: string
   return (
     <SchoolPage
       title={translate("school.details")}
-      subtitle={translate("school.detailsSubtitle", { name: org.name })}
+      description={translate("school.detailsSubtitle", { name: org.name })}
       badge={
         <span className="rounded-full bg-success-tint px-2.5 py-0.75 text-tag font-semibold text-on-success-tint">
           {translate("school.apiReady")}

@@ -54,8 +54,9 @@ export function ReleasesScreen() {
 
   return (
     <AdminPage
+      icon="releases"
       title={translate("admin.releases")}
-      subtitle={subtitle}
+      description={subtitle}
       actions={
         <>
           {list.length > 0 ? (

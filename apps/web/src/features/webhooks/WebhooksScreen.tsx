@@ -1,9 +1,15 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 
-import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
+import {
+  DataTable,
+  dataTableFeatures,
+  DataTableToolbar,
+  SelectionBar,
+} from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
 import { AdminButton } from "@/components/admin/AdminButton";
@@ -17,6 +23,7 @@ import { useWebhooksTableStore } from "./webhooks-table-store";
 
 export function WebhooksScreen() {
   const { translate } = useMessages();
+  const queryClient = useQueryClient();
   const webhooks = useWebhooks();
   const [secret, setSecret] = useState<string | null>(null);
   const sorting = useWebhooksTableStore((s) => s.sorting);
@@ -38,6 +45,8 @@ export function WebhooksScreen() {
 
   return (
     <AdminPage
+      icon="webhooks"
+      description={translate("admin.pageInfo.webhooks")}
       title={translate("admin.webhooks")}
       gap="gap-4"
       actions={
@@ -49,6 +58,12 @@ export function WebhooksScreen() {
       {secret ? (
         <SigningSecret key={secret} secret={secret} onDone={() => setSecret(null)} />
       ) : null}
+      <DataTableToolbar
+        table={table}
+        exportName="webhooks.csv"
+        onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "webhooks"] })}
+      />
+      <SelectionBar table={table} exportName="webhooks.csv" />
       <QueryGate
         query={webhooks}
         isEmpty={rows.length === 0}

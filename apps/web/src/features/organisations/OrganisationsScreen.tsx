@@ -1,12 +1,19 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import type { components } from "@keoshaa/api-client";
 import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { ChoiceField } from "@/components/ui/ChoiceField";
-import { DataTable, TablePager, dataTableFeatures } from "@/components/ui/data-table";
+import {
+  DataTable,
+  TablePager,
+  dataTableFeatures,
+  DataTableToolbar,
+  SelectionBar,
+} from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 import { SEARCH_DEBOUNCE_MS } from "@/lib/create-cursor-list-store";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
@@ -27,7 +34,6 @@ export { organisationStatusLabel, organisationTone } from "./organisation-labels
 type Organisation = components["schemas"]["OrganisationRead"];
 type OrganisationKind = components["schemas"]["OrganisationKind"];
 
-const CREATE_PANEL_ID = "create-school";
 const emptyOrganisations: OrganisationRow[] = [];
 
 export function OrganisationsScreen() {
@@ -37,20 +43,17 @@ export function OrganisationsScreen() {
 
   return (
     <AdminPage
+      icon="schools"
+      description={translate("admin.pageInfo.organisations")}
       title={translate("admin.organisations")}
       actions={
-        <AdminButton
-          aria-expanded={creating}
-          aria-controls={creating ? CREATE_PANEL_ID : undefined}
-          onClick={() => setCreating((open) => !open)}
-        >
+        <AdminButton onClick={() => setCreating(true)}>
           {translate("admin.createSchool")}
         </AdminButton>
       }
     >
       {creating ? (
         <CreateSchoolPanel
-          id={CREATE_PANEL_ID}
           onCancel={() => setCreating(false)}
           onCreated={(organisation) => {
             setCreated(organisation);
@@ -76,6 +79,7 @@ export function OrganisationsScreen() {
 }
 
 function AllOrganisations() {
+  const queryClient = useQueryClient();
   const { locale, translate } = useMessages();
   const kind = useOrganisationsTableStore((s) => s.kind);
   const searchDraft = useOrganisationsTableStore((s) => s.searchDraft);
@@ -157,6 +161,14 @@ function AllOrganisations() {
         </AdminButton>
       </form>
       <ApiNote what={translate("admin.schoolsSortWhat")} />
+      <DataTableToolbar
+        table={table}
+        exportName="schools.csv"
+        onRefresh={() =>
+          void queryClient.invalidateQueries({ queryKey: ["admin", "organisations"] })
+        }
+      />
+      <SelectionBar table={table} exportName="schools.csv" />
       <QueryGate
         query={page}
         isEmpty={organisations.length === 0 && cursors.length === 1}

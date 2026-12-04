@@ -1,7 +1,7 @@
-import { ContentNewScreen } from "@/features/content";
+import { ContentScreen } from "@/features/content";
 
 export const instant = false;
 
 export default function ContentNewPage() {
-  return <ContentNewScreen />;
+  return <ContentScreen adding />;
 }

@@ -5,7 +5,7 @@ import type { Locale, MessageKey } from "@keoshaa/i18n";
 import { createColumnHelper } from "@tanstack/react-table";
 import Link from "next/link";
 
-import { type DataTableFeatures } from "@/components/ui/data-table";
+import { type DataTableFeatures, selectColumn } from "@/components/ui/data-table";
 
 import { formatDay } from "@/lib/format";
 
@@ -16,6 +16,10 @@ const helper = createColumnHelper<DataTableFeatures, SettingRow>();
 export function settingsColumns(opts: { locale: Locale; translate: (key: MessageKey) => string }) {
   const { locale, translate } = opts;
   return helper.columns([
+    selectColumn<SettingRow>({
+      all: translate("admin.selectAllRows"),
+      one: translate("admin.selectThisRow"),
+    }),
     helper.accessor("key", {
       header: translate("admin.key"),
       enableSorting: true,

@@ -1,5 +1,9 @@
 export const enSchool = {
   school: {
+    pageInfo: {
+      schoolAccount: "Your profile, sign-in and notifications",
+      schoolHome: "Seats, students and progress at a glance",
+    },
     onKeoshaa: "on Keoshaa",
     navigation: "School sections",
     overview: "Overview",

@@ -66,7 +66,7 @@ export function SchoolStudentDetailScreen({
 
   if (!validId) {
     return (
-      <SchoolPage title={translate("school.student")}>
+      <SchoolPage icon="user" title={translate("school.student")}>
         <p className="text-caption text-admin-soft">{translate("school.notFoundBody")}</p>
       </SchoolPage>
     );
@@ -75,7 +75,7 @@ export function SchoolStudentDetailScreen({
   return (
     <SchoolPage
       title={student.data?.name ?? translate("school.student")}
-      subtitle={
+      description={
         student.data
           ? `${student.data.grade_level}${student.data.section ? ` · ${student.data.section}` : ""}`
           : undefined

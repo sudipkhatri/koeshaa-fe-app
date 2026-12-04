@@ -113,7 +113,7 @@ describe("admin webhooks", () => {
       screen
         .getAllByRole("row")
         .slice(1)
-        .map((row) => within(row).getAllByRole("cell")[0]?.textContent);
+        .map((row) => within(row).getAllByRole("cell")[1]?.textContent);
     expect(names()).toEqual(["Alpha alerts", "Zebra alerts"]);
     fireEvent.click(screen.getByRole("button", { name: "Name" }));
     expect(names()).toEqual(["Zebra alerts", "Alpha alerts"]);

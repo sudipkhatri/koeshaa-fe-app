@@ -20,6 +20,7 @@ export function SchoolStubScreen({
   const { translate } = useMessages();
   return (
     <SchoolPage
+      icon="info"
       title={translate(titleKey)}
       actions={
         <Link

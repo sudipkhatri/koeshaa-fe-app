@@ -52,7 +52,12 @@ export function OrganisationScreen({ organisationId }: { organisationId: string 
 
   if (missing || !organisation.data) {
     return (
-      <AdminPage title={translate("admin.organisations")} back={back}>
+      <AdminPage
+        icon="schools"
+        description={translate("admin.pageInfo.organisation")}
+        title={translate("admin.organisations")}
+        back={back}
+      >
         {!missing ? (
           <QueryGate
             query={organisation}

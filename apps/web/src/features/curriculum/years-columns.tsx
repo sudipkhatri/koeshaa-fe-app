@@ -4,7 +4,7 @@ import type { components } from "@keoshaa/api-client";
 import type { Locale, MessageKey } from "@keoshaa/i18n";
 import { createColumnHelper } from "@tanstack/react-table";
 
-import { type DataTableFeatures } from "@/components/ui/data-table";
+import { type DataTableFeatures, selectColumn } from "@/components/ui/data-table";
 import { StatusPill, type PillTone } from "@/components/ui/StatusPill";
 
 import { yearPlace, type YearPlace } from "./curriculum-api";
@@ -34,6 +34,10 @@ export function yearsColumns(opts: {
 }) {
   const { locale, translate, onEdit } = opts;
   return helper.columns([
+    selectColumn<YearRow>({
+      all: translate("admin.selectAllRows"),
+      one: translate("admin.selectThisRow"),
+    }),
     helper.accessor("label", {
       header: translate("admin.year"),
       enableSorting: true,

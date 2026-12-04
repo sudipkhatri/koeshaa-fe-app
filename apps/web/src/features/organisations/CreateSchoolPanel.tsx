@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { components } from "@keoshaa/api-client";
 import { NetworkError } from "@keoshaa/core";
+import { useId } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { ChoiceField } from "@/components/ui/ChoiceField";
@@ -10,7 +11,7 @@ import { errorMessage, formatRetryTime } from "@/lib/errors";
 import { applyFieldErrors, fieldText } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
 
-import { AdminButton } from "@/components/admin/AdminButton";
+import { OffCanvas, OffCanvasSection } from "@/components/admin/OffCanvas";
 import { AdminTextInput } from "@/components/admin/AdminTextInput";
 import { organisationFormSchema, type OrganisationFormValues } from "./organisation-schemas";
 import { useCreateOrganisation } from "./organisations-api";
@@ -35,12 +36,11 @@ const EMPTY: OrganisationFormValues = {
   vat_registered: false,
 };
 
+/** "Create school" in the side panel; Save in the panel footer submits the form. */
 export function CreateSchoolPanel({
-  id,
   onCreated,
   onCancel,
 }: {
-  id: string;
   onCreated: (organisation: Organisation) => void;
   onCancel: () => void;
 }) {
@@ -52,20 +52,29 @@ export function CreateSchoolPanel({
   });
   const kind = useWatch({ control: form.control, name: "kind" });
   const errors = form.formState.errors;
-  const offline = errors.root?.type === "offline";
+  const formId = useId();
   const text = (message: string | undefined) => fieldText(message, translate);
 
   return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-title`}
-      className="flex flex-col gap-4.5 rounded-xl border border-admin-border bg-admin-surface px-6 py-5.5"
+    <OffCanvas
+      title={translate("admin.createSchool")}
+      onClose={onCancel}
+      formId={formId}
+      saveLabel={translate("admin.createSchool")}
+      pending={form.formState.isSubmitting}
+      footerNote={
+        errors.root?.message ? (
+          <span role="alert" className="text-admin-danger">
+            {errors.root.message}
+          </span>
+        ) : null
+      }
     >
-      <h2 id={`${id}-title`} className="text-body font-semibold">
-        {translate("admin.createSchool")}
-      </h2>
       <form
-        className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2"
+        id={formId}
+        noValidate
+        aria-label={translate("admin.createSchool")}
+        className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3"
         onSubmit={form.handleSubmit(async (values) => {
           try {
             onCreated(await create.mutateAsync(values));
@@ -80,62 +89,67 @@ export function CreateSchoolPanel({
           }
         })}
       >
-        <AdminTextInput
-          className="sm:col-span-2"
-          label={translate("admin.name")}
-          maxLength={200}
-          error={text(errors.name?.message)}
-          {...form.register("name")}
-        />
-        <ChoiceField label={translate("admin.kind")} {...form.register("kind")} value={kind}>
-          {ORGANISATION_KINDS.map((item) => (
-            <option key={item} value={item}>
-              {translate(`admin.organisationKind.${item}`)}
-            </option>
-          ))}
-        </ChoiceField>
-        <AdminTextInput
-          type="tel"
-          label={translate("admin.contactPhone")}
-          error={text(errors.contact_phone?.message)}
-          {...form.register("contact_phone")}
-        />
-        <AdminTextInput label={translate("admin.province")} {...form.register("province")} />
-        <AdminTextInput label={translate("admin.district")} {...form.register("district")} />
-        <AdminTextInput
-          label={translate("admin.municipality")}
-          {...form.register("municipality")}
-        />
-        <AdminTextInput label={translate("admin.ward")} {...form.register("ward")} />
-        <AdminTextInput
-          inputMode="numeric"
-          label={translate("admin.pan")}
-          hint={translate("admin.panHint")}
-          error={text(errors.pan_number?.message)}
-          {...form.register("pan_number")}
-        />
-        <label className="inline-flex min-h-12 items-center gap-2 self-end md:min-h-10">
-          <input
-            type="checkbox"
-            className="size-4 accent-primary"
-            {...form.register("vat_registered")}
+        <OffCanvasSection
+          className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2 lg:col-span-2"
+          title={translate("admin.schoolSection")}
+          description={translate("admin.schoolSectionHint")}
+        >
+          <AdminTextInput
+            className="sm:col-span-2"
+            label={translate("admin.name")}
+            maxLength={200}
+            error={text(errors.name?.message)}
+            {...form.register("name")}
           />
-          {translate("admin.vatRegistered")}
-        </label>
-        {errors.root?.message ? (
-          <p role="alert" className="text-caption text-admin-danger sm:col-span-2">
-            {errors.root.message}
-          </p>
-        ) : null}
-        <div className="flex flex-wrap gap-2 sm:col-span-2">
-          <AdminButton type="submit" size="lg" pending={form.formState.isSubmitting}>
-            {translate(offline ? "common.noConnection" : "admin.createSchool")}
-          </AdminButton>
-          <AdminButton tone="quiet" size="lg" onClick={onCancel}>
-            {translate("admin.cancel")}
-          </AdminButton>
-        </div>
+          <ChoiceField label={translate("admin.kind")} {...form.register("kind")} value={kind}>
+            {ORGANISATION_KINDS.map((item) => (
+              <option key={item} value={item}>
+                {translate(`admin.organisationKind.${item}`)}
+              </option>
+            ))}
+          </ChoiceField>
+          <AdminTextInput
+            type="tel"
+            label={translate("admin.contactPhone")}
+            error={text(errors.contact_phone?.message)}
+            {...form.register("contact_phone")}
+          />
+        </OffCanvasSection>
+        <OffCanvasSection
+          className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2 lg:col-span-2"
+          title={translate("admin.addressSection")}
+          description={translate("admin.addressSectionHint")}
+        >
+          <AdminTextInput label={translate("admin.province")} {...form.register("province")} />
+          <AdminTextInput label={translate("admin.district")} {...form.register("district")} />
+          <AdminTextInput
+            label={translate("admin.municipality")}
+            {...form.register("municipality")}
+          />
+          <AdminTextInput label={translate("admin.ward")} {...form.register("ward")} />
+        </OffCanvasSection>
+        <OffCanvasSection
+          className="lg:col-start-3 lg:row-span-2 lg:row-start-1"
+          title={translate("admin.taxSection")}
+          description={translate("admin.taxSectionHint")}
+        >
+          <AdminTextInput
+            inputMode="numeric"
+            label={translate("admin.pan")}
+            hint={translate("admin.panHint")}
+            error={text(errors.pan_number?.message)}
+            {...form.register("pan_number")}
+          />
+          <label className="inline-flex min-h-12 items-center gap-2 self-end md:min-h-10">
+            <input
+              type="checkbox"
+              className="size-4 accent-primary"
+              {...form.register("vat_registered")}
+            />
+            {translate("admin.vatRegistered")}
+          </label>
+        </OffCanvasSection>
       </form>
-    </section>
+    </OffCanvas>
   );
 }

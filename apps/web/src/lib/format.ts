@@ -123,3 +123,19 @@ export function initials(name: string): string {
     .join("")
     .toLocaleUpperCase();
 }
+
+/** "3 days ago", "in 5 minutes", from a time in ms or ISO text. */
+export function timeAgo(when: number | string, locale: Locale, now: number = Date.now()): string {
+  const then = typeof when === "number" ? when : new Date(when).getTime();
+  const seconds = Math.round((then - now) / 1000);
+  const units: [Intl.RelativeTimeFormatUnit, number][] = [
+    ["day", 86_400],
+    ["hour", 3_600],
+    ["minute", 60],
+  ];
+  const format = new Intl.RelativeTimeFormat(locale === "ne" ? "ne" : "en", { numeric: "auto" });
+  for (const [unit, size] of units) {
+    if (Math.abs(seconds) >= size) return format.format(Math.round(seconds / size), unit);
+  }
+  return format.format(0, "minute");
+}

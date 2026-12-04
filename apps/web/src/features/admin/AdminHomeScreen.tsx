@@ -48,6 +48,8 @@ export function AdminHomeScreen() {
 
   return (
     <AdminPage
+      icon="overview"
+      description={translate("admin.pageInfo.overview")}
       title={translate("admin.overview")}
       actions={
         <AdminButtonLink href="/admin/organisations">

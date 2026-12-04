@@ -1,10 +1,17 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import type { components } from "@keoshaa/api-client";
 import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
 import { useMemo } from "react";
 
-import { DataTable, TablePager, dataTableFeatures } from "@/components/ui/data-table";
+import {
+  DataTable,
+  TablePager,
+  dataTableFeatures,
+  DataTableToolbar,
+  SelectionBar,
+} from "@/components/ui/data-table";
 import { ChoiceField } from "@/components/ui/TextField";
 import { useMessages } from "@/lib/locale";
 
@@ -24,6 +31,7 @@ const emptyLeads: SchoolLeadRow[] = [];
 
 export function SchoolLeadsScreen() {
   const { locale, translate } = useMessages();
+  const queryClient = useQueryClient();
   const status = useSchoolLeadsTableStore((s) => s.status);
   const pageSize = useSchoolLeadsTableStore((s) => s.pageSize);
   const cursors = useSchoolLeadsTableStore((s) => s.cursors);
@@ -55,7 +63,12 @@ export function SchoolLeadsScreen() {
   });
 
   return (
-    <AdminPage title={translate("admin.leads")} gap="gap-4">
+    <AdminPage
+      icon="leads"
+      description={translate("admin.pageInfo.schoolLeads")}
+      title={translate("admin.leads")}
+      gap="gap-4"
+    >
       <div className="flex flex-wrap items-end gap-3">
         <AdminTextInput
           className="grow basis-65"
@@ -99,6 +112,14 @@ export function SchoolLeadsScreen() {
         </AdminButton>
       </div>
       <ApiNote what={translate("admin.leadsSearchWhat")} />
+      <DataTableToolbar
+        table={table}
+        exportName="school-leads.csv"
+        onRefresh={() =>
+          void queryClient.invalidateQueries({ queryKey: ["admin", "school-leads"] })
+        }
+      />
+      <SelectionBar table={table} exportName="school-leads.csv" />
       <QueryGate
         query={page}
         isEmpty={leads.length === 0 && cursors.length === 1}

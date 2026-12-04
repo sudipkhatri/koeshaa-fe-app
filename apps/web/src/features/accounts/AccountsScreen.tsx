@@ -3,20 +3,26 @@
 import type { components } from "@keoshaa/api-client";
 import { normaliseIdentifier, normalisePhone } from "@keoshaa/core";
 import type { MessageKey } from "@keoshaa/i18n";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
-import { ChoiceField } from "@/components/ui/ChoiceField";
-import { DataTable, TablePager, dataTableFeatures } from "@/components/ui/data-table";
+import {
+  DataTable,
+  DataTableToolbar,
+  TablePager,
+  dataTableFeatures,
+  SelectionBar,
+} from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
 import { FIND_BY, type FindBy } from "./account-schemas";
 import { accountsColumns, type AccountRow } from "./accounts-columns";
 import { useAccountsPage, useOpenDuplicateCount } from "./accounts-api";
+import { useBulkAccountAction } from "./accounts-bulk-api";
 import { useAccountsTableStore } from "./accounts-table-store";
 import { AdminButton, AdminButtonLink } from "@/components/admin/AdminButton";
-import { AdminTextInput } from "@/components/admin/AdminTextInput";
 import { AdminIcon } from "@/components/admin/AdminIcon";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { CreateAccountPanel } from "./CreateAccountPanel";
@@ -25,7 +31,6 @@ import { QueryGate } from "@/components/admin/QueryGate";
 type User = components["schemas"]["UserRead"];
 type AccountKind = components["schemas"]["AccountKind"];
 
-const CREATE_ID = "create-account";
 const emptyAccounts: AccountRow[] = [];
 const identifierError: Record<Exclude<FindBy, "name">, MessageKey> = {
   phone: "admin.invalidPhone",
@@ -43,6 +48,8 @@ function normalised(findBy: Exclude<FindBy, "name">, raw: string): string | null
 
 export function AccountsScreen() {
   const { locale, translate } = useMessages();
+  const queryClient = useQueryClient();
+  const bulk = useBulkAccountAction();
   const duplicates = useOpenDuplicateCount();
   const [creating, setCreating] = useState(false);
   const [created, setCreated] = useState<User | null>(null);
@@ -121,9 +128,14 @@ export function AccountsScreen() {
     });
   }
 
+  const control =
+    "min-h-10 rounded-lg border border-admin-border bg-admin-surface px-3 text-caption text-admin-ink outline-none focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15";
+
   return (
     <AdminPage
+      icon="accounts"
       title={translate("admin.accounts")}
+      description={translate("admin.accountsSubtitle")}
       gap="gap-4"
       actions={
         <>
@@ -137,11 +149,8 @@ export function AccountsScreen() {
               </span>
             ) : null}
           </AdminButtonLink>
-          <AdminButton
-            aria-expanded={creating}
-            aria-controls={creating ? CREATE_ID : undefined}
-            onClick={() => setCreating((open) => !open)}
-          >
+          <AdminButton onClick={() => setCreating(true)}>
+            <AdminIcon name="plus" className="size-4" />
             {translate("admin.createAccount")}
           </AdminButton>
         </>
@@ -149,7 +158,6 @@ export function AccountsScreen() {
     >
       {creating ? (
         <CreateAccountPanel
-          id={CREATE_ID}
           onCancel={() => setCreating(false)}
           onCreated={(user) => {
             setCreating(false);
@@ -167,63 +175,112 @@ export function AccountsScreen() {
           </Link>
         </p>
       ) : null}
-      <div className="flex gap-3 rounded-xl bg-primary-tint px-4 py-3.5 text-admin-on-tint">
-        <AdminIcon name="info" className="mt-px size-5 shrink-0" />
-        <p>{translate("admin.accountSearchHow")}</p>
-      </div>
-      <form className="flex flex-wrap items-start gap-3" onSubmit={onSubmit}>
-        <div className="w-full sm:w-47.5">
-          <ChoiceField
-            label={translate("admin.findBy")}
-            value={findBy}
-            onChange={(event) => {
-              setFindBy(event.target.value as FindBy);
-              setError(null);
-            }}
+      <DataTableToolbar
+        table={table}
+        exportName="accounts.csv"
+        refreshing={page.isFetching}
+        onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "accounts"] })}
+        filters={
+          <form
+            role="search"
+            aria-label={translate("admin.search")}
+            className="flex flex-wrap items-start gap-2"
+            onSubmit={onSubmit}
           >
-            {FIND_BY.map((item) => (
-              <option key={item} value={item}>
-                {translate(`admin.findByOption.${item}`)}
-              </option>
-            ))}
-          </ChoiceField>
-        </div>
-        <AdminTextInput
-          className="grow basis-65"
-          type="search"
-          label={translate(
-            findBy === "phone" ? "admin.phoneNumber" : `admin.findByOption.${findBy}`,
-          )}
-          value={searchDraft}
-          error={error ? translate(error) : undefined}
-          onChange={(event) => {
-            setSearchDraft(event.target.value);
-            if (error) setError(null);
-          }}
-        />
-        <div className="w-full sm:w-45">
-          <ChoiceField
-            label={translate("admin.accountKind")}
-            value={kindDraft}
-            onChange={(event) => setKindDraft(event.target.value as "" | AccountKind)}
-          >
-            <option value="">{translate("admin.anyone")}</option>
-            <option value="member">{translate("admin.userKind.member")}</option>
-            <option value="staff">{translate("admin.userKind.staff")}</option>
-          </ChoiceField>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <span
-            aria-hidden
-            className="text-micro font-semibold tracking-widest text-transparent uppercase select-none"
-          >
-            {translate("admin.search")}
-          </span>
-          <AdminButton type="submit" size="lg">
-            {translate("admin.search")}
-          </AdminButton>
-        </div>
-      </form>
+            <label>
+              <span className="sr-only">{translate("admin.findBy")}</span>
+              <select
+                value={findBy}
+                className={`${control} cursor-pointer`}
+                onChange={(event) => {
+                  setFindBy(event.target.value as FindBy);
+                  setError(null);
+                }}
+              >
+                {FIND_BY.map((item) => (
+                  <option key={item} value={item}>
+                    {translate(`admin.findByOption.${item}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="flex flex-col gap-1">
+              <label className="relative">
+                <span className="sr-only">
+                  {translate(
+                    findBy === "phone" ? "admin.phoneNumber" : `admin.findByOption.${findBy}`,
+                  )}
+                </span>
+                <AdminIcon
+                  name="search"
+                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-admin-faint"
+                />
+                <input
+                  type="search"
+                  value={searchDraft}
+                  aria-invalid={error ? true : undefined}
+                  placeholder={translate(
+                    findBy === "phone" ? "admin.phoneNumber" : `admin.findByOption.${findBy}`,
+                  )}
+                  className={`${control} w-64 pl-9 placeholder:text-admin-faint ${error ? "border-admin-danger" : ""}`}
+                  onChange={(event) => {
+                    setSearchDraft(event.target.value);
+                    if (error) setError(null);
+                  }}
+                />
+              </label>
+              {error ? <p className="text-micro text-admin-danger">{translate(error)}</p> : null}
+            </div>
+            <label>
+              <span className="sr-only">{translate("admin.accountKind")}</span>
+              <select
+                value={kindDraft}
+                className={`${control} cursor-pointer`}
+                onChange={(event) => setKindDraft(event.target.value as "" | AccountKind)}
+              >
+                <option value="">{translate("admin.anyone")}</option>
+                <option value="member">{translate("admin.userKind.member")}</option>
+                <option value="staff">{translate("admin.userKind.staff")}</option>
+              </select>
+            </label>
+            <AdminButton type="submit" tone="quiet">
+              {translate("admin.search")}
+            </AdminButton>
+          </form>
+        }
+      />
+      <SelectionBar
+        table={table}
+        exportName="accounts.csv"
+        actions={[
+          {
+            action: "resume" as const,
+            icon: "refresh" as const,
+            label: translate("admin.bulk.resume"),
+          },
+          {
+            action: "mfaReset" as const,
+            icon: "lock" as const,
+            label: translate("admin.bulk.mfaReset"),
+          },
+          {
+            action: "endSessions" as const,
+            icon: "close" as const,
+            label: translate("admin.bulk.endSessions"),
+            danger: true,
+          },
+        ].map((item) => ({
+          label: item.label,
+          icon: item.icon,
+          danger: item.danger,
+          pending: bulk.isPending,
+          onRun: (rows: AccountRow[]) =>
+            bulk.mutate(
+              { action: item.action, ids: rows.map((row) => row.id), label: item.label },
+              { onSuccess: () => table.resetRowSelection() },
+            ),
+        }))}
+      />
       <QueryGate
         query={page}
         isEmpty={users.length === 0 && cursors.length === 1}
@@ -232,7 +289,7 @@ export function AccountsScreen() {
       >
         <DataTable
           table={table}
-          minWidth="min-w-235"
+          minWidth="min-w-205"
           fetching={page.isFetching && !page.isLoading}
           footer={
             <TablePager
@@ -248,11 +305,6 @@ export function AccountsScreen() {
           }
         />
       </QueryGate>
-      <p className="text-caption text-admin-soft">
-        {translate("admin.capacityNote")}{" "}
-        <strong className="font-semibold text-admin-ink">{translate("admin.kind")}</strong>{" "}
-        {translate("admin.capacityNoteStored")}
-      </p>
     </AdminPage>
   );
 }

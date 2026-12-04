@@ -38,7 +38,7 @@ export function SchoolClassProgressScreen({
 
   if (!validGrade) {
     return (
-      <SchoolPage title={translate("school.classProgress")}>
+      <SchoolPage icon="overview" title={translate("school.classProgress")}>
         <p className="text-caption text-admin-soft">{translate("school.notFoundBody")}</p>
       </SchoolPage>
     );
@@ -56,7 +56,7 @@ export function SchoolClassProgressScreen({
           ? `${card.grade_name}${card.section ? ` · ${card.section}` : ""}`
           : translate("school.classProgress")
       }
-      subtitle={
+      description={
         progress.data
           ? translate("school.refreshedAt", {
               when: formatDay(progress.data.refreshed_at, locale),
