@@ -14,6 +14,41 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
   ]),
   {
+    files: ["**/*.{ts,tsx}"],
+    rules: {
+      "import/no-cycle": ["error", { ignoreExternal: true }],
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/features/*/*", "../*"],
+              message:
+                "Import another feature through its index (@/features/<name>); inside a feature use ./ (see docs/explanation/architecture.md).",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/components/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/features/*", "@/features/*/*"],
+              message:
+                "components/ must not import features; ../ between its own folders is allowed (see docs/explanation/architecture.md).",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["**/*.tsx"],
     rules: {
       "no-restricted-syntax": [

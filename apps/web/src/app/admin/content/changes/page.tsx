@@ -1,4 +1,4 @@
-import { ContentChangesScreen } from "@/features/admin/ContentChangesScreen";
+import { ContentChangesScreen } from "@/features/content";
 
 export const instant = false;
 

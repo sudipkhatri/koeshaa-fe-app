@@ -3,12 +3,13 @@
 import { useState } from "react";
 
 import { StatusPill } from "@/components/ui/StatusPill";
-import { AdminButton } from "@/features/admin/admin-ui";
-import { QueryGate } from "@/features/admin/QueryGate";
+import { AdminButton } from "@/components/admin/AdminButton";
+import { QueryGate } from "@/components/admin/QueryGate";
 import { errorMessage, formatRetryTime } from "@/lib/errors";
 import { useMessages } from "@/lib/locale";
 
-import { AccountCard, FormAlert } from "./AccountCard";
+import { AccountCard } from "./AccountCard";
+import { FormAlert } from "@/components/admin/FormAlert";
 import {
   usePreferences,
   useSavePreferences,

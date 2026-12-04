@@ -1,4 +1,4 @@
-import { SitePageScreen } from "@/features/admin/SitePageScreen";
+import { SitePageScreen } from "@/features/site-pages";
 
 export const instant = false;
 

@@ -62,8 +62,9 @@ export function SchoolPeopleScreen({ organisationId }: { organisationId: string 
 
   return (
     <SchoolPage
+      icon="accounts"
       title={translate("school.people")}
-      subtitle={translate("school.peopleSubtitle", { name: school?.name ?? "—" })}
+      description={translate("school.peopleSubtitle", { name: school?.name ?? "—" })}
       badge={
         <span className="rounded-full bg-success-tint px-2.5 py-0.75 text-tag font-semibold text-on-success-tint">
           {translate("school.apiReady")}

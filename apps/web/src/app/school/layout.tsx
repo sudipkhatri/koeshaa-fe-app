@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { SchoolApp } from "@/features/school-portal/SchoolApp";
+import { SchoolApp } from "@/features/school-portal";
 
 export const instant = false;
 

@@ -2,9 +2,11 @@
 
 import { useMessages } from "@/lib/locale";
 
-import { flattenPages, useDeliveries, useSchoolLeads } from "./api";
+import { flattenPages } from "@/lib/pagination";
+import { useDeliveries } from "@/features/webhooks";
+import { useSchoolLeads } from "@/features/school-leads";
 import type { AdminHref } from "./nav-items";
-import { useSubmittedRequestCount } from "./shell-api";
+import { useSubmittedRequestCount } from "@/features/change-requests";
 
 type Translate = ReturnType<typeof useMessages>["translate"];
 
@@ -45,14 +47,4 @@ function badgeText(
 ): NavBadge | undefined {
   if (!count) return undefined;
   return { text: hasNextPage ? translate("admin.countMore", { count }) : String(count), tone };
-}
-
-export function initials(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part.slice(0, 1))
-    .join("")
-    .toLocaleUpperCase();
 }

@@ -10,7 +10,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 
-import { cursorPage, requireData } from "@/features/admin/api";
+import { cursorPage, requireData } from "@/lib/pagination";
 import { api } from "@/lib/api";
 
 export type DriveNode = components["schemas"]["NodeRead"];
@@ -101,15 +101,18 @@ export function useVersions(nodeId: string) {
   });
 }
 
-export function useCreateFolder(parentId: string | null) {
+export async function createFolder(name: string, parentId: string | null): Promise<DriveNode> {
+  const { data } = await api.POST("/api/v1/drive/folders", {
+    body: { name: name.trim(), parent_id: parentId },
+  });
+  return requireData(data);
+}
+
+export function useCreateFolder() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (name: string) => {
-      const { data } = await api.POST("/api/v1/drive/folders", {
-        body: { name: name.trim(), parent_id: parentId },
-      });
-      return requireData(data);
-    },
+    mutationFn: (vars: { name: string; parentId: string | null }) =>
+      createFolder(vars.name, vars.parentId),
     onSuccess: () => refreshDrive(queryClient),
   });
 }
@@ -125,6 +128,36 @@ export function useRename() {
       return requireData(data);
     },
     onSuccess: () => refreshDrive(queryClient),
+  });
+}
+
+/** Moves items into another folder (`null` is the top level), one request per item. */
+export function useMoveNodes() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (vars: { ids: string[]; parentId: string | null }) => {
+      for (const id of vars.ids) {
+        const { data } = await api.PATCH("/api/v1/drive/nodes/{node_id}", {
+          params: { path: { node_id: id } },
+          body: { parent_id: vars.parentId },
+        });
+        requireData(data);
+      }
+    },
+    onSettled: () => refreshDrive(queryClient),
+  });
+}
+
+/** Moves several items to deleted files, one request per item. */
+export function useTrashNodes() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (ids: string[]) => {
+      for (const id of ids) {
+        await api.DELETE("/api/v1/drive/nodes/{node_id}", { params: { path: { node_id: id } } });
+      }
+    },
+    onSettled: () => refreshDrive(queryClient),
   });
 }
 

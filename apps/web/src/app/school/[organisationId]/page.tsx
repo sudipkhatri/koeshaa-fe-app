@@ -1,4 +1,4 @@
-import { SchoolHomeScreen } from "@/features/school-portal/SchoolHomeScreen";
+import { SchoolHomeScreen } from "@/features/school-portal";
 
 export const instant = false;
 

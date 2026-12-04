@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 
-import { AdminButton } from "@/features/admin/admin-ui";
-import { formatWhen } from "@/features/admin/format";
+import { AdminButton } from "@/components/admin/AdminButton";
+import { formatWhen } from "@/lib/format";
 import { useMessages } from "@/lib/locale";
 
 import type { Notification } from "./notifications-api";

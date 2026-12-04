@@ -3,7 +3,7 @@
 import type { components } from "@keoshaa/api-client";
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 
-import { requireData } from "@/features/admin/api";
+import { requireData } from "@/lib/pagination";
 import { api } from "@/lib/api";
 import { changedFields } from "@/lib/changed-fields";
 

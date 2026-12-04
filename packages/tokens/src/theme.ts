@@ -23,7 +23,7 @@ const vars = (scheme: ColorScheme, prefix: string, indent: string) =>
     .map(([name, value]) => `${indent}--${prefix}-${name}: ${value};`)
     .join("\n");
 
-/** Web: Tailwind v4 `@theme` (light) plus a dark override on the same variables. */
+/** Web: Tailwind v4 `@theme`, light only (the web ignores the system dark setting for now). */
 export function buildWebTheme(): string {
   const text = Object.entries(fontSize)
     .map(([name, px]) => `  --text-${name}: ${px}px;`)
@@ -32,12 +32,9 @@ export function buildWebTheme(): string {
     `  --radius-card: ${radius.card}px;\n  --radius-sheet: ${radius.sheet}px;\n` +
     `  --radius-square: ${radius.square}px;\n${text}\n` +
     `  --shadow-card: ${shadow.light};`;
-  return [
-    `/* ${HEADER} */`,
-    `@theme {\n${vars("light", "color", "  ")}\n${shared}\n}`,
-    `@media (prefers-color-scheme: dark) {\n  :root {\n${vars("dark", "color", "    ")}\n    --shadow-card: ${shadow.dark};\n  }\n}`,
-    "",
-  ].join("\n\n");
+  return [`/* ${HEADER} */`, `@theme {\n${vars("light", "color", "  ")}\n${shared}\n}`, ""].join(
+    "\n\n",
+  );
 }
 
 /** Mobile: Tailwind 3 directives and the CSS variables NativeWind switches with the colour scheme. */

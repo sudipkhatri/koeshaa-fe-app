@@ -1,22 +1,20 @@
 "use client";
 
-import { useState } from "react";
-
-import { DriveBrowser, DriveTabs, type DriveView } from "@/features/drive";
+import { AdminPage } from "@/components/admin/AdminPage";
+import { DriveBrowser, DriveQuota } from "@/features/drive";
 import { useMessages } from "@/lib/locale";
-
-import { AdminPage } from "./AdminPage";
 
 export function AdminDriveScreen() {
   const { translate } = useMessages();
-  const [view, setView] = useState<DriveView>("files");
   return (
     <AdminPage
+      icon="drive"
+      description={translate("admin.pageInfo.drive")}
       title={translate("drive.title")}
-      tabs={<DriveTabs view={view} onView={setView} />}
       gap="gap-5"
+      footer={<DriveQuota />}
     >
-      <DriveBrowser view={view} />
+      <DriveBrowser />
     </AdminPage>
   );
 }

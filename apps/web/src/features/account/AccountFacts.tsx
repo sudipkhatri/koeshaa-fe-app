@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import { formatDay } from "@/features/admin/format";
+import { formatDay } from "@/lib/format";
 import { useMessages } from "@/lib/locale";
 
 import type { Me } from "./api";

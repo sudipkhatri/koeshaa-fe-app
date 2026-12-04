@@ -6188,163 +6188,6 @@
         }
       }
     },
-    "/api/v1/documents": {
-      "post": {
-        "tags": [
-          "documents"
-        ],
-        "summary": "Request a generated document",
-        "operationId": "request_document_api_v1_documents_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DocumentCreate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_DocumentRead_"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Missing permission",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Request validation failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
-    "/api/v1/documents/{document_id}": {
-      "get": {
-        "tags": [
-          "documents"
-        ],
-        "summary": "Get a document",
-        "operationId": "get_document_api_v1_documents__document_id__get",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "document_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
-              "examples": [
-                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
-              ],
-              "title": "Document Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_DocumentRead_"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Missing permission",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Request validation failed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/notifications/admin/webhooks": {
       "post": {
         "tags": [
@@ -18526,27 +18369,6 @@
         ],
         "title": "ApiResponse[DirectGrantRead]"
       },
-      "ApiResponse_DocumentRead_": {
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "const": true,
-            "title": "Success",
-            "default": true
-          },
-          "data": {
-            "$ref": "#/components/schemas/DocumentRead"
-          },
-          "meta": {
-            "$ref": "#/components/schemas/ResponseMeta"
-          }
-        },
-        "type": "object",
-        "required": [
-          "data"
-        ],
-        "title": "ApiResponse[DocumentRead]"
-      },
       "ApiResponse_DownloadRead_": {
         "properties": {
           "success": {
@@ -21113,6 +20935,18 @@
               }
             ],
             "title": "Authenticator Secret"
+          },
+          "dev_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dev Code",
+            "description": "Development only (AUTH_DEV_SHOW_CODES): the authenticator code to enter"
           }
         },
         "type": "object",
@@ -23030,112 +22864,6 @@
           "later"
         ],
         "title": "DismissReason"
-      },
-      "DocumentCreate": {
-        "properties": {
-          "kind": {
-            "type": "string",
-            "maxLength": 64,
-            "minLength": 1,
-            "title": "Kind",
-            "description": "A registered document kind"
-          },
-          "params": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Params",
-            "description": "Kind-specific parameters, validated by the kind (at most 8 KB as JSON)"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "kind"
-        ],
-        "title": "DocumentCreate"
-      },
-      "DocumentRead": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
-            "title": "Id",
-            "examples": [
-              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
-            ]
-          },
-          "kind": {
-            "type": "string",
-            "title": "Kind"
-          },
-          "format": {
-            "type": "string",
-            "title": "Format",
-            "description": "pdf, xlsx or xml"
-          },
-          "status": {
-            "type": "string",
-            "title": "Status",
-            "description": "queued, ready or failed"
-          },
-          "file_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
-                "examples": [
-                  "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "File Id",
-            "description": "Drive file id once ready"
-          },
-          "error_code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Error Code",
-            "description": "Why rendering failed, when failed"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "completed_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Completed At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "kind",
-          "format",
-          "status",
-          "file_id",
-          "error_code",
-          "created_at",
-          "completed_at"
-        ],
-        "title": "DocumentRead"
       },
       "DownloadRead": {
         "properties": {

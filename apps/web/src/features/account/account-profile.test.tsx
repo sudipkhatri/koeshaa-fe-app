@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { server } from "@/test/server";
 
 import { AccountProfile } from "./AccountProfile";
-import { ME, USER_ID, apiError, me, renderAccount, serveMe } from "./account-test-utils";
+import { ME, USER_ID, apiError, me, renderAccount, serveMe } from "@/test/account-test-utils";
 
 function typeName(value: string) {
   fireEvent.change(screen.getByLabelText("Name"), { target: { value } });

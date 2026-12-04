@@ -1,1 +1,3 @@
-export { DriveBrowser, DriveTabs, type DriveView } from "./DriveBrowser";
+export { DriveBrowser } from "./DriveBrowser";
+export { type DriveNode } from "./api";
+export { DriveQuota } from "./DriveQuota";

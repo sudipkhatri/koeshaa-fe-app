@@ -4,7 +4,7 @@ import type { MessageKey } from "@keoshaa/i18n";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
-import { QueryGate } from "@/features/admin/QueryGate";
+import { QueryGate } from "@/components/admin/QueryGate";
 import { useMessages } from "@/lib/locale";
 
 /** `QueryGate` padded for a bordered card, with a centred empty state. */

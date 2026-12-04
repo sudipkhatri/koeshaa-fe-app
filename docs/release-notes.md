@@ -6,6 +6,15 @@ Every merged change adds a line under **Unreleased** in the right section.
 
 ### Added
 
+- **Toasts**: a shared `Toast` (icon, variant success / error / info / warning, title, description) and `toast()` helper, shown top right. Used for create account, create school, new role, saved permissions, and finished or failed background tasks; errors stay until closed.
+- Accounts rows have a "⋮" menu: open account, resume, reset two-step sign-in and sign out everywhere. Table pagers use compact arrow buttons.
+
+- Admin and school top bars have a **Notifications** panel (unread count, All / Unread, open and mark read, mark all read) and a **Background tasks** panel for work running in this browser (Drive uploads, bulk delete and move, exports) with All / Running / Finished and clear. Server-side jobs need a backend jobs endpoint before they can show here.
+
+- Sign-in shows a **Development code** with a "Use this code" button when the backend sends `dev_code` (only with `AUTH_DEV_SHOW_CODES=true`, never in production). API snapshot refreshed from the local backend branch `DEV-show-auth-codes`, which adds `dev_code` and lacks `/api/v1/documents`; refresh it from backend `dev` before merging.
+
+- Web shows a **Page not found** page with a link home for unknown addresses (in the default language, because it renders outside the language switch; Nepali strings are in the catalogue), and the school portal now has the same error page as the admin console when a screen fails.
+
 - API client snapshot refreshed from the live backend: adds `POST /api/v1/documents` and `GET /api/v1/documents/{document_id}` (generated PDF, XLSX or XML documents). No UI uses them yet; no existing operation changed.
 - Web adopts an industry client stack for tables and shared UI state: **Zustand** (domain stores), **TanStack Table** (shared `components/ui/data-table`), and **`motion`** leaf helpers. School leads is the first screen on the new table; search still waits on the API. See [ADR 0006](adr/0006-web-client-stack-table-state-motion.md).
 - Shared DataTable fetch feedback is CSS-only (`aria-busy` + opacity); school leads no longer wraps the grid in a page-change fade so paging stays calm.
@@ -37,6 +46,21 @@ Every merged change adds a line under **Unreleased** in the right section.
 
 ### Changed
 
+- Selecting rows in any admin table shows a floating action bar with the count, the table's actions, Export selected and clear. Accounts can resume, reset two-step sign-in or sign out everywhere for every selected account (one request each, shown in Background tasks). Curriculum grades and academic years use the same table toolbar and selection.
+- Creating or editing grades, streams, academic years and subjects opens the side panel instead of an inline form, and **Add question** opens a wide side panel over Content (`/admin/content/new` still links to it) instead of a separate page.
+- The admin sidebar expands on hover when it is not pinned, and a pin button keeps it open (remembered in this browser).
+
+- Admin and school pages open with a page title block (icon tile, title, one-line description, actions on the right) in the content instead of a sticky title bar; the top bar keeps only the menu button and language switch. The admin console and school portal use Inter at a smaller size; public pages stay on Lexend.
+- Every admin list table shares the Accounts look: compact rows with column dividers, outlined badges, a select-all column, and a toolbar with Export (CSV of visible columns, or the selected rows), a columns menu and refresh. Applies to Accounts, Roles, Schools, School leads, Content, Subjects, Settings, Webhooks and Deliveries; Create account also opens in the side panel.
+
+- Web colours follow the Keosha Study brand in a light, mostly neutral theme: Paper and white backgrounds, grey text and borders, Forest green only for main actions and headings. The web stays light whatever the system setting (dark tokens remain for mobile). Lexend replaces Inter. A contrast test keeps text readable in both palettes.
+- Admin **Roles** is redesigned: one list with All / Platform / Organisation tabs and search; a role opens in a side panel (`/admin/roles/{id}` still links to it) with permissions shown as one row per area and an action pill for each permission, a select-all per area, a save bar that only enables when something changed, and a confirmation before deleting. New roles are created in the same panel. Permission names are now grouped by `area:action` (they were split on `.` and every permission became its own group).
+- New shared admin components: `OffCanvas` (side panel with a left rail holding close and a resize handle — drag, arrow keys, or Enter for full width — dashed `OffCanvasSection` cards, and floating Cancel/Save) and `Modal` (confirmations). **Create school** now opens in the side panel, grouped into School, Address and Tax.
+- **Drive** is redesigned: a toolbar with back, forward, up and refresh, the folder path (Home › Deleted files when there, with Home clickable) and a Deleted files switch that returns you to the folder you came from; search in the folder, a file-type filter, sort by name, size or date, an item count, New folder and Upload; grid view (compact cards for folders and files) or list view, remembered in this browser; a "⋮" menu per item; drop files anywhere on the folder to upload. New folder and Rename open as small dialogs. Upload opens a panel with a drop zone and "browse files · a folder" (a folder upload recreates its subfolders) and shows progress and conflicts. Items can be selected (Shift-click for a range, Ctrl/Cmd+A for all) and deleted, moved or downloaded from a floating bar; the item menu adds Details, New subfolder and Move to…; shortcuts: Enter, F2, Delete, N, Escape. Storage used sits in the page footer.
+- Admin and school pages use the full screen width (the 1180px cap is gone).
+- Every admin and school page has a footer bar (copyright and version); a page can add its own item on the right.
+
+- Web admin code is reorganised into per-domain feature folders, and ESLint now blocks deep imports between features. No behaviour change. Action: import another feature only through `@/features/<name>` (see [architecture](explanation/architecture.md)). Large content screens (`PoolEditor`, `PlacePicker`, `QuestionForm`) and the school-portal tests are split into smaller files; the unused `BuildingNextScreen` is removed.
 - Mobile sign-up and adding a child send the consent versions from `GET /public/consent-versions` instead of reading the published pages and falling back to a hard-coded version. If the versions cannot be read, nothing is registered and the error is shown.
 - DataTable cleanup after migration: each roles table keeps its own sort state; published releases sort the full in-memory list before paging (`pageWindow`); school-leads store uses `cursorListSlice`; TablePager/`searchDraft` naming tightened; vague store comments and the `leadTone` screen re-export removed.
 - Admin Accounts search filters stay top-aligned when identifier validation shows an error under the search field.

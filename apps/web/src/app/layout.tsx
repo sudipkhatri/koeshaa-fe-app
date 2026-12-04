@@ -1,9 +1,10 @@
 import { defaultLocale, t } from "@keoshaa/i18n";
 import type { Metadata } from "next";
-import { Inter, Noto_Sans_Devanagari } from "next/font/google";
+import { Inter, Lexend, Noto_Sans_Devanagari } from "next/font/google";
 
 import "./globals.css";
 
+const lexend = Lexend({ subsets: ["latin"], variable: "--font-lexend", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const devanagari = Noto_Sans_Devanagari({
   subsets: ["devanagari"],
@@ -20,7 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={defaultLocale}
-      className={`${inter.variable} ${devanagari.variable} h-full antialiased`}
+      className={`${lexend.variable} ${inter.variable} ${devanagari.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>

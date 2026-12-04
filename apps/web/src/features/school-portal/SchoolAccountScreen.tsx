@@ -24,6 +24,8 @@ export function SchoolAccountScreen({
   const session = useSession();
   return (
     <SchoolPage
+      icon="user"
+      description={translate("school.pageInfo.schoolAccount")}
       title={translate(accountSectionTitle(section))}
       tabs={<AccountTabs base={`/school/${organisationId}/account`} current={section} />}
     >

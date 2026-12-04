@@ -39,7 +39,7 @@ export function AdminSkeleton({ label }: { label: string }) {
         <div className="border-b border-admin-border bg-admin-surface px-4 py-4 sm:px-7">
           <SkeletonBlock className="h-7.5 w-40 bg-admin-rule" />
         </div>
-        <div className="flex max-w-295 flex-col gap-6 px-4 pt-6 sm:px-7">
+        <div className="flex w-full min-w-0 flex-col gap-6 px-4 pt-6 sm:px-7">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <SkeletonBlock className="h-28 bg-admin-rule" />
             <SkeletonBlock className="h-28 bg-admin-rule" />

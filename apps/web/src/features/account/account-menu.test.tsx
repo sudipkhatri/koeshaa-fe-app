@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { API, server } from "@/test/server";
 
 import { AccountMenuItems } from "./AccountMenuItems";
-import { renderAccount, serveMe } from "./account-test-utils";
+import { renderAccount, serveMe } from "@/test/account-test-utils";
 
 describe("account menu items", () => {
   it("shows who is signed in and links to the account pages under the shell's base", async () => {

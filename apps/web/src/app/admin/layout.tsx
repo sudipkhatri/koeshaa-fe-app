@@ -1,4 +1,4 @@
-import { AdminApp } from "@/features/admin/AdminApp";
+import { AdminApp } from "@/features/admin";
 import type { ReactNode } from "react";
 
 export const instant = false;

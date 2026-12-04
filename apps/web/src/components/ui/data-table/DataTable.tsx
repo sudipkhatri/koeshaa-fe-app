@@ -15,12 +15,12 @@ import type { DataTableFeatures } from "./table-features";
 import type { TableMinWidth } from "./types";
 
 const headClass =
-  "border-b border-admin-border text-micro font-semibold tracking-wider whitespace-nowrap text-admin-soft uppercase";
+  "border-r border-b border-admin-border text-caption font-medium whitespace-nowrap text-admin-soft last:border-r-0";
 
 const Roomy = createContext(false);
 
 function usePad(): string {
-  return useContext(Roomy) ? "px-6" : "px-4.5";
+  return useContext(Roomy) ? "px-5" : "px-3.5";
 }
 
 function HeaderCell<TData extends RowData>({
@@ -52,13 +52,13 @@ function HeaderCell<TData extends RowData>({
     <th
       scope="col"
       aria-sort={sort}
-      className={`${headClass} ${canSort ? "p-0" : `${pad} py-2.5`} ${align}`}
+      className={`${headClass} ${canSort ? "p-0" : `${pad} py-2`} ${align}`}
     >
       {canSort ? (
         <button
           type="button"
           onClick={header.column.getToggleSortingHandler()}
-          className={`flex min-h-12 w-full cursor-pointer items-center gap-1.5 ${pad} py-2.5 motion-safe:transition-colors motion-safe:duration-150 md:min-h-0 ${
+          className={`flex min-h-11 w-full cursor-pointer items-center gap-1.5 ${pad} py-2 hover:text-admin-ink motion-safe:transition-colors motion-safe:duration-150 md:min-h-0 ${
             align === "text-right" ? "justify-end" : "justify-start"
           }`}
         >
@@ -83,7 +83,7 @@ function BodyCell({
   const pad = usePad();
   return (
     <td
-      className={`${pad} py-3 ${align === "right" ? "text-right tabular-nums" : ""} ${muted ? "text-admin-soft" : ""}`}
+      className={`border-r border-admin-rule ${pad} py-2 whitespace-nowrap last:border-r-0 ${align === "right" ? "text-right tabular-nums" : ""} ${muted ? "text-admin-soft" : ""}`}
     >
       {children}
     </td>
@@ -122,7 +122,7 @@ export function DataTable<TData extends RowData>({
   return (
     <Roomy.Provider value={roomy}>
       <DataTableShell footer={footer} minWidth={minWidth} bare={bare} fetching={fetching}>
-        <thead className="bg-admin-page">
+        <thead className="bg-admin-subtle">
           {table.getHeaderGroups().map((group) => (
             <tr key={group.id}>
               {group.headers.map((header) => (
@@ -151,8 +151,11 @@ function DataTableRow<TData extends RowData>({
   className?: string;
 }) {
   return (
-    <tr className={`border-b border-admin-rule last:border-b-0 ${className ?? ""}`.trim()}>
-      {row.getAllCells().map((cell) => {
+    <tr
+      data-selected={row.getIsSelected() || undefined}
+      className={`border-b border-admin-rule last:border-b-0 hover:bg-admin-subtle data-selected:bg-primary-tint ${className ?? ""}`.trim()}
+    >
+      {row.getVisibleCells().map((cell) => {
         const align = cell.column.columnDef.meta?.align;
         const muted = cell.column.columnDef.meta?.muted;
         return (

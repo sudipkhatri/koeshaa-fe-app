@@ -3,12 +3,11 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { AccountMenuItems } from "@/features/account";
-import { AccountSignOutMenu } from "@/features/session/AccountSignOutMenu";
-import { useDismissibleMenu } from "@/features/session/useDismissibleMenu";
+import { AccountSignOutMenu, useDismissibleMenu } from "@/features/session";
 import { useMessages } from "@/lib/locale";
 
-import { useAccount } from "./api";
-import { initials } from "./nav-counts";
+import { useAccount } from "./account-api";
+import { initials } from "@/lib/format";
 import { roleLabel, usePrimaryRole } from "./shell-api";
 
 export function AdminAccount({

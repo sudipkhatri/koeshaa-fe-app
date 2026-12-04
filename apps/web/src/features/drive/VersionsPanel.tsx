@@ -1,10 +1,10 @@
 "use client";
 
 import { StatusPill } from "@/components/ui/StatusPill";
-import { AdminButton } from "@/features/admin/admin-ui";
-import { flattenPages } from "@/features/admin/api";
-import { formatDay, formatWhen } from "@/features/admin/format";
-import { QueryGate } from "@/features/admin/QueryGate";
+import { AdminButton } from "@/components/admin/AdminButton";
+import { flattenPages } from "@/lib/pagination";
+import { formatDay, formatWhen } from "@/lib/format";
+import { QueryGate } from "@/components/admin/QueryGate";
 import { useMessages } from "@/lib/locale";
 
 import { useVersions, type DriveNode } from "./api";

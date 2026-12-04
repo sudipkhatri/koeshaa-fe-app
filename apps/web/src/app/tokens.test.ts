@@ -17,11 +17,8 @@ describe("web theme", () => {
     expect(globals).toContain('@import "./tokens.generated.css";');
   });
 
-  it("defines the dark colours under prefers-color-scheme (compiled by `next build`)", () => {
-    const dark = css.slice(css.indexOf("@media (prefers-color-scheme: dark)"));
-    expect(dark).toContain(":root {");
-    expect(dark).toContain(`--color-primary: ${color.dark.primary};`);
-    expect(dark).toContain(`--color-background: ${color.dark.background};`);
-    expect(dark).toContain(`--color-subject-science: ${color.dark.subject.science};`);
+  it("stays light whatever the system setting", () => {
+    expect(css).not.toContain("prefers-color-scheme");
+    expect(css).toContain(`--color-primary: ${color.light.primary};`);
   });
 });
