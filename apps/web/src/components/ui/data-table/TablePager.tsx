@@ -4,8 +4,6 @@ import { useId, type ReactNode } from "react";
 
 import { useMessages } from "@/lib/locale";
 
-import { Button } from "../Button";
-
 import { ROW_CHOICES, type RowChoice } from "./types";
 
 function pageWindow(index: number, count: number): number[] {
@@ -68,7 +66,7 @@ export function TablePager({
   const pageSizeId = useId();
   const [before, after] = translate("admin.showing", { count: "\u0000" }).split("\u0000");
   return (
-    <div className="flex flex-wrap items-center gap-3 border-t border-admin-rule px-4.5 py-3">
+    <div className="flex flex-wrap items-center gap-3 border-t border-admin-rule px-3.5 py-2">
       {summary ?? (
         <p className="text-caption text-admin-soft tabular-nums">
           {before}
@@ -84,7 +82,7 @@ export function TablePager({
           aria-label={translate("admin.rowsPerPage")}
           value={pageSize}
           onChange={(event) => onPageSize(Number(event.target.value) as RowChoice)}
-          className="min-h-12 cursor-pointer rounded-lg border border-admin-border bg-admin-surface px-2 text-caption text-admin-ink md:h-8 md:min-h-0"
+          className="h-8 cursor-pointer rounded-md border border-admin-border bg-admin-surface px-2 text-caption text-admin-ink"
         >
           {ROW_CHOICES.map((choice) => (
             <option key={choice} value={choice}>
@@ -94,47 +92,44 @@ export function TablePager({
         </select>
       </label>
       <nav aria-label={translate("admin.pages")} className="ml-auto flex items-center gap-1">
-        <Button
-          tone="quiet"
-          className="min-h-8 gap-1 px-2.5 text-caption"
-          disabled={!hasPrevious || pending}
-          onClick={onPrevious}
-        >
+        <PagerButton disabled={!hasPrevious || pending} onClick={onPrevious}>
           <Chevron direction="left" />
-          {pageCount === undefined ? (
-            translate("admin.previous")
-          ) : (
-            <span className="sr-only">{translate("admin.previous")}</span>
-          )}
-        </Button>
+          <span className="sr-only">{translate("admin.previous")}</span>
+        </PagerButton>
         {pageCount !== undefined && onPage
           ? pageWindow(pageIndex, pageCount).map((page) => (
-              <Button
+              <PagerButton
                 key={page}
-                tone={page === pageIndex ? "primary" : "quiet"}
-                className="min-h-8 px-2.5 text-caption"
+                active={page === pageIndex}
                 aria-current={page === pageIndex ? "page" : undefined}
                 disabled={pending}
                 onClick={() => onPage(page)}
               >
                 {page + 1}
-              </Button>
+              </PagerButton>
             ))
           : null}
-        <Button
-          tone="quiet"
-          className="min-h-8 gap-1 px-2.5 text-caption"
-          disabled={!hasNext || pending}
-          onClick={onNext}
-        >
-          {pageCount === undefined ? (
-            translate("admin.next")
-          ) : (
-            <span className="sr-only">{translate("admin.next")}</span>
-          )}
+        <PagerButton disabled={!hasNext || pending} onClick={onNext}>
+          <span className="sr-only">{translate("admin.next")}</span>
           <Chevron direction="right" />
-        </Button>
+        </PagerButton>
       </nav>
     </div>
+  );
+}
+
+function PagerButton({
+  active = false,
+  children,
+  ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & { active?: boolean }) {
+  return (
+    <button
+      type="button"
+      className={`inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-md border px-2 text-caption tabular-nums disabled:cursor-not-allowed disabled:opacity-40 ${active ? "border-primary bg-primary text-on-primary" : "border-admin-border bg-admin-surface text-admin-ink hover:bg-admin-page"}`}
+      {...props}
+    >
+      {children}
+    </button>
   );
 }

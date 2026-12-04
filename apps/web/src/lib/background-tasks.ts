@@ -2,6 +2,8 @@
 
 import { create } from "zustand";
 
+import { toast } from "./toast";
+
 export type TaskKind = "upload" | "delete" | "move" | "export" | "bulk";
 export type TaskStatus = "running" | "finished" | "failed";
 
@@ -44,19 +46,22 @@ export const useBackgroundTasks = create<TaskState>((set) => ({
     set((state) => ({ tasks: state.tasks.filter((t) => t.status === "running") })),
 }));
 
-/** Runs `work` as a tracked task: running while it runs, then finished or failed. */
+/** Runs `work` as a tracked task: running, then finished or failed; with `messages`, also a toast. */
 export async function trackTask<T>(
   task: Omit<BackgroundTask, "id" | "status" | "done" | "startedAt">,
   work: () => Promise<T>,
+  messages?: { done: string; failed: string },
 ): Promise<T> {
   const { start, update } = useBackgroundTasks.getState();
   const id = start(task);
   try {
     const result = await work();
     update(id, { status: "finished", done: task.total });
+    if (messages) toast({ variant: "success", title: messages.done, description: task.detail });
     return result;
   } catch (error) {
     update(id, { status: "failed" });
+    if (messages) toast({ variant: "error", title: messages.failed, description: task.detail });
     throw error;
   }
 }

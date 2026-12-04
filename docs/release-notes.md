@@ -6,6 +6,9 @@ Every merged change adds a line under **Unreleased** in the right section.
 
 ### Added
 
+- **Toasts**: a shared `Toast` (icon, variant success / error / info / warning, title, description) and `toast()` helper, shown top right. Used for create account, create school, new role, saved permissions, and finished or failed background tasks; errors stay until closed.
+- Accounts rows have a "⋮" menu: open account, resume, reset two-step sign-in and sign out everywhere. Table pagers use compact arrow buttons.
+
 - Admin and school top bars have a **Notifications** panel (unread count, All / Unread, open and mark read, mark all read) and a **Background tasks** panel for work running in this browser (Drive uploads, bulk delete and move, exports) with All / Running / Finished and clear. Server-side jobs need a backend jobs endpoint before they can show here.
 
 - Sign-in shows a **Development code** with a "Use this code" button when the backend sends `dev_code` (only with `AUTH_DEV_SHOW_CODES=true`, never in production). API snapshot refreshed from the local backend branch `DEV-show-auth-codes`, which adds `dev_code` and lacks `/api/v1/documents`; refresh it from backend `dev` before merging.

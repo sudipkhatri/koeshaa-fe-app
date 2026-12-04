@@ -82,6 +82,10 @@ export function MoveDialog({
             void trackTask(
               { kind: "move", label: translate("drive.moveTo"), total: ids.length },
               () => move.mutateAsync({ ids, parentId: target }),
+              {
+                done: translate("admin.toast.done", { name: translate("drive.moveTo") }),
+                failed: translate("admin.toast.failed", { name: translate("drive.moveTo") }),
+              },
             ).then(onDone, () => undefined)
           }
         >

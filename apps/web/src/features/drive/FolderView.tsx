@@ -147,6 +147,10 @@ export function FolderView({
         detail: files[0]?.name,
       },
       () => runUpload(files),
+      {
+        done: translate("admin.toast.done", { name: translate("drive.upload") }),
+        failed: translate("admin.toast.failed", { name: translate("drive.upload") }),
+      },
     );
   }
 
@@ -257,6 +261,10 @@ export function FolderView({
             void trackTask(
               { kind: "delete", label: translate("drive.delete"), total: ids.length },
               () => trashMany.mutateAsync(ids),
+              {
+                done: translate("admin.toast.done", { name: translate("drive.delete") }),
+                failed: translate("admin.toast.failed", { name: translate("drive.delete") }),
+              },
             ).then(selection.clear, () => undefined);
           }}
           onMove={() => setEditing({ kind: "move", ids: picked.map((node) => node.id) })}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Toaster } from "@/components/admin/Toast";
 import { Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { AdminSkeleton } from "@/components/ui/Skeleton";
@@ -89,6 +90,7 @@ function AdminFrame({ children }: { children: ReactNode }) {
   return (
     <AdminShellContext.Provider value={shell}>
       <div className="min-h-dvh bg-admin-page font-console text-small text-admin-ink antialiased">
+        <Toaster />
         {menuOpen ? (
           <button
             type="button"

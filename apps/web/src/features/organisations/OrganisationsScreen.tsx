@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useQueryClient } from "@tanstack/react-query";
 import type { components } from "@keoshaa/api-client";
 import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
@@ -57,6 +58,11 @@ export function OrganisationsScreen() {
           onCancel={() => setCreating(false)}
           onCreated={(organisation) => {
             setCreated(organisation);
+            toast({
+              variant: "success",
+              title: translate("admin.toast.schoolCreated"),
+              description: organisation.name,
+            });
             setCreating(false);
           }}
         />

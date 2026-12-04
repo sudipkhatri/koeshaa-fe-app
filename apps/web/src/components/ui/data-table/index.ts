@@ -5,6 +5,7 @@ export { DataTableFooter } from "./DataTableFooter";
 export { DataTableShell } from "./DataTableShell";
 export { DataTableToolbar } from "./DataTableToolbar";
 export { downloadCsv, tableToCsv } from "./export-csv";
+export { RowActions, type RowAction } from "./RowActions";
 export { SelectionBar, type SelectionAction } from "./SelectionBar";
 export { selectColumn } from "./select-column";
 export { TablePager } from "./TablePager";

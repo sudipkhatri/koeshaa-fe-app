@@ -18,10 +18,19 @@ async function runOne(action: BulkAccountAction, userId: string): Promise<void> 
 export function useBulkAccountAction() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (vars: { action: BulkAccountAction; ids: string[]; label: string }) =>
-      trackTask({ kind: "bulk", label: vars.label, total: vars.ids.length }, async () => {
-        for (const id of vars.ids) await runOne(vars.action, id);
-      }),
+    mutationFn: (vars: {
+      action: BulkAccountAction;
+      ids: string[];
+      label: string;
+      messages: { done: string; failed: string };
+    }) =>
+      trackTask(
+        { kind: "bulk", label: vars.label, total: vars.ids.length },
+        async () => {
+          for (const id of vars.ids) await runOne(vars.action, id);
+        },
+        vars.messages,
+      ),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["admin", "accounts"] }),
   });
 }

@@ -8,11 +8,14 @@ import Link from "next/link";
 import {
   Badge,
   IconTextCell,
+  RowActions,
   selectColumn,
   type BadgeTone,
   type DataTableFeatures,
 } from "@/components/ui/data-table";
 import { daysUntil, formatDay, formatPhone } from "@/lib/format";
+
+import type { BulkAccountAction } from "./accounts-bulk-api";
 
 export type AccountRow = components["schemas"]["UserRead"];
 type IdentifierKind = components["schemas"]["IdentifierKind"];
@@ -41,8 +44,9 @@ export function accountsColumns(opts: {
   locale: Locale;
   translate: (key: MessageKey, params?: Readonly<Record<string, string | number>>) => string;
   prefer: IdentifierKind | null;
+  onAction: (action: BulkAccountAction, user: AccountRow, label: string) => void;
 }) {
-  const { locale, translate, prefer } = opts;
+  const { locale, translate, prefer, onAction } = opts;
   return helper.columns([
     selectColumn<AccountRow>({
       all: translate("admin.selectAllRows"),
@@ -119,6 +123,37 @@ export function accountsColumns(opts: {
       enableSorting: true,
       meta: { muted: true },
       cell: (info) => formatDay(info.getValue(), locale),
+    }),
+    helper.display({
+      id: "actions",
+      enableHiding: false,
+      header: () => <span className="sr-only">{translate("admin.actions")}</span>,
+      cell: (info) => {
+        const user = info.row.original;
+        const run = (action: BulkAccountAction, key: MessageKey) => ({
+          label: translate(key),
+          onRun: () => onAction(action, user, translate(key)),
+        });
+        return (
+          <RowActions
+            label={translate("admin.rowActions", { name: user.name })}
+            actions={[
+              {
+                label: translate("admin.openAccount"),
+                icon: "user",
+                href: `/admin/accounts/${user.id}`,
+              },
+              {
+                ...run("resume", "admin.bulk.resume"),
+                icon: "refresh",
+                disabled: user.status !== "paused",
+              },
+              { ...run("mfaReset", "admin.bulk.mfaReset"), icon: "lock" },
+              { ...run("endSessions", "admin.bulk.endSessions"), icon: "close", danger: true },
+            ]}
+          />
+        );
+      },
     }),
   ]);
 }

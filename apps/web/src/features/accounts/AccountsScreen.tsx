@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import type { components } from "@keoshaa/api-client";
 import { normaliseIdentifier, normalisePhone } from "@keoshaa/core";
 import type { MessageKey } from "@keoshaa/i18n";
@@ -91,8 +92,18 @@ export function AccountsScreen() {
         locale,
         translate,
         prefer: applied.identifierKind,
+        onAction: (action, user, label) =>
+          bulk.mutate({
+            action,
+            ids: [user.id],
+            label,
+            messages: {
+              done: translate("admin.toast.done", { name: label }),
+              failed: translate("admin.toast.failed", { name: label }),
+            },
+          }),
       }),
-    [locale, translate, applied.identifierKind],
+    [locale, translate, applied.identifierKind, bulk],
   );
 
   const table = useTable({
@@ -162,6 +173,11 @@ export function AccountsScreen() {
           onCreated={(user) => {
             setCreating(false);
             setCreated(user);
+            toast({
+              variant: "success",
+              title: translate("admin.toast.accountCreated"),
+              description: user.name,
+            });
           }}
         />
       ) : null}
@@ -276,7 +292,15 @@ export function AccountsScreen() {
           pending: bulk.isPending,
           onRun: (rows: AccountRow[]) =>
             bulk.mutate(
-              { action: item.action, ids: rows.map((row) => row.id), label: item.label },
+              {
+                action: item.action,
+                ids: rows.map((row) => row.id),
+                label: item.label,
+                messages: {
+                  done: translate("admin.toast.done", { name: item.label }),
+                  failed: translate("admin.toast.failed", { name: item.label }),
+                },
+              },
               { onSuccess: () => table.resetRowSelection() },
             ),
         }))}

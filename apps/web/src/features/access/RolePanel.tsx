@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import type { components } from "@keoshaa/api-client";
 import { useState } from "react";
 
@@ -70,7 +71,25 @@ export function RolePanel({
       saveLabel={translate("admin.savePermissions")}
       pending={update.isPending}
       saveDisabled={readOnly || !dirty}
-      onSave={() => update.mutate({ description, permissions: [...selected] })}
+      onSave={() =>
+        update.mutate(
+          { description, permissions: [...selected] },
+          {
+            onSuccess: () =>
+              toast({
+                variant: "success",
+                title: translate("admin.permissionsSaved"),
+                description: role.name,
+              }),
+            onError: () =>
+              toast({
+                variant: "error",
+                title: translate("admin.toast.saveFailed"),
+                description: role.name,
+              }),
+          },
+        )
+      }
       footerNote={
         readOnly ? (
           <span className="inline-flex items-center gap-1.5">

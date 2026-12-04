@@ -75,6 +75,10 @@ export function DataTableToolbar<TData extends RowData>({
                   detail: exportName,
                 },
                 async () => downloadCsv(tableToCsv(table), exportName),
+                {
+                  done: translate("admin.toast.done", { name: translate("admin.exportRows") }),
+                  failed: translate("admin.toast.failed", { name: translate("admin.exportRows") }),
+                },
               );
             }}
           >

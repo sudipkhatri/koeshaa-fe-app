@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/lib/toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -104,6 +105,11 @@ export function RolesScreen({ roleId }: { roleId?: string }) {
           onClose={() => setCreating(false)}
           onCreated={(role) => {
             setCreating(false);
+            toast({
+              variant: "success",
+              title: translate("admin.toast.roleCreated"),
+              description: role.name,
+            });
             router.push(`/admin/roles/${role.id}`);
           }}
         />
