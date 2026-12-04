@@ -70,29 +70,36 @@ export function GradeLevels({
 
   return (
     <section className="flex min-w-0 grow basis-110 flex-col gap-2.5">
-      <div className="flex flex-wrap items-center gap-3">
-        <h2 className="min-w-0 grow text-body font-semibold">{translate("admin.gradeLevels")}</h2>
-        <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 md:min-h-0">
-          <input
-            type="checkbox"
-            className="size-4 accent-primary"
-            checked={includeRetired}
-            onChange={(event) => onIncludeRetiredChange(event.target.checked)}
-          />
-          <span className="text-caption">{translate("admin.showRetired")}</span>
-        </label>
-        <AdminButton
-          tone="quiet"
-          aria-expanded={adding}
-          onClick={() => {
-            setAdding((open) => !open);
-            setEditingId(null);
-          }}
-        >
-          <AdminIcon name="plus" className="size-4" />
-          {translate("admin.addGrade")}
-        </AdminButton>
-      </div>
+      <DataTableToolbar
+        table={table}
+        exportName="grades.csv"
+        onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "curriculum"] })}
+        filters={<h2 className="text-body font-semibold">{translate("admin.gradeLevels")}</h2>}
+        actions={
+          <>
+            <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 md:min-h-0">
+              <input
+                type="checkbox"
+                className="size-4 accent-primary"
+                checked={includeRetired}
+                onChange={(event) => onIncludeRetiredChange(event.target.checked)}
+              />
+              <span className="text-caption">{translate("admin.showRetired")}</span>
+            </label>
+            <AdminButton
+              tone="quiet"
+              aria-expanded={adding}
+              onClick={() => {
+                setAdding((open) => !open);
+                setEditingId(null);
+              }}
+            >
+              <AdminIcon name="plus" className="size-4" />
+              {translate("admin.addGrade")}
+            </AdminButton>
+          </>
+        }
+      />
       {adding ? <GradeForm onDone={() => setAdding(false)} /> : null}
       {editing ? (
         <GradeForm key={editing.id} grade={editing} onDone={() => setEditingId(null)} />
@@ -103,13 +110,6 @@ export function GradeLevels({
         emptyTitle="admin.emptyGrades"
         emptyMessage="admin.emptyGradesBody"
       >
-        <DataTableToolbar
-          table={table}
-          exportName="grades.csv"
-          onRefresh={() =>
-            void queryClient.invalidateQueries({ queryKey: ["admin", "curriculum"] })
-          }
-        />
         <SelectionBar table={table} exportName="grades.csv" />
         <DataTable
           table={table}

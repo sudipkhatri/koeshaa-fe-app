@@ -14,7 +14,6 @@ import {
 import { useMessages } from "@/lib/locale";
 
 import { AdminButton } from "@/components/admin/AdminButton";
-import { ApiNote } from "@/components/admin/ApiNote";
 import { orderedYears, useAcademicYears, yearPlace } from "./curriculum-api";
 import { kathmanduDate } from "@/lib/format";
 import { QueryGate } from "@/components/admin/QueryGate";
@@ -61,19 +60,26 @@ export function AcademicYears() {
 
   return (
     <section className="flex flex-col gap-2.5">
-      <div className="flex flex-wrap items-center gap-3">
-        <h2 className="min-w-0 grow text-body font-semibold">{translate("admin.academicYears")}</h2>
-        <AdminButton
-          tone="quiet"
-          aria-expanded={adding}
-          onClick={() => {
-            setAdding((open) => !open);
-            setEditingId(null);
-          }}
-        >
-          {translate("admin.addYear")}
-        </AdminButton>
-      </div>
+      <DataTableToolbar
+        table={table}
+        exportName="academic-years.csv"
+        onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "curriculum"] })}
+        filters={<h2 className="text-body font-semibold">{translate("admin.academicYears")}</h2>}
+        actions={
+          <>
+            <AdminButton
+              tone="quiet"
+              aria-expanded={adding}
+              onClick={() => {
+                setAdding((open) => !open);
+                setEditingId(null);
+              }}
+            >
+              {translate("admin.addYear")}
+            </AdminButton>
+          </>
+        }
+      />
       {adding ? <YearForm onDone={() => setAdding(false)} /> : null}
       {editing ? (
         <YearForm key={editing.id} year={editing} onDone={() => setEditingId(null)} />
@@ -84,13 +90,6 @@ export function AcademicYears() {
         emptyTitle="admin.emptyYears"
         emptyMessage="admin.emptyYearsBody"
       >
-        <DataTableToolbar
-          table={table}
-          exportName="academic-years.csv"
-          onRefresh={() =>
-            void queryClient.invalidateQueries({ queryKey: ["admin", "curriculum"] })
-          }
-        />
         <SelectionBar table={table} exportName="academic-years.csv" />
         <DataTable
           table={table}
@@ -102,7 +101,6 @@ export function AcademicYears() {
         />
       </QueryGate>
       <p className="text-caption text-admin-soft">{translate("admin.oneCurrentYear")}</p>
-      <ApiNote what={translate("admin.yearPlaceNote")} />
     </section>
   );
 }
