@@ -571,6 +571,7 @@ export const neAdmin: Widen<typeof enAdmin> = {
     },
     rowActions: "{name} का काम",
     openAccount: "खाता खोल्नुहोस्",
+    searchTable: "यो तालिकामा खोज्नुहोस्",
     deleteRole: "यो भूमिका मेट्नुहोस्",
     deleteRoleNote: "यो भूमिका लिएका सबैले गुमाउँछन्। बनेको भूमिका मेट्न मिल्दैन।",
     deleteRoleButton: "भूमिका मेट्नुहोस्",

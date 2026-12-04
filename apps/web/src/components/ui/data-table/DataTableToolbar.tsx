@@ -26,6 +26,7 @@ export function DataTableToolbar<TData extends RowData>({
   onRefresh,
   refreshing = false,
   exportName,
+  globalSearch = true,
 }: {
   search?: string;
   onSearch?: (value: string) => void;
@@ -37,10 +38,28 @@ export function DataTableToolbar<TData extends RowData>({
   refreshing?: boolean;
   /** File name for Export (CSV of the visible columns; selected rows only when some are selected). */
   exportName?: string;
+  /** With a `table` and no `onSearch`: a box that searches every column of the rows shown. */
+  globalSearch?: boolean;
 }) {
   const { translate } = useMessages();
   return (
     <div className="flex flex-wrap items-center gap-2.5">
+      {!onSearch && table && globalSearch ? (
+        <label className="relative w-full sm:w-72">
+          <span className="sr-only">{searchLabel ?? translate("admin.searchTable")}</span>
+          <AdminIcon
+            name="search"
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-admin-faint"
+          />
+          <input
+            type="search"
+            value={String(table.store.state.globalFilter ?? "")}
+            placeholder={searchLabel ?? translate("admin.searchTable")}
+            className="min-h-10 w-full rounded-lg border border-admin-border bg-admin-surface pr-3 pl-9 text-caption text-admin-ink outline-none placeholder:text-admin-faint focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15"
+            onChange={(event) => table.setGlobalFilter(event.target.value)}
+          />
+        </label>
+      ) : null}
       {onSearch ? (
         <label className="relative w-full sm:w-72">
           <span className="sr-only">{searchLabel ?? translate("admin.search")}</span>

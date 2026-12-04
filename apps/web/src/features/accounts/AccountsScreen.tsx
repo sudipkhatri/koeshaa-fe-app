@@ -194,6 +194,7 @@ export function AccountsScreen() {
       <DataTableToolbar
         table={table}
         exportName="accounts.csv"
+        globalSearch={false}
         refreshing={page.isFetching}
         onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "accounts"] })}
         filters={

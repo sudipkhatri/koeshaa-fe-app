@@ -576,6 +576,7 @@ export const enAdmin = {
     },
     rowActions: "Actions for {name}",
     openAccount: "Open account",
+    searchTable: "Search this table",
     deleteRole: "Delete this role",
     deleteRoleNote: "Everyone holding it loses it. A built-in role cannot be deleted.",
     deleteRoleButton: "Delete role",
