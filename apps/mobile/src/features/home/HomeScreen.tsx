@@ -42,10 +42,13 @@ import { homePrompt, useOpenPrompts } from "./prompts-api";
 type ForcedState = "loading" | "offline" | null;
 
 function HomeSkeleton() {
+  const { t } = useLocale();
   return (
     <View
       className="gap-4 px-4 pt-4"
+      accessible
       accessibilityRole="progressbar"
+      accessibilityLabel={t("ui.loading")}
       accessibilityState={{ busy: true }}
     >
       <Skeleton className="h-8 w-1/2" />

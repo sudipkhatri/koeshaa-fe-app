@@ -428,6 +428,35 @@ describe("drive browser", () => {
     expect(screen.getByRole("dialog", { name: "New folder" })).toBeTruthy();
   });
 
+  it("runs shortcuts from a focused checkbox", async () => {
+    serveQuota();
+    serveRoot();
+    await openDrive();
+
+    const checkbox = screen.getByRole("checkbox", { name: "Select Chemistry past paper.pdf" });
+    fireEvent.click(checkbox);
+    fireEvent.keyDown(checkbox, { key: "F2" });
+    expect(screen.getByRole("dialog", { name: "Rename Chemistry past paper.pdf" })).toBeTruthy();
+  });
+
+  it("leaves Enter and Backspace to focused buttons and menu items", async () => {
+    serveQuota();
+    serveRoot();
+    await openDrive();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Chemistry past paper.pdf" }));
+    const openFolder = screen.getByRole("button", { name: "Open Physics notes" });
+    expect(fireEvent.keyDown(openFolder, { key: "Enter" })).toBe(true);
+    expect(fireEvent.keyDown(openFolder, { key: "Backspace" })).toBe(true);
+    const download = within(menuFor("Chemistry past paper.pdf")).getByRole("menuitem", {
+      name: "Download",
+    });
+    expect(fireEvent.keyDown(download, { key: "Enter" })).toBe(true);
+    expect(
+      within(screen.getByRole("toolbar", { name: "Selected items" })).getByText("1 selected"),
+    ).toBeTruthy();
+  });
+
   it("shows a retry when the folder fails to load", async () => {
     serveQuota();
     server.use(http.get(`${DRIVE}/children`, () => apiError("HTTP_500", 500)));

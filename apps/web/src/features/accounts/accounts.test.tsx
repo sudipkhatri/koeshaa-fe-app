@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { useToasts } from "@/lib/toast";
 import { API, server } from "@/test/server";
 
 import { LEAD_ID, page, renderAdmin } from "@/test/admin-test-utils";
@@ -211,5 +212,129 @@ describe("admin accounts", () => {
     );
     renderAdmin(<AccountsScreen />);
     expect(await screen.findByRole("heading", { name: "You cannot do this." })).toBeTruthy();
+  });
+});
+
+describe("account actions", () => {
+  const SESSIONS_END = `${API}/api/v1/users/:userId/sessions/end`;
+  const MFA_RESET = `${API}/api/v1/users/:userId/mfa/reset`;
+  const RESUME = `${API}/api/v1/users/:userId/resume`;
+  const ok = () => HttpResponse.json({ success: true, data: null, meta: {} });
+
+  beforeEach(() => {
+    useAccountsTableStore.getState().reset();
+    useToasts.setState({ toasts: [] });
+  });
+
+  function serveTwoAccounts() {
+    server.use(
+      http.get(DUPLICATES, () => page([])),
+      http.get(LIST, () =>
+        page([
+          user(LEAD_ID, "Sita Shrestha"),
+          user(OTHER_ID, "Deepa Shrestha", { status: "paused" }),
+        ]),
+      ),
+    );
+  }
+
+  async function openRowMenu(name: string) {
+    fireEvent.click(await screen.findByRole("button", { name: `Actions for ${name}` }));
+    return screen.getByRole("menu");
+  }
+
+  it("asks before signing every selected account out, then signs them out", async () => {
+    serveTwoAccounts();
+    const ended: string[] = [];
+    server.use(
+      http.post(SESSIONS_END, ({ params }) => {
+        ended.push(String(params.userId));
+        return ok();
+      }),
+    );
+    renderAdmin(<AccountsScreen />);
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Select all rows" }));
+    fireEvent.click(
+      within(screen.getByRole("toolbar", { name: "Actions for the selected rows" })).getByRole(
+        "button",
+        {
+          name: "Sign out everywhere",
+        },
+      ),
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Sign out everywhere" });
+    expect(within(dialog).getByText(/Accounts affected: 2\./)).toBeTruthy();
+    expect(ended).toEqual([]);
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Sign out everywhere" }));
+    await waitFor(() => expect(ended).toEqual([LEAD_ID, OTHER_ID]));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("sends nothing when a row's two-step reset is cancelled", async () => {
+    serveTwoAccounts();
+    let resets = 0;
+    server.use(
+      http.post(MFA_RESET, () => {
+        resets += 1;
+        return ok();
+      }),
+    );
+    renderAdmin(<AccountsScreen />);
+    fireEvent.click(
+      within(await openRowMenu("Sita Shrestha")).getByRole("menuitem", {
+        name: "Reset two-step sign-in",
+      }),
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Reset two-step sign-in" });
+    expect(within(dialog).getByText(/Accounts affected: 1\./)).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(resets).toBe(0);
+  });
+
+  it("resumes a paused account straight away", async () => {
+    serveTwoAccounts();
+    const resumed: string[] = [];
+    server.use(
+      http.post(RESUME, ({ params }) => {
+        resumed.push(String(params.userId));
+        return ok();
+      }),
+    );
+    renderAdmin(<AccountsScreen />);
+    fireEvent.click(
+      within(await openRowMenu("Deepa Shrestha")).getByRole("menuitem", { name: "Resume" }),
+    );
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(resumed).toEqual([OTHER_ID]));
+  });
+
+  it("shows a failure toast when a confirmed action fails", async () => {
+    serveTwoAccounts();
+    server.use(
+      http.post(SESSIONS_END, () =>
+        HttpResponse.json({ error: { code: "HTTP_500", message: "boom" } }, { status: 500 }),
+      ),
+    );
+    renderAdmin(<AccountsScreen />);
+    fireEvent.click(
+      within(await openRowMenu("Sita Shrestha")).getByRole("menuitem", {
+        name: "Sign out everywhere",
+      }),
+    );
+    fireEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Sign out everywhere" }),
+    );
+
+    await waitFor(() =>
+      expect(useToasts.getState().toasts.map((item) => item.title)).toContain(
+        "Sign out everywhere did not finish",
+      ),
+    );
   });
 });

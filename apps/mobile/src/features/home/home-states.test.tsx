@@ -136,6 +136,13 @@ describe("Learn states", () => {
 });
 
 describe("Home states", () => {
+  it("shows the loading skeleton first", async () => {
+    server.use(http.get(`${API}/api/v1/me`, () => delay("infinite")));
+    await renderSignedIn(<HomeScreen />);
+    expect(screen.getByRole("progressbar", { name: "Loading" })).toBeBusy();
+    expect(screen.queryByText("Your subjects")).toBeNull();
+  });
+
   it("shows No connection with retry while offline", async () => {
     await goOffline();
     await renderSignedIn(<HomeScreen />);

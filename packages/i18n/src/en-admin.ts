@@ -585,6 +585,12 @@ export const enAdmin = {
       mfaReset: "Reset two-step sign-in",
       endSessions: "Sign out everywhere",
     },
+    bulkConfirm: {
+      mfaReset:
+        "Accounts affected: {count}. Each one sets up two-step sign-in again the next time they sign in.",
+      endSessions:
+        "Accounts affected: {count}. Each one is signed out on every device straight away.",
+    },
     toast: {
       done: "{name} done",
       failed: "{name} did not finish",
