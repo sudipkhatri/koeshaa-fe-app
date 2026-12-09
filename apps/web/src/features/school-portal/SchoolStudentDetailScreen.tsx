@@ -4,12 +4,12 @@ import type { components } from "@keoshaa/api-client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { ChoiceField } from "@/components/ui/ChoiceField";
-import { useGradeLevels, useStreams } from "@/features/admin/curriculum-api";
-import { formatDay } from "@/features/admin/format";
-import { QueryGate } from "@/features/admin/QueryGate";
+import { useGradeLevels, useStreams } from "@/features/curriculum";
+import { formatDay } from "@/lib/format";
+import { QueryGate } from "@/components/admin/QueryGate";
 import { fieldText, recordFormFailure } from "@/lib/form-errors";
 import { errorMessage, formatRetryTime } from "@/lib/errors";
 import { useMessages } from "@/lib/locale";
@@ -59,14 +59,14 @@ export function SchoolStudentDetailScreen({
     values: saved,
   });
   const errors = form.formState.errors;
-  const gradeId = form.watch("gradeId");
+  const [gradeId, streamId] = useWatch({ control: form.control, name: ["gradeId", "streamId"] });
   const grade = grades.data?.find((item: Grade) => item.id === gradeId);
   const needsStream = Boolean(grade?.has_streams);
   const figures = progress.data?.student.figures;
 
   if (!validId) {
     return (
-      <SchoolPage title={translate("school.student")}>
+      <SchoolPage icon="user" title={translate("school.student")}>
         <p className="text-caption text-admin-soft">{translate("school.notFoundBody")}</p>
       </SchoolPage>
     );
@@ -75,7 +75,7 @@ export function SchoolStudentDetailScreen({
   return (
     <SchoolPage
       title={student.data?.name ?? translate("school.student")}
-      subtitle={
+      description={
         student.data
           ? `${student.data.grade_level}${student.data.section ? ` · ${student.data.section}` : ""}`
           : undefined
@@ -132,7 +132,7 @@ export function SchoolStudentDetailScreen({
               {needsStream ? (
                 <ChoiceField
                   label={translate("school.stream")}
-                  value={form.watch("streamId")}
+                  value={streamId}
                   onChange={(event) => form.setValue("streamId", event.target.value)}
                 >
                   <option value="">{translate("school.streamLeave")}</option>

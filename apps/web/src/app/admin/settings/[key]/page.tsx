@@ -1,4 +1,4 @@
-import { SettingScreen } from "@/features/admin/SettingScreen";
+import { SettingScreen } from "@/features/settings";
 
 export const instant = false;
 

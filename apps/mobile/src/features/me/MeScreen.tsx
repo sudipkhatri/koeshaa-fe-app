@@ -119,6 +119,15 @@ export function MeScreen() {
         />
         {profile.data.role === "student" ? (
           <GroupRow
+            icon="spark"
+            iconTone="primary"
+            title={t("sparks.title")}
+            subtitle={t("sparks.rowSub")}
+            onPress={() => router.push("/me/sparks")}
+          />
+        ) : null}
+        {profile.data.role === "student" ? (
+          <GroupRow
             icon="cap"
             iconTone="primary"
             title={t("me.enrolment")}

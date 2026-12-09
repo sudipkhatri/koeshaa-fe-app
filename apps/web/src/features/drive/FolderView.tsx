@@ -1,167 +1,216 @@
 "use client";
 
 import { useTable } from "@tanstack/react-table";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
+import { FormAlert } from "@/components/admin/FormAlert";
 import { DataTable, TablePager, dataTableFeatures } from "@/components/ui/data-table";
-import { FormAlert } from "@/features/account/AccountCard";
-import { AdminButton } from "@/features/admin/admin-ui";
-
+import { trackTask } from "@/lib/background-tasks";
 import { errorMessage, formatRetryTime } from "@/lib/errors";
 import { useMessages } from "@/lib/locale";
 
 import {
+  createFolder as createFolderIn,
   useCreateFolder,
   useDownload,
   useFolder,
   useRename,
   useTrashNode,
+  useTrashNodes,
   type DriveNode,
 } from "./api";
-import { Breadcrumbs, type Crumb } from "./Breadcrumbs";
+import { BulkBar } from "./BulkBar";
+import { FolderDialogs, type Editing } from "./FolderDialogs";
+import { useDriveShortcuts } from "./useDriveShortcuts";
+import { useSelection } from "./useSelection";
+import type { Crumb } from "./Breadcrumbs";
+import { DriveControls } from "./DriveControls";
 import { DriveGate } from "./DriveGate";
+import { DriveGrid } from "./DriveGrid";
 import { driveColumns, type NodeAction } from "./drive-columns";
-import { NameForm } from "./NameForm";
-import { UploadsPanel } from "./UploadsPanel";
+import { arrange, type FileType, type SortDirection, type SortKey } from "./drive-filter";
+import { ensureFolders, groupByFolder } from "./folder-upload";
+import { UploadPopover } from "./UploadPopover";
+import { useLayoutChoice } from "./useLayoutChoice";
 import { usePaging } from "./usePaging";
 import type { useUploads } from "./useUploads";
 import { VersionsPanel } from "./VersionsPanel";
 
 const noNodes: DriveNode[] = [];
 
-type Editing = { kind: "folder" } | { kind: "rename"; node: DriveNode } | null;
-
+/** One folder: controls, grid or list, drop-to-upload, and the new folder / rename dialogs. */
 export function FolderView({
   path,
-  onPath,
+  onOpen,
   uploads,
 }: {
   path: Crumb[];
-  onPath: (next: Crumb[]) => void;
+  onOpen: (folder: Crumb) => void;
   uploads: ReturnType<typeof useUploads>;
 }) {
   const { locale, translate } = useMessages();
   const folderId = path.at(-1)?.id ?? null;
   const paging = usePaging();
   const folder = useFolder(folderId, paging.pageSize, paging.cursor);
-  const createFolder = useCreateFolder(folderId);
+  const createFolder = useCreateFolder();
+  const trashMany = useTrashNodes();
   const rename = useRename();
   const trash = useTrashNode();
   const download = useDownload();
   const [editing, setEditing] = useState<Editing>(null);
   const [versionsOf, setVersionsOf] = useState<DriveNode | null>(null);
-  const picker = useRef<HTMLInputElement>(null);
+  const [search, setSearch] = useState("");
+  const [type, setType] = useState<FileType>("all");
+  const [sort, setSort] = useState<SortKey>("name");
+  const [direction, setDirection] = useState<SortDirection>("asc");
+  const [layout, setLayout] = useLayoutChoice();
+  const [dragging, setDragging] = useState(false);
   const items = folder.data?.items ?? noNodes;
   const nextCursor = folder.data?.nextCursor ?? null;
-  const failure = trash.error ?? download.error;
-
-  const { reset: resetPaging } = paging;
-  const go = useCallback(
-    (next: Crumb[]) => {
-      resetPaging();
-      setEditing(null);
-      setVersionsOf(null);
-      onPath(next);
+  const shown = useMemo(
+    () => arrange(items, { search, type, sort, direction }, locale),
+    [items, search, type, sort, direction, locale],
+  );
+  const failure = trash.error ?? trashMany.error ?? download.error;
+  const order = useMemo(() => shown.map((node) => node.id), [shown]);
+  const selection = useSelection(order);
+  const picked = shown.filter((node) => selection.selected.has(node.id));
+  const newFolder = useCallback(
+    (parentId: string | null) => {
+      createFolder.reset();
+      setEditing({ kind: "folder", parentId });
     },
-    [onPath, resetPaging],
+    [createFolder],
   );
 
+  const onAction = useCallback(
+    (action: NodeAction, node: DriveNode) => {
+      if (action === "open") onOpen({ id: node.id, name: node.name });
+      if (action === "download") download.mutate(node.id);
+      if (action === "versions") setVersionsOf(node);
+      if (action === "rename") {
+        rename.reset();
+        setEditing({ kind: "rename", node });
+      }
+      if (action === "delete") trash.mutate(node.id);
+      if (action === "details") setEditing({ kind: "details", node });
+      if (action === "subfolder") newFolder(node.id);
+      if (action === "move") setEditing({ kind: "move", ids: [node.id] });
+    },
+    [onOpen, download, rename, trash, newFolder],
+  );
+  const single = picked.length === 1 ? picked[0] : undefined;
+  useDriveShortcuts({
+    enabled: true,
+    onOpen: () => {
+      if (single?.kind === "folder") onAction("open", single);
+    },
+    onRename: () => {
+      if (single) onAction("rename", single);
+    },
+    onDelete: () => {
+      if (picked.length > 0)
+        trashMany.mutate(
+          picked.map((node) => node.id),
+          { onSuccess: selection.clear },
+        );
+    },
+    onNewFolder: () => newFolder(folderId),
+    onSelectAll: selection.selectAll,
+    onClear: selection.clear,
+  });
   const columns = useMemo(
     () =>
       driveColumns({
         locale,
         translate,
-        busyId: download.isPending ? (download.variables ?? null) : null,
-        onAction: (action: NodeAction, node: DriveNode) => {
-          if (action === "open") go([...path, { id: node.id, name: node.name }]);
-          if (action === "download") download.mutate(node.id);
-          if (action === "versions") setVersionsOf(node);
-          if (action === "rename") {
-            rename.reset();
-            setEditing({ kind: "rename", node });
-          }
-          if (action === "delete") trash.mutate(node.id);
-        },
+        onAction,
+        selected: selection.selected,
+        onToggle: selection.toggle,
       }),
-    [locale, translate, download, rename, trash, path, go],
+    [locale, translate, onAction, selection.selected, selection.toggle],
   );
   const table = useTable({
     features: dataTableFeatures,
-    data: items,
+    data: shown,
     columns,
     getRowId: (row) => row.id,
   });
 
+  async function startUpload(files: File[]) {
+    if (files.length === 0) return;
+    await trackTask(
+      {
+        kind: "upload",
+        label: translate("drive.upload"),
+        total: files.length,
+        detail: files[0]?.name,
+      },
+      () => runUpload(files),
+      {
+        done: translate("admin.toast.done", { name: translate("drive.upload") }),
+        failed: translate("admin.toast.failed", { name: translate("drive.upload") }),
+      },
+    );
+  }
+
+  async function runUpload(files: File[]) {
+    const groups = groupByFolder(files);
+    if (groups.size === 1 && groups.has("")) {
+      await uploads.start(files, folderId);
+      return;
+    }
+    const ids = await ensureFolders(groups.keys(), folderId, createFolderIn);
+    for (const [dir, list] of groups) await uploads.start(list, ids.get(dir) ?? folderId);
+  }
+
   return (
     <div className="flex flex-col gap-4">
-      <UploadsPanel
-        items={uploads.items}
-        onResolve={uploads.resolve}
-        onRetry={uploads.retry}
-        onDismiss={uploads.dismiss}
+      <DriveControls
+        search={search}
+        type={type}
+        sort={sort}
+        direction={direction}
+        count={shown.length}
+        layout={layout}
+        canAdd
+        onSearch={setSearch}
+        onType={setType}
+        onSort={setSort}
+        onDirection={setDirection}
+        onLayout={setLayout}
+        onNewFolder={() => newFolder(folderId)}
+        upload={<UploadPopover uploads={uploads} onFiles={(files) => void startUpload(files)} />}
       />
       {versionsOf ? <VersionsPanel node={versionsOf} onClose={() => setVersionsOf(null)} /> : null}
-      <section className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
-        <div className="flex flex-wrap items-center gap-3 border-b border-admin-rule px-6 py-3.5">
-          <Breadcrumbs path={path} onPick={go} />
-          <AdminButton
-            tone="quiet"
-            aria-expanded={editing?.kind === "folder"}
-            onClick={() => {
-              createFolder.reset();
-              setEditing(editing?.kind === "folder" ? null : { kind: "folder" });
-            }}
-          >
-            {translate("drive.newFolder")}
-          </AdminButton>
-          <AdminButton onClick={() => picker.current?.click()}>
-            {translate("drive.addFile")}
-          </AdminButton>
-          <input
-            ref={picker}
-            type="file"
-            multiple
-            hidden
-            data-testid="drive-file-input"
-            onChange={(event) => {
-              const files = Array.from(event.target.files ?? []);
-              event.target.value = "";
-              if (files.length > 0) void uploads.start(files, folderId);
-            }}
-          />
-        </div>
-        {editing?.kind === "folder" ? (
-          <NameForm
-            label={translate("drive.folderName")}
-            submitLabel={translate("drive.create")}
-            pending={createFolder.isPending}
-            error={createFolder.error}
-            onSubmit={(name) => createFolder.mutate(name, { onSuccess: () => setEditing(null) })}
-            onCancel={() => setEditing(null)}
-          />
-        ) : null}
-        {editing?.kind === "rename" ? (
-          <NameForm
-            key={editing.node.id}
-            label={translate("drive.renameNamed", { name: editing.node.name })}
-            initial={editing.node.name}
-            submitLabel={translate("drive.save")}
-            pending={rename.isPending}
-            error={rename.error}
-            onSubmit={(name) =>
-              rename.mutate({ id: editing.node.id, name }, { onSuccess: () => setEditing(null) })
-            }
-            onCancel={() => setEditing(null)}
-          />
-        ) : null}
-        {failure ? (
-          <div className="border-b border-admin-rule px-6 py-2.5">
-            <FormAlert
-              message={errorMessage(failure, translate, (seconds) =>
-                formatRetryTime(seconds, locale),
-              )}
-            />
-          </div>
+      <FormAlert
+        message={
+          failure
+            ? errorMessage(failure, translate, (seconds) => formatRetryTime(seconds, locale))
+            : undefined
+        }
+      />
+      <section
+        aria-label={translate("drive.files")}
+        className={`relative min-h-64 rounded-2xl transition-colors ${dragging ? "bg-primary-tint outline-2 outline-primary outline-dashed" : ""}`}
+        onDragOver={(event) => {
+          if (!event.dataTransfer.types.includes("Files")) return;
+          event.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+        }}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragging(false);
+          void startUpload(Array.from(event.dataTransfer.files));
+        }}
+      >
+        {dragging ? (
+          <p className="pointer-events-none absolute inset-x-0 top-6 z-10 text-center text-caption font-semibold text-on-primary-tint">
+            {translate("drive.dropToUpload")}
+          </p>
         ) : null}
         <DriveGate
           query={folder}
@@ -169,23 +218,74 @@ export function FolderView({
           emptyTitle="drive.emptyFolder"
           emptyMessage="drive.emptyFolderBody"
         >
-          <DataTable table={table} bare minWidth="min-w-150" roomy fetching={folder.isFetching} />
-          <div className="border-t border-admin-rule">
-            <TablePager
-              shown={items.length}
-              pageSize={paging.pageSize}
-              onPageSize={paging.setPageSize}
-              hasPrevious={!paging.onFirstPage}
-              hasNext={nextCursor !== null}
-              pending={folder.isFetching}
-              onPrevious={paging.previous}
-              onNext={() => {
-                if (nextCursor) paging.next(nextCursor);
-              }}
+          {shown.length === 0 ? (
+            <p className="py-12 text-center text-caption text-admin-soft">
+              {translate("drive.noMatch")}
+            </p>
+          ) : layout === "grid" ? (
+            <DriveGrid
+              items={shown}
+              selected={selection.selected}
+              onToggle={selection.toggle}
+              onAction={onAction}
             />
-          </div>
+          ) : (
+            <div className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
+              <DataTable table={table} bare minWidth="min-w-150" fetching={folder.isFetching} />
+            </div>
+          )}
+          {paging.onFirstPage && nextCursor === null ? null : (
+            <div className="mt-4 overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
+              <TablePager
+                shown={items.length}
+                pageSize={paging.pageSize}
+                onPageSize={paging.setPageSize}
+                hasPrevious={!paging.onFirstPage}
+                hasNext={nextCursor !== null}
+                pending={folder.isFetching}
+                onPrevious={paging.previous}
+                onNext={() => {
+                  if (nextCursor) paging.next(nextCursor);
+                }}
+              />
+            </div>
+          )}
         </DriveGate>
       </section>
+      {picked.length > 0 ? (
+        <BulkBar
+          count={picked.length}
+          canDownload={picked.some((node) => node.kind === "file" && node.scan_status === "clean")}
+          onDelete={() => {
+            const ids = picked.map((node) => node.id);
+            void trackTask(
+              { kind: "delete", label: translate("drive.delete"), total: ids.length },
+              () => trashMany.mutateAsync(ids),
+              {
+                done: translate("admin.toast.done", { name: translate("drive.delete") }),
+                failed: translate("admin.toast.failed", { name: translate("drive.delete") }),
+              },
+            ).then(selection.clear, () => undefined);
+          }}
+          onMove={() => setEditing({ kind: "move", ids: picked.map((node) => node.id) })}
+          onDownload={() => {
+            for (const node of picked)
+              if (node.kind === "file" && node.scan_status === "clean") download.mutate(node.id);
+          }}
+          onClear={selection.clear}
+        />
+      ) : null}
+      <FolderDialogs
+        editing={editing}
+        folderId={folderId}
+        createFolder={createFolder}
+        rename={rename}
+        onClose={() => setEditing(null)}
+        onMoved={() => {
+          setEditing(null);
+          selection.clear();
+        }}
+      />
     </div>
   );
 }

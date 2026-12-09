@@ -4,6 +4,7 @@ import { neApp } from "./ne-app";
 import { neAuth } from "./ne-auth";
 import { neDomainErrors } from "./ne-domain-errors";
 import { neDrive } from "./ne-drive";
+import { neLearning } from "./ne-learning";
 import { neSchool } from "./ne-school";
 import type { Messages } from "./types";
 
@@ -14,9 +15,11 @@ export const ne = {
   ...neSchool,
   ...neAccount,
   ...neDrive,
+  ...neLearning,
   app: {
     name: "केओशा",
     tagline: "कक्षा अनुसार सिक्नुहोस्, दोहोर्याउनुहोस् र खेल्नुहोस्।",
+    copyright: "© {year} Keoshaa · v{version}",
   },
   landing: {
     language: "भाषा",
@@ -228,6 +231,9 @@ export const ne = {
     errorMessage: "हाम्रो तर्फबाट केही गडबड भयो। तपाईंको प्रगति सुरक्षित छ। कृपया फेरि प्रयास गर्नुहोस्।",
     offlineTitle: "इन्टरनेट छैन",
     offlineMessage: "मोबाइल डेटा वा वाइफाइ जाँचेर फेरि प्रयास गर्नुहोस्।",
+    notFoundTitle: "पेज भेटिएन",
+    notFoundMessage: "यो पेज यहाँ छैन, वा लिंक गलत छ।",
+    goHome: "गृहपृष्ठमा जानुहोस्",
   },
   settings: {
     language: "भाषा",

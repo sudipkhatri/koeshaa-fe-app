@@ -1,4 +1,4 @@
-import { DuplicatesScreen } from "@/features/admin/DuplicatesScreen";
+import { DuplicatesScreen } from "@/features/duplicates";
 
 export const instant = false;
 

@@ -8,7 +8,7 @@ export type Crumb = { id: string; name: string };
 
 export function Breadcrumbs({ path, onPick }: { path: Crumb[]; onPick: (next: Crumb[]) => void }) {
   const { translate } = useMessages();
-  const steps = [{ id: "root", name: translate("drive.root") }, ...path];
+  const steps = [{ id: "root", name: translate("drive.home") }, ...path];
 
   return (
     <nav aria-label={translate("drive.folderPath")} className="min-w-0 grow">
@@ -19,7 +19,7 @@ export function Breadcrumbs({ path, onPick }: { path: Crumb[]; onPick: (next: Cr
             <Fragment key={step.id}>
               {index > 0 ? (
                 <li aria-hidden="true" className="text-admin-faint">
-                  /
+                  ›
                 </li>
               ) : null}
               <li>
@@ -31,7 +31,7 @@ export function Breadcrumbs({ path, onPick }: { path: Crumb[]; onPick: (next: Cr
                   <button
                     type="button"
                     onClick={() => onPick(path.slice(0, index))}
-                    className="min-h-12 cursor-pointer text-admin-soft hover:text-primary md:min-h-0"
+                    className="min-h-10 cursor-pointer rounded-md px-1 text-admin-soft hover:text-admin-ink md:min-h-0"
                   >
                     {step.name}
                   </button>

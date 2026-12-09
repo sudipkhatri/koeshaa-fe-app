@@ -1,4 +1,4 @@
-import { WebhooksScreen } from "@/features/admin/WebhooksScreen";
+import { WebhooksScreen } from "@/features/webhooks";
 
 export const instant = false;
 

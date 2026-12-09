@@ -1,6 +1,6 @@
 import type { MessageKey } from "@keoshaa/i18n";
 
-import type { AdminIconName } from "./AdminIcon";
+import type { AdminIconName } from "@/components/admin/AdminIcon";
 
 export type AdminHref =
   | "/admin"

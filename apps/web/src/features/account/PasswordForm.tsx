@@ -3,11 +3,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
-import { AdminButton, AdminTextInput } from "@/features/admin/admin-ui";
+import { AdminButton } from "@/components/admin/AdminButton";
+import { AdminTextInput } from "@/components/admin/AdminTextInput";
 import { fieldText, recordFormFailure } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
 
-import { AccountCard, FormAlert } from "./AccountCard";
+import { AccountCard } from "./AccountCard";
+import { FormAlert } from "@/components/admin/FormAlert";
 import { passwordChangeSchema, type PasswordChangeValues } from "./schemas";
 import { useChangePassword } from "./security-api";
 

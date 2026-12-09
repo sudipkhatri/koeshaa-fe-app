@@ -1,11 +1,19 @@
 export const enSchool = {
   school: {
+    pageInfo: {
+      schoolAccount: "Your profile, sign-in and notifications",
+      schoolHome: "Seats, students and progress at a glance",
+    },
     onKeoshaa: "on Keoshaa",
     navigation: "School sections",
     overview: "Overview",
     students: "Students",
     import: "Add students",
     progress: "Progress",
+    changeRequests: "Change requests",
+    requestsIntro:
+      "Your students ask here to move class, stream or optional subjects after their correction window has closed. Requests routed to this school wait for your decision, oldest first.",
+    requestsFilterNote: "Status is the only filter.",
     thisSchool: "This school",
     people: "People",
     details: "School details",

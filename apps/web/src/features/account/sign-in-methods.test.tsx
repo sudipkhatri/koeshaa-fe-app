@@ -5,7 +5,15 @@ import { describe, expect, it } from "vitest";
 import { server } from "@/test/server";
 
 import { AccountProfile } from "./AccountProfile";
-import { EMAIL_ID, ME, apiError, email, me, renderAccount, serveMe } from "./account-test-utils";
+import {
+  EMAIL_ID,
+  ME,
+  apiError,
+  email,
+  me,
+  renderAccount,
+  serveMe,
+} from "@/test/account-test-utils";
 
 const CODE = `${ME}/identifiers/code`;
 const NEW_ID = "01J9Z8Y7X6W5V4T3S2R1Q0P9N9";

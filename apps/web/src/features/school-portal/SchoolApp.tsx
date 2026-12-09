@@ -1,5 +1,6 @@
 "use client";
 
+import { Toaster } from "@/components/admin/Toast";
 import { useParams } from "next/navigation";
 import {
   createContext,
@@ -13,7 +14,7 @@ import {
 
 import { AdminSkeleton } from "@/components/ui/Skeleton";
 import { StateView } from "@/components/ui/StateView";
-import { SessionProvider, SignInScreen, useSession } from "@/features/session";
+import { SessionProvider, useSession, SignInScreen } from "@/features/session";
 import { LocaleProvider, useMessages } from "@/lib/locale";
 import { QueryProvider } from "@/lib/query";
 
@@ -86,7 +87,8 @@ function SchoolFrame({ children }: { children: ReactNode }) {
 
   return (
     <SchoolShellContext.Provider value={{ menuOpen, toggleMenu: () => setMenuOpen((o) => !o) }}>
-      <div className="min-h-dvh bg-admin-page text-small text-admin-ink">
+      <div className="min-h-dvh bg-admin-page font-console text-small text-admin-ink antialiased">
+        <Toaster />
         {menuOpen ? (
           <button
             type="button"

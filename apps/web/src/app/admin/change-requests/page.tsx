@@ -1,4 +1,4 @@
-import { ChangeRequestsScreen } from "@/features/admin/ChangeRequestsScreen";
+import { ChangeRequestsScreen } from "@/features/change-requests";
 
 export const instant = false;
 

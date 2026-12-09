@@ -6,15 +6,22 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { AccountMenuItems } from "@/features/account";
-import { AccountSignOutMenu } from "@/features/session/AccountSignOutMenu";
-import { useDismissibleMenu } from "@/features/session/useDismissibleMenu";
+import { AccountSignOutMenu, useDismissibleMenu } from "@/features/session";
 import { useMessages } from "@/lib/locale";
 
 import { SchoolIcon, type SchoolIconName } from "./SchoolIcons";
 import { ApiTag } from "./school-ui";
 import { useMe, useMySchools, type MySchool } from "./school-api";
 
-type NavHref = "" | "/students" | "/import" | "/progress" | "/people" | "/details" | "/drive";
+type NavHref =
+  | ""
+  | "/students"
+  | "/import"
+  | "/progress"
+  | "/change-requests"
+  | "/people"
+  | "/details"
+  | "/drive";
 
 const MAIN: readonly { href: NavHref; label: MessageKey; icon: SchoolIconName; count?: boolean }[] =
   [
@@ -22,6 +29,7 @@ const MAIN: readonly { href: NavHref; label: MessageKey; icon: SchoolIconName; c
     { href: "/students", label: "school.students", icon: "students", count: true },
     { href: "/import", label: "school.import", icon: "import" },
     { href: "/progress", label: "school.progress", icon: "progress" },
+    { href: "/change-requests", label: "school.changeRequests", icon: "requests" },
   ];
 
 const SCHOOL: readonly { href: NavHref; label: MessageKey; icon: SchoolIconName }[] = [

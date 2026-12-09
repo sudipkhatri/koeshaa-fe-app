@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 
-import { formatDay } from "@/features/admin/format";
-import { QueryGate } from "@/features/admin/QueryGate";
+import { formatDay } from "@/lib/format";
+import { QueryGate } from "@/components/admin/QueryGate";
 import { useMessages } from "@/lib/locale";
 
 import { SchoolPage } from "./SchoolPage";
@@ -17,8 +17,9 @@ export function SchoolProgressScreen({ organisationId }: { organisationId: strin
 
   return (
     <SchoolPage
+      icon="overview"
       title={translate("school.progress")}
-      subtitle={
+      description={
         progress.data
           ? translate("school.refreshedAt", {
               when: formatDay(progress.data.refreshed_at, locale),

@@ -7,13 +7,12 @@ import { API, server } from "@/test/server";
 
 import { AdminApp } from "./AdminApp";
 import { AdminHomeScreen } from "./AdminHomeScreen";
-import { AdminPage } from "./AdminPage";
-import { DeliveriesScreen } from "./DeliveriesScreen";
-import { SettingsScreen } from "./SettingsScreen";
-import { SitePageScreen } from "./SitePageScreen";
-import { WebhooksScreen } from "./WebhooksScreen";
+import { AdminPage } from "@/components/admin/AdminPage";
+import { DeliveriesScreen, WebhooksScreen } from "@/features/webhooks";
+import { SettingsScreen } from "@/features/settings";
+import { SitePageScreen } from "@/features/site-pages";
 
-import { LEAD_ID, page, renderAdmin } from "./admin-test-utils";
+import { LEAD_ID, page, renderAdmin } from "@/test/admin-test-utils";
 
 describe("admin session", () => {
   it("shows sign-in when the session check has no connection", async () => {
@@ -105,10 +104,15 @@ describe("admin session", () => {
     expect(screen.getByRole("link", { name: "Change requests" })).toBeTruthy();
     expect(await screen.findByText("9")).toBeTruthy();
     expect(await screen.findByText("Super admin")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Collapse menu" }));
-    expect(screen.getByRole("button", { name: "Expand menu" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Unpin the menu" }));
+    fireEvent.mouseLeave(nav);
+    expect(screen.getByRole("button", { name: "Pin the menu open" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Overview" }).getAttribute("title")).toBe("Overview");
-    fireEvent.click(screen.getByRole("button", { name: "Expand menu" }));
+    fireEvent.mouseEnter(nav);
+    expect(
+      screen.getByRole("button", { name: "Pin the menu open" }).getAttribute("aria-pressed"),
+    ).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: "Pin the menu open" }));
     expect(await screen.findByRole("button", { name: /Bina Karki/ })).toBeTruthy();
     expect(screen.queryByRole("menuitem", { name: "Sign out" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Account options/ }));

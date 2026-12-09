@@ -1,9 +1,9 @@
 "use client";
 
 import { TablePager } from "@/components/ui/data-table";
-import { FormAlert } from "@/features/account/AccountCard";
-import { AdminButton } from "@/features/admin/admin-ui";
-import { formatDay } from "@/features/admin/format";
+import { FormAlert } from "@/components/admin/FormAlert";
+import { AdminButton } from "@/components/admin/AdminButton";
+import { formatDay } from "@/lib/format";
 
 import { errorMessage, formatRetryTime } from "@/lib/errors";
 import { useMessages } from "@/lib/locale";

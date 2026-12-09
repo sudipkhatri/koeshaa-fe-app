@@ -3,12 +3,12 @@
 import { useState } from "react";
 
 import { TablePager, type RowChoice } from "@/components/ui/data-table";
-import { AdminButton } from "@/features/admin/admin-ui";
-import { QueryGate } from "@/features/admin/QueryGate";
+import { AdminButton } from "@/components/admin/AdminButton";
+import { QueryGate } from "@/components/admin/QueryGate";
 import { errorMessage, formatRetryTime } from "@/lib/errors";
 import { useMessages } from "@/lib/locale";
 
-import { FormAlert } from "./AccountCard";
+import { FormAlert } from "@/components/admin/FormAlert";
 import type { StreamStatus } from "./notification-stream";
 import { NotificationItem } from "./NotificationItem";
 import {

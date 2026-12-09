@@ -1,6 +1,6 @@
 "use client";
 
-import { QueryGate } from "@/features/admin/QueryGate";
+import { QueryGate } from "@/components/admin/QueryGate";
 
 import { AuthenticatorPanel } from "./AuthenticatorPanel";
 import { useMe } from "./api";

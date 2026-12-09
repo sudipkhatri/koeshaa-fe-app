@@ -4,12 +4,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
-import { AdminButton, AdminTextInput } from "@/features/admin/admin-ui";
+import { AdminButton } from "@/components/admin/AdminButton";
+import { AdminTextInput } from "@/components/admin/AdminTextInput";
 import { errorMessage, formatRetryTime } from "@/lib/errors";
 import { fieldText, recordFormFailure } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
 
-import { AccountCard, FormAlert } from "./AccountCard";
+import { AccountCard } from "./AccountCard";
+import { FormAlert } from "@/components/admin/FormAlert";
 import { closeSchema, type CloseValues } from "./schemas";
 import { useCloseAccount, useSendCloseCode } from "./security-api";
 

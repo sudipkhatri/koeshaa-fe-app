@@ -7,7 +7,7 @@ import { type DataTableFeatures } from "@/components/ui/data-table";
 import { errorMessage, formatRetryTime } from "@/lib/errors";
 import { useMessages } from "@/lib/locale";
 
-import { formatDay } from "@/features/admin/format";
+import { formatDay } from "@/lib/format";
 
 import { canDoLabel, useMe, useRemoveMember, type Member } from "./school-api";
 import { ApiTag, SchoolButton } from "./school-ui";

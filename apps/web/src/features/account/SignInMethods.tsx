@@ -6,7 +6,8 @@ import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
-import { AdminButton, AdminTextInput } from "@/features/admin/admin-ui";
+import { AdminButton } from "@/components/admin/AdminButton";
+import { AdminTextInput } from "@/components/admin/AdminTextInput";
 import { fieldText, recordFormFailure } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
 

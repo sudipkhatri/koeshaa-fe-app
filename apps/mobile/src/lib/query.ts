@@ -61,5 +61,8 @@ export const keys = {
   chapterTopics: (chapterId: string) => ["me", "chapters", chapterId, "topics"] as const,
   dailySetToday: ["me", "daily-sets", "today"] as const,
   practiceCandidates: ["me", "practice", "candidates"] as const,
+  sparks: ["me", "sparks"] as const,
+  chapterExam: (chapterId: string) => ["me", "chapters", chapterId, "exam"] as const,
+  playDemo: ["me", "play", "demo"] as const,
   page: (slug: string, locale: string) => ["site-pages", slug, locale] as const,
 };

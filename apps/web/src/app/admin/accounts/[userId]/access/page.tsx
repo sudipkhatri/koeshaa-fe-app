@@ -1,4 +1,4 @@
-import { AccessScreen } from "@/features/admin/AccessScreen";
+import { AccessScreen } from "@/features/access";
 
 export const instant = false;
 

@@ -1,4 +1,4 @@
-import { SchoolLeadsScreen } from "@/features/admin/SchoolLeadsScreen";
+import { SchoolLeadsScreen } from "@/features/school-leads";
 
 export const instant = false;
 

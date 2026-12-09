@@ -5,7 +5,8 @@ import { normaliseIdentifier } from "@keoshaa/core";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { AdminButton, AdminTextInput } from "@/features/admin/admin-ui";
+import { AdminButton } from "@/components/admin/AdminButton";
+import { AdminTextInput } from "@/components/admin/AdminTextInput";
 import { errorMessage, formatRetryTime } from "@/lib/errors";
 import { fieldText, recordFormFailure } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";

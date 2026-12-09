@@ -1,4 +1,4 @@
-import { AdminDriveScreen } from "@/features/admin/AdminDriveScreen";
+import { AdminDriveScreen } from "@/features/admin";
 
 export const instant = false;
 

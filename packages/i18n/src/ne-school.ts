@@ -4,12 +4,20 @@ type Widen<T> = { readonly [K in keyof T]: T[K] extends string ? string : Widen<
 
 export const neSchool: Widen<typeof enSchool> = {
   school: {
+    pageInfo: {
+      schoolAccount: "तपाईंको प्रोफाइल, साइन इन र सूचना",
+      schoolHome: "सिट, विद्यार्थी र प्रगति एकै नजरमा",
+    },
     onKeoshaa: "केओशामा",
     navigation: "विद्यालय खण्ड",
     overview: "अवलोकन",
     students: "विद्यार्थी",
     import: "विद्यार्थी थप्नुहोस्",
     progress: "प्रगति",
+    changeRequests: "परिवर्तन अनुरोध",
+    requestsIntro:
+      "सच्याउने अवधि सकिएपछि तपाईंका विद्यार्थीले कक्षा, स्ट्रिम वा वैकल्पिक विषय बदल्न यहाँ अनुरोध गर्छन्। यस विद्यालयमा पठाइएका अनुरोध पुरानोदेखि क्रमशः तपाईंको निर्णय पर्खिरहेका हुन्छन्।",
+    requestsFilterNote: "स्थिति मात्र फिल्टर हो।",
     thisSchool: "यो विद्यालय",
     people: "मानिसहरू",
     details: "विद्यालय विवरण",

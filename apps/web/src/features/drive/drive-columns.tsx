@@ -4,60 +4,47 @@ import type { Locale, MessageKey } from "@keoshaa/i18n";
 import { createColumnHelper } from "@tanstack/react-table";
 
 import { type DataTableFeatures } from "@/components/ui/data-table";
-import { AdminButton } from "@/features/admin/admin-ui";
-import { formatDay } from "@/features/admin/format";
+import { formatDay } from "@/lib/format";
 
 import type { DriveNode } from "./api";
 import { formatBytes } from "./format";
+import { ItemMenu } from "./ItemMenu";
+import { NodeGlyph } from "./NodeGlyph";
 import { ScanNote } from "./ScanNote";
 
 const helper = createColumnHelper<DataTableFeatures, DriveNode>();
 
 type Translate = (key: MessageKey, params?: Readonly<Record<string, string | number>>) => string;
 
-export type NodeAction = "open" | "download" | "versions" | "rename" | "delete";
-
-function FolderGlyph() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.6}
-      className="size-4.5 shrink-0 text-primary"
-    >
-      <path
-        d="M3 6.5A1.5 1.5 0 0 1 4.5 5h3.2l1.6 1.8h6.2A1.5 1.5 0 0 1 17 8.3v6.2a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 14.5Z"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function FileGlyph() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.6}
-      className="size-4.5 shrink-0 text-admin-soft"
-    >
-      <path d="M5.5 3h6l3 3v11h-9Z M11.5 3v3h3" strokeLinejoin="round" />
-    </svg>
-  );
-}
+export type NodeAction =
+  "open" | "details" | "download" | "versions" | "subfolder" | "rename" | "move" | "delete";
 
 export function driveColumns(opts: {
   locale: Locale;
   translate: Translate;
-  busyId: string | null;
   onAction: (action: NodeAction, node: DriveNode) => void;
+  selected: ReadonlySet<string>;
+  onToggle: (id: string, range: boolean) => void;
 }) {
-  const { locale, translate, busyId, onAction } = opts;
+  const { locale, translate, onAction, selected, onToggle } = opts;
   return helper.columns([
+    helper.display({
+      id: "select",
+      header: () => <span className="sr-only">{translate("drive.selection")}</span>,
+      cell: (info) => {
+        const node = info.row.original;
+        return (
+          <input
+            type="checkbox"
+            aria-label={translate("drive.selectNamed", { name: node.name })}
+            checked={selected.has(node.id)}
+            className="size-4 cursor-pointer accent-primary"
+            onClick={(event) => onToggle(node.id, event.shiftKey)}
+            onChange={() => undefined}
+          />
+        );
+      },
+    }),
     helper.accessor("name", {
       header: translate("drive.name"),
       cell: (info) => {
@@ -70,14 +57,14 @@ export function driveColumns(opts: {
               onClick={() => onAction("open", node)}
               className="inline-flex min-h-12 cursor-pointer items-center gap-2.5 text-left font-semibold hover:text-primary md:min-h-0"
             >
-              <FolderGlyph />
+              <NodeGlyph node={node} />
               {node.name}
             </button>
           );
         }
         return (
           <span className="inline-flex items-center gap-2.5 font-medium">
-            <FileGlyph />
+            <NodeGlyph node={node} />
             {node.name}
           </span>
         );
@@ -105,52 +92,7 @@ export function driveColumns(opts: {
       id: "actions",
       header: () => <span className="sr-only">{translate("drive.actions")}</span>,
       meta: { align: "right" },
-      cell: (info) => {
-        const node = info.row.original;
-        const busy = busyId === node.id;
-        const isFile = node.kind === "file";
-        return (
-          <span className="inline-flex flex-wrap justify-end gap-1.5">
-            {isFile && node.scan_status === "clean" ? (
-              <AdminButton
-                size="sm"
-                tone="quiet"
-                pending={busy}
-                aria-label={translate("drive.downloadNamed", { name: node.name })}
-                onClick={() => onAction("download", node)}
-              >
-                {translate("drive.download")}
-              </AdminButton>
-            ) : null}
-            {isFile ? (
-              <AdminButton
-                size="sm"
-                tone="quiet"
-                aria-label={translate("drive.versionsNamed", { name: node.name })}
-                onClick={() => onAction("versions", node)}
-              >
-                {translate("drive.versions")}
-              </AdminButton>
-            ) : null}
-            <AdminButton
-              size="sm"
-              tone="quiet"
-              aria-label={translate("drive.renameNamed", { name: node.name })}
-              onClick={() => onAction("rename", node)}
-            >
-              {translate("drive.rename")}
-            </AdminButton>
-            <AdminButton
-              size="sm"
-              tone="dangerQuiet"
-              aria-label={translate("drive.deleteNamed", { name: node.name })}
-              onClick={() => onAction("delete", node)}
-            >
-              {translate("drive.delete")}
-            </AdminButton>
-          </span>
-        );
-      },
+      cell: (info) => <ItemMenu node={info.row.original} onAction={onAction} />,
     }),
   ]);
 }
