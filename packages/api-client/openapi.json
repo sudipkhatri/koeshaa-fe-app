@@ -3879,6 +3879,254 @@
         }
       }
     },
+    "/api/v1/me/chapters/{chapter_id}/exam": {
+      "get": {
+        "tags": [
+          "learning"
+        ],
+        "summary": "Exam tab: what is missing by tier, best test score, most-asked ideas",
+        "operationId": "chapter_exam_api_v1_me_chapters__chapter_id__exam_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chapter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Chapter Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ExamRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/attempts": {
+      "post": {
+        "tags": [
+          "learning"
+        ],
+        "summary": "Start a chapter check or test with the questions drawn on the device",
+        "operationId": "start_attempt_api_v1_me_attempts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttemptStartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AttemptRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/attempts/{attempt_id}/finish": {
+      "post": {
+        "tags": [
+          "learning"
+        ],
+        "summary": "Finish an attempt from its answer ids (safe to repeat; 409 if answers differ)",
+        "operationId": "finish_attempt_api_v1_me_attempts__attempt_id__finish_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Attempt Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttemptFinishIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AttemptResultRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/daily-sets/today": {
       "get": {
         "tags": [
@@ -4458,6 +4706,568 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/me/quick-checks/{topic_id}/results": {
+      "post": {
+        "tags": [
+          "learning"
+        ],
+        "summary": "Send a quick-check score; the stored best never goes down",
+        "operationId": "submit_quick_check_api_v1_me_quick_checks__topic_id__results_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "topic_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Topic Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuickCheckResultIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_QuickCheckBestRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/saved-items": {
+      "put": {
+        "tags": [
+          "learning"
+        ],
+        "summary": "Save an idea, topic step or problem type (safe to repeat)",
+        "operationId": "save_item_api_v1_me_saved_items_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedItemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/saved-items/{item_type}/{item_id}": {
+      "delete": {
+        "tags": [
+          "learning"
+        ],
+        "summary": "Remove a saved item (safe to repeat)",
+        "operationId": "unsave_item_api_v1_me_saved_items__item_type___item_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SavedItemType"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/videos/{video_id}/source": {
+      "get": {
+        "tags": [
+          "learning"
+        ],
+        "summary": "Short-lived signed links to a topic video and its captions",
+        "operationId": "video_source_api_v1_me_videos__video_id__source_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "video_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Video Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_VideoSourceRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/sparks": {
+      "get": {
+        "tags": [
+          "rewards"
+        ],
+        "summary": "My Sparks balance and ledger, newest first",
+        "operationId": "my_sparks_api_v1_me_sparks_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SparksRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/play/demo": {
+      "get": {
+        "tags": [
+          "play"
+        ],
+        "summary": "The demo questions for the caller's class, shuffled (no plan yet)",
+        "operationId": "get_demo_api_v1_me_play_demo_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_DemoSetRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/play/sessions": {
+      "post": {
+        "tags": [
+          "play"
+        ],
+        "summary": "Save a finished demo run (no progress, Sparks or Revise effects)",
+        "operationId": "save_session_api_v1_me_play_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameSessionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_GameSessionRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
       }
     },
     "/api/v1/me/feedback": {
@@ -8852,6 +9662,61 @@
         }
       }
     },
+    "/api/v1/catalog/grade-levels/{grade}/demo": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "The demo questions of a class, shuffled; anyone can play without an account",
+        "operationId": "grade_level_demo_api_v1_catalog_grade_levels__grade__demo_get",
+        "parameters": [
+          {
+            "name": "grade",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Grade"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_DemoSetRead_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/curriculum/grade-levels": {
       "get": {
         "tags": [
@@ -12949,6 +13814,235 @@
         }
       }
     },
+    "/api/v1/organisations/{organisation_id}/enrollment-change-requests": {
+      "get": {
+        "tags": [
+          "enrollment"
+        ],
+        "summary": "Change requests routed to this school, oldest first",
+        "operationId": "school_change_requests_api_v1_organisations__organisation_id__enrollment_change_requests_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organisation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Organisation Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "submitted",
+                    "approved",
+                    "refused"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_ChangeRequestRead__"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisation_id}/enrollment-change-requests/{request_id}/decision": {
+      "post": {
+        "tags": [
+          "enrollment"
+        ],
+        "summary": "Approve or refuse a change request routed to this school",
+        "operationId": "decide_school_change_request_api_v1_organisations__organisation_id__enrollment_change_requests__request_id__decision_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organisation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Organisation Id"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ChangeRequestRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organisations/{organisation_id}/students": {
       "post": {
         "tags": [
@@ -16976,6 +18070,97 @@
         ]
       }
     },
+    "/api/v1/content/demo-sets/{grade_level_id}": {
+      "put": {
+        "tags": [
+          "content"
+        ],
+        "summary": "Replace the demo question set of a class (15 to 30 questions)",
+        "operationId": "replace_demo_set_api_v1_content_demo_sets__grade_level_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "grade_level_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Grade Level Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoSetIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_DemoSetAdminRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/activities/{activity_id}/visibility": {
       "put": {
         "tags": [
@@ -17744,7 +18929,10 @@
           "revise",
           "review",
           "chapter_check",
-          "topic_step"
+          "topic_step",
+          "reader",
+          "quick_check",
+          "game"
         ],
         "title": "AnswerContext"
       },
@@ -17792,7 +18980,16 @@
             "title": "Time Ms"
           },
           "context": {
-            "$ref": "#/components/schemas/AnswerContext"
+            "type": "string",
+            "enum": [
+              "today10",
+              "revise",
+              "review",
+              "chapter_check",
+              "topic_step",
+              "reader",
+              "quick_check"
+            ]
           },
           "set_id": {
             "anyOf": [
@@ -17814,6 +19011,17 @@
             "title": "Is Extra",
             "default": false
           },
+          "self_mark": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Self Mark"
+          },
           "answered_at": {
             "type": "string",
             "format": "date-time",
@@ -17831,7 +19039,7 @@
           "answered_at"
         ],
         "title": "AnswerIn",
-        "description": "One answer from the device. A client `correct` field is ignored: the server marks."
+        "description": "One answer from the device. A client `correct` field is ignored: the server marks.\n\n`self_mark` is the student's own verdict on a written or numerical idea (LEARN-O2); the\nserver honours it only for those kinds in the reader and quick-check contexts."
       },
       "ApiError": {
         "properties": {
@@ -17990,6 +19198,48 @@
           "data"
         ],
         "title": "ApiResponse[AssignmentRead]"
+      },
+      "ApiResponse_AttemptRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/AttemptRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[AttemptRead]"
+      },
+      "ApiResponse_AttemptResultRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/AttemptResultRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[AttemptResultRead]"
       },
       "ApiResponse_AvailabilityRead_": {
         "properties": {
@@ -18348,6 +19598,48 @@
         ],
         "title": "ApiResponse[DailySetRead]"
       },
+      "ApiResponse_DemoSetAdminRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/DemoSetAdminRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[DemoSetAdminRead]"
+      },
+      "ApiResponse_DemoSetRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/DemoSetRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[DemoSetRead]"
+      },
       "ApiResponse_DirectGrantRead_": {
         "properties": {
           "success": {
@@ -18495,6 +19787,27 @@
         ],
         "title": "ApiResponse[EnrollmentsRead]"
       },
+      "ApiResponse_ExamRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/ExamRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[ExamRead]"
+      },
       "ApiResponse_FeedbackRead_": {
         "properties": {
           "success": {
@@ -18557,6 +19870,27 @@
           "data"
         ],
         "title": "ApiResponse[FreeSliceRead]"
+      },
+      "ApiResponse_GameSessionRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/GameSessionRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[GameSessionRead]"
       },
       "ApiResponse_GradeLevelRead_": {
         "properties": {
@@ -18894,6 +20228,27 @@
         ],
         "title": "ApiResponse[ProgressOverview]"
       },
+      "ApiResponse_QuickCheckBestRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/QuickCheckBestRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[QuickCheckBestRead]"
+      },
       "ApiResponse_ReadAllResult_": {
         "properties": {
           "success": {
@@ -19167,6 +20522,27 @@
         ],
         "title": "ApiResponse[SitePageRead]"
       },
+      "ApiResponse_SparksRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/SparksRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[SparksRead]"
+      },
       "ApiResponse_StreamRead_": {
         "properties": {
           "success": {
@@ -19439,6 +20815,27 @@
           "data"
         ],
         "title": "ApiResponse[UserRead]"
+      },
+      "ApiResponse_VideoSourceRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/VideoSourceRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[VideoSourceRead]"
       },
       "ApiResponse_WebhookCreated_": {
         "properties": {
@@ -20442,6 +21839,173 @@
         ],
         "title": "AssignmentRead"
       },
+      "AttemptFinishIn": {
+        "properties": {
+          "answer_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ]
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Answer Ids",
+            "description": "Idempotency key for the finish. Scoring counts every answer sent with the attempt's set_id, listed or not."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "answer_ids"
+        ],
+        "title": "AttemptFinishIn"
+      },
+      "AttemptRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "activity_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Activity Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "question_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ]
+            },
+            "type": "array",
+            "title": "Question Ids"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "activity_id",
+          "question_ids",
+          "started_at"
+        ],
+        "title": "AttemptRead"
+      },
+      "AttemptResultRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "activity_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Activity Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "best_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Score"
+          },
+          "results": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/QuestionResult"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "activity_id",
+          "score",
+          "total",
+          "passed",
+          "best_score",
+          "results"
+        ],
+        "title": "AttemptResultRead"
+      },
+      "AttemptStartIn": {
+        "properties": {
+          "activity_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Activity Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "question_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ]
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Question Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "activity_id",
+          "question_ids"
+        ],
+        "title": "AttemptStartIn"
+      },
       "AuthenticatorCodeIn": {
         "properties": {
           "code": {
@@ -21202,6 +22766,29 @@
             "type": "object",
             "title": "Proposed"
           },
+          "route_to": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "school"
+            ],
+            "title": "Route To"
+          },
+          "routed_to_organisation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+                "examples": [
+                  "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routed To Organisation Id"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -21264,6 +22851,8 @@
           "reason_code",
           "reason_text",
           "proposed",
+          "route_to",
+          "routed_to_organisation_id",
           "status",
           "decided_by",
           "decided_at",
@@ -22736,6 +24325,224 @@
         ],
         "title": "DeliveryStatus"
       },
+      "DemoAnswerIn": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "question_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Question Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "choice": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Choice"
+          },
+          "sure": {
+            "type": "boolean",
+            "title": "Sure",
+            "default": false
+          },
+          "time_ms": {
+            "type": "integer",
+            "maximum": 3600000,
+            "minimum": 0,
+            "title": "Time Ms"
+          },
+          "answered_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Answered At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "question_id",
+          "choice",
+          "time_ms",
+          "answered_at"
+        ],
+        "title": "DemoAnswerIn"
+      },
+      "DemoQuestionRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "stem": {
+            "type": "string",
+            "title": "Stem"
+          },
+          "options": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Options"
+          },
+          "marks": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marks"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "stem",
+          "options",
+          "marks",
+          "language",
+          "revision"
+        ],
+        "title": "DemoQuestionRead",
+        "description": "What a player sees: no answer key and no explanation (the server marks)."
+      },
+      "DemoResultRead": {
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Question Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "is_correct": {
+            "type": "boolean",
+            "title": "Is Correct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question_id",
+          "is_correct"
+        ],
+        "title": "DemoResultRead"
+      },
+      "DemoSetAdminRead": {
+        "properties": {
+          "grade_level_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Grade Level Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "question_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ]
+            },
+            "type": "array",
+            "title": "Question Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "grade_level_id",
+          "question_ids"
+        ],
+        "title": "DemoSetAdminRead"
+      },
+      "DemoSetIn": {
+        "properties": {
+          "question_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ]
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Question Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question_ids"
+        ],
+        "title": "DemoSetIn",
+        "description": "Size is checked in the service so the error is DEMO_SIZE; the cap only bounds the payload."
+      },
+      "DemoSetRead": {
+        "properties": {
+          "grade_level_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Grade Level Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/DemoQuestionRead"
+            },
+            "type": "array",
+            "title": "Questions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "grade_level_id",
+          "questions"
+        ],
+        "title": "DemoSetRead"
+      },
       "DeviceRead": {
         "properties": {
           "id": {
@@ -23408,6 +25215,78 @@
         ],
         "title": "ErrorDetail"
       },
+      "ExamRead": {
+        "properties": {
+          "chapter_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Chapter Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "meter": {
+            "items": {
+              "$ref": "#/components/schemas/TierMeter"
+            },
+            "type": "array",
+            "title": "Meter"
+          },
+          "check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuizSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "test": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuizSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "best_test_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Test Score"
+          },
+          "stamped": {
+            "type": "boolean",
+            "title": "Stamped"
+          },
+          "most_asked": {
+            "items": {
+              "$ref": "#/components/schemas/MostAskedIdea"
+            },
+            "type": "array",
+            "title": "Most Asked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chapter_id",
+          "meter",
+          "check",
+          "test",
+          "best_test_score",
+          "stamped",
+          "most_asked"
+        ],
+        "title": "ExamRead"
+      },
       "ExtraIn": {
         "properties": {
           "position": {
@@ -23804,6 +25683,83 @@
           "chapters"
         ],
         "title": "FreeSliceSubjectRead"
+      },
+      "GameSessionIn": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "demo",
+            "title": "Mode"
+          },
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/DemoAnswerIn"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Answers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode",
+          "answers"
+        ],
+        "title": "GameSessionIn"
+      },
+      "GameSessionRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Finished At"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/DemoResultRead"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "mode",
+          "score",
+          "total",
+          "started_at",
+          "finished_at",
+          "results"
+        ],
+        "title": "GameSessionRead"
       },
       "GradeLevelCreate": {
         "properties": {
@@ -24630,6 +26586,46 @@
         ],
         "title": "Mode",
         "description": "A user's choice per notification kind and channel. No stored choice means OFF."
+      },
+      "MostAskedIdea": {
+        "properties": {
+          "idea_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Idea Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "title": "Statement"
+          },
+          "times_asked": {
+            "type": "integer",
+            "title": "Times Asked"
+          },
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years"
+          },
+          "learnt": {
+            "type": "boolean",
+            "title": "Learnt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "idea_id",
+          "statement",
+          "times_asked",
+          "years",
+          "learnt"
+        ],
+        "title": "MostAskedIdea"
       },
       "MySchoolRead": {
         "properties": {
@@ -26488,6 +28484,140 @@
         ],
         "title": "QuestionCreate"
       },
+      "QuestionResult": {
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Question Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "correct": {
+            "type": "boolean",
+            "title": "Correct"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question_id",
+          "correct",
+          "explanation"
+        ],
+        "title": "QuestionResult"
+      },
+      "QuickCheckBestRead": {
+        "properties": {
+          "best_right": {
+            "type": "integer",
+            "title": "Best Right"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "best_right",
+          "total"
+        ],
+        "title": "QuickCheckBestRead"
+      },
+      "QuickCheckResultIn": {
+        "properties": {
+          "right": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 0,
+            "title": "Right"
+          },
+          "total": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Total"
+          },
+          "tries": {
+            "type": "integer",
+            "maximum": 1000,
+            "minimum": 1,
+            "title": "Tries",
+            "default": 1
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "right",
+          "total"
+        ],
+        "title": "QuickCheckResultIn",
+        "description": "`tries` is accepted for the client's bookkeeping; only the best score is stored."
+      },
+      "QuizSummary": {
+        "properties": {
+          "activity_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Activity Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "question_count": {
+            "type": "integer",
+            "title": "Question Count"
+          },
+          "pass_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pass Score"
+          },
+          "best_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "activity_id",
+          "title",
+          "question_count",
+          "pass_score",
+          "best_score"
+        ],
+        "title": "QuizSummary"
+      },
       "ReadAllResult": {
         "properties": {
           "marked_read": {
@@ -27106,6 +29236,37 @@
         "additionalProperties": false,
         "type": "object",
         "title": "RoleUpdate"
+      },
+      "SavedItemIn": {
+        "properties": {
+          "item_type": {
+            "$ref": "#/components/schemas/SavedItemType"
+          },
+          "item_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Item Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "item_type",
+          "item_id"
+        ],
+        "title": "SavedItemIn"
+      },
+      "SavedItemType": {
+        "type": "string",
+        "enum": [
+          "idea",
+          "topic_step",
+          "problem_type"
+        ],
+        "title": "SavedItemType"
       },
       "SchoolLeadRead": {
         "properties": {
@@ -27880,6 +30041,115 @@
         "type": "array",
         "maxItems": 2,
         "minItems": 2
+      },
+      "SparkBalanceRead": {
+        "properties": {
+          "earned": {
+            "type": "integer",
+            "title": "Earned",
+            "default": 0
+          },
+          "spent": {
+            "type": "integer",
+            "title": "Spent",
+            "default": 0
+          },
+          "waiting": {
+            "type": "integer",
+            "title": "Waiting",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "SparkBalanceRead"
+      },
+      "SparkEntryRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/SparkReason"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "paid_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "day",
+          "reason",
+          "amount",
+          "paid_on"
+        ],
+        "title": "SparkEntryRead"
+      },
+      "SparkReason": {
+        "type": "string",
+        "enum": [
+          "idea_learnt",
+          "self_mark",
+          "reproved",
+          "mistake_fixed",
+          "today10"
+        ],
+        "title": "SparkReason"
+      },
+      "SparksRead": {
+        "properties": {
+          "balance": {
+            "$ref": "#/components/schemas/SparkBalanceRead"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/SparkEntryRead"
+            },
+            "type": "array",
+            "title": "Entries"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "balance",
+          "entries",
+          "next_cursor"
+        ],
+        "title": "SparksRead"
       },
       "StreamCreate": {
         "properties": {
@@ -28808,6 +31078,34 @@
         "type": "object",
         "title": "SubjectUpdate"
       },
+      "TierMeter": {
+        "properties": {
+          "tier": {
+            "type": "string",
+            "title": "Tier"
+          },
+          "learnt": {
+            "type": "integer",
+            "title": "Learnt"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "missing": {
+            "type": "integer",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tier",
+          "learnt",
+          "total",
+          "missing"
+        ],
+        "title": "TierMeter"
+      },
       "TokensRead": {
         "properties": {
           "access_token": {
@@ -29576,6 +31874,37 @@
           "expires_at"
         ],
         "title": "VersionRead"
+      },
+      "VideoSourceRead": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "captions_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captions Url"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "captions_url",
+          "expires_at"
+        ],
+        "title": "VideoSourceRead"
       },
       "VisibilitySet": {
         "properties": {

@@ -57,6 +57,9 @@ export function ContentScreen({ adding = false }: { adding?: boolean }) {
               </span>
             ) : null}
           </AdminButtonLink>
+          <AdminButtonLink href="/admin/content/demo-sets" tone="quiet" size="sm">
+            {translate("admin.demoSets")}
+          </AdminButtonLink>
           <AdminButtonLink href="/admin/content/new" size="sm">
             <AdminIcon name="plus" className="size-4" />
             {translate("admin.addContent")}

@@ -3,10 +3,10 @@
 import { useMessages } from "@/lib/locale";
 
 import { flattenPages } from "@/lib/pagination";
-import { useDeliveries } from "@/features/webhooks";
+import { ADMIN_SCOPE, useSubmittedRequestCount } from "@/features/change-requests";
 import { useSchoolLeads } from "@/features/school-leads";
+import { useDeliveries } from "@/features/webhooks";
 import type { AdminHref } from "./nav-items";
-import { useSubmittedRequestCount } from "@/features/change-requests";
 
 type Translate = ReturnType<typeof useMessages>["translate"];
 
@@ -20,7 +20,7 @@ export interface NavBadge {
 export function useNavBadges(translate: Translate) {
   const leads = useSchoolLeads(null);
   const failed = useDeliveries("failed", null);
-  const requests = useSubmittedRequestCount();
+  const requests = useSubmittedRequestCount(ADMIN_SCOPE);
   const openLeads = flattenPages(leads.data).filter(
     (lead) => lead.status === "new" || lead.status === "contacted",
   ).length;

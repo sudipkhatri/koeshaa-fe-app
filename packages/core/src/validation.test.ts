@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest";
 
 import { ApiError } from "./errors";
-import { signInSchema } from "./validation";
+import { signInSchema, ulidSchema } from "./validation";
+
+describe("ulid", () => {
+  it("accepts the backend's id format", () => {
+    expect(ulidSchema.safeParse("01J9Z8Y7X6W5V4T3S2R1Q0P9N8").success).toBe(true);
+  });
+
+  it("refuses lowercase, excluded letters and the wrong length", () => {
+    for (const value of ["01j9z8y7x6w5v4t3s2r1q0p9n8", "01J9Z8Y7X6W5V4T3S2R1Q0P9U1", "01J9Z8"]) {
+      expect(ulidSchema.safeParse(value).success).toBe(false);
+    }
+  });
+});
 
 describe("sign-in form", () => {
   it("accepts a phone and an 8-character password", () => {

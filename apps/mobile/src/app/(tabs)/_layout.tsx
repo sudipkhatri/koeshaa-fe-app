@@ -38,6 +38,16 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="play"
+        options={{
+          title: t("tabs.play"),
+          href: isParent ? null : undefined,
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon name="play" color={String(color)} focused={focused} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="search"
         options={{
           title: t("tabs.search"),

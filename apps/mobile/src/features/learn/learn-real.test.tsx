@@ -13,6 +13,7 @@ import {
   tokensBody,
 } from "@/test/api";
 import { renderWithProviders } from "@/test/render";
+import { routerMock } from "@/test/router-mock";
 import { server } from "@/test/server";
 
 import { ContentScreen } from "./ContentScreen";
@@ -198,6 +199,59 @@ describe("real subjects", () => {
       emptyTopics(),
     ]);
     expect(await screen.findByText("Lessons are coming soon")).toBeTruthy();
+  });
+
+  const frameWithExam = http.get(`${API}/api/v1/me/chapters/:chapterId`, () =>
+    HttpResponse.json({
+      success: true,
+      data: {
+        id: CHAPTER,
+        number: 1,
+        name: "Algebra",
+        reviewed: false,
+        locked: false,
+        tabs: ["topics", "exam"],
+        topic_count: 1,
+        topics: [],
+      },
+      meta: {},
+    }),
+  );
+
+  it("opens the Exam tab from the address and switches back to topics", async () => {
+    await renderReal(<ChapterScreen chapterRef="mathematics:0" tab="exam" />, [
+      chaptersNamed("Algebra"),
+      topicsNamed("Pressure"),
+      frameWithExam,
+      http.get(`${API}/api/v1/me/chapters/:chapterId/exam`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            chapter_id: CHAPTER,
+            meter: [],
+            check: null,
+            test: null,
+            best_test_score: null,
+            stamped: false,
+            most_asked: [],
+          },
+          meta: {},
+        }),
+      ),
+    ]);
+    expect(await screen.findByText("What is still missing")).toBeTruthy();
+    expect(screen.queryByText("Pressure")).toBeNull();
+    await fireEvent.press(screen.getByRole("radio", { name: "Topics" }));
+    expect(routerMock.setParams).toHaveBeenCalledWith({ tab: "topics" });
+  });
+
+  it("hides the tabs when the chapter has no exam", async () => {
+    await renderReal(<ChapterScreen chapterRef="mathematics:0" tab="exam" />, [
+      chaptersNamed("Algebra"),
+      topicsNamed("Pressure"),
+    ]);
+    expect(await screen.findByText("Pressure")).toBeTruthy();
+    expect(screen.queryByRole("radio", { name: "Exam" })).toBeNull();
   });
 
   it("does not fall back to a demo subject for an unknown id", async () => {

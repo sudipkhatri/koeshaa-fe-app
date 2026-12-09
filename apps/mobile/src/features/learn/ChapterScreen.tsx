@@ -9,6 +9,7 @@ import {
   LinkButton,
   ListRow,
   Screen,
+  Segmented,
   StateView,
   Text,
   subjectFill,
@@ -20,15 +21,17 @@ import { useLocale } from "@/lib/locale";
 import type { MessageKey } from "@keoshaa/i18n";
 
 import { ReportProblemSheet } from "@/features/feedback/ReportProblemSheet";
-import { chapterRefSchema, routeParam } from "@/features/shared/route-params";
+import { chapterRefSchema, chapterTabSchema, routeParam } from "@/features/shared/route-params";
 
 import { localized } from "./locale";
 import { useSubject } from "./api";
+import { ExamTab } from "./components/ExamTab";
 import { SubjectMissing } from "./components/SubjectMissing";
 import { getTopics } from "./mock";
 import {
   chaptersFromIndex,
   mapTopicCard,
+  useChapterFrame,
   useChapterTopics,
   useHideUpdateNotice,
   useSaveReadingPosition,
@@ -64,8 +67,15 @@ function ReportChapter({ chapterId }: { chapterId: string }) {
   );
 }
 
-export function ChapterScreen({ chapterRef }: { chapterRef: string | string[] | undefined }) {
+export function ChapterScreen({
+  chapterRef,
+  tab,
+}: {
+  chapterRef: string | string[] | undefined;
+  tab?: string | string[] | undefined;
+}) {
   const { t, locale, formatNumber } = useLocale();
+  const requestedTab = routeParam(chapterTabSchema).parse(tab);
   const parsed = routeParam(chapterRefSchema).safeParse(chapterRef);
   const ref = parsed.success ? parsed.data : null;
   const { subject: base, ...state } = useSubject(ref?.subjectId ?? null);
@@ -84,6 +94,9 @@ export function ChapterScreen({ chapterRef }: { chapterRef: string | string[] | 
   const chapter = subject?.chapters[ref?.index ?? -1];
   const chapterId = chapter?.chapterId;
   const topicsQuery = useChapterTopics(chapterId, Boolean(chapterId));
+  const frameQuery = useChapterFrame(chapterId, Boolean(chapterId));
+  const hasExam = frameQuery.data?.tabs.includes("exam") ?? false;
+  const activeTab = hasExam ? requestedTab : "topics";
   const hideNotice = useHideUpdateNotice(chapterId ?? "");
   const savePosition = useSaveReadingPosition(chapterId ?? "");
   const combined = {
@@ -120,7 +133,23 @@ export function ChapterScreen({ chapterRef }: { chapterRef: string | string[] | 
         <StatusBadge status={chapter.locked ? "locked" : "free"} />
       </View>
 
-      {chapter.chapterId ? (
+      {hasExam ? (
+        <View className="mb-4">
+          <Segmented
+            label={t("exam.tabs")}
+            value={activeTab}
+            onChange={(next) => router.setParams({ tab: next })}
+            options={[
+              { value: "topics", label: t("exam.tabTopics") },
+              { value: "exam", label: t("exam.tabExam") },
+            ]}
+          />
+        </View>
+      ) : null}
+
+      {chapter.chapterId && activeTab === "exam" ? (
+        <ExamTab chapterId={chapter.chapterId} />
+      ) : chapter.chapterId ? (
         kind === "loading" || kind === "error" || kind === "offline" ? (
           <StateView kind={kind} onRetry={combined.refetch} />
         ) : (
