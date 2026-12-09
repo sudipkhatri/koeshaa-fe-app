@@ -11,8 +11,6 @@ Every merged change adds a line under **Unreleased** in the right section.
 
 - Admin and school top bars have a **Notifications** panel (unread count, All / Unread, open and mark read, mark all read) and a **Background tasks** panel for work running in this browser (Drive uploads, bulk delete and move, exports) with All / Running / Finished and clear. Server-side jobs need a backend jobs endpoint before they can show here.
 
-- Sign-in shows a **Development code** with a "Use this code" button when the backend sends `dev_code` (only with `AUTH_DEV_SHOW_CODES=true`, never in production). API snapshot refreshed from the local backend branch `DEV-show-auth-codes`, which adds `dev_code` and lacks `/api/v1/documents`; refresh it from backend `dev` before merging.
-
 - Web shows a **Page not found** page with a link home for unknown addresses (in the default language, because it renders outside the language switch; Nepali strings are in the catalogue), and the school portal now has the same error page as the admin console when a screen fails.
 
 - API client snapshot refreshed from the live backend: adds `POST /api/v1/documents` and `GET /api/v1/documents/{document_id}` (generated PDF, XLSX or XML documents). No UI uses them yet; no existing operation changed.
@@ -53,7 +51,7 @@ Every merged change adds a line under **Unreleased** in the right section.
 
 ### Changed
 
-- API snapshot refreshed from the hosted backend (224 → 237 operations, none removed). New, not yet used by the apps: student Home (`GET /me/home`), starred subjects, Revise list, chapter Exercise (read and author) and school student imports (template, upload, review rows, confirm, passwords). Run `api:fetch` with `API_SCHEMA_URL` set on the command; it does not read `.env`.
+- API snapshot refreshed from the hosted backend (224 → 239 operations, none removed). New, not yet used by the apps: student Home (`GET /me/home`), starred subjects, Revise list, chapter Exercise (read and author), school student imports (template, upload, review rows, confirm, passwords) and documents (`POST /documents`, `GET /documents/{id}`). The backend no longer sends `dev_code` on sign-in challenges, so web sign-in drops the "Development code" shortcut. Run `api:fetch` with `API_SCHEMA_URL` set on the command; it does not read `.env`.
 - Selecting rows in any admin table shows a floating action bar with the count, the table's actions, Export selected and clear. Accounts can resume, reset two-step sign-in or sign out everywhere for every selected account (one request each, shown in Background tasks). Curriculum grades and academic years use the same table toolbar and selection.
 - Creating or editing grades, streams, academic years and subjects opens the side panel instead of an inline form, and **Add question** opens a wide side panel over Content (`/admin/content/new` still links to it) instead of a separate page.
 - The admin sidebar expands on hover when it is not pinned, and a pin button keeps it open (remembered in this browser).

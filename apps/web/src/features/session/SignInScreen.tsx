@@ -161,28 +161,6 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
                     uri={challenge.authenticator_uri}
                   />
                 ) : null}
-                {challenge.dev_code ? (
-                  <div
-                    role="note"
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed border-reward bg-reward-tint px-3 py-2 text-sm text-on-reward-tint"
-                  >
-                    <span>
-                      {translate("auth.devCode")}{" "}
-                      <strong className="font-mono tracking-widest">{challenge.dev_code}</strong>
-                    </span>
-                    <button
-                      type="button"
-                      className="cursor-pointer font-semibold underline"
-                      onClick={() =>
-                        codeForm.setValue("code", challenge.dev_code ?? "", {
-                          shouldValidate: true,
-                        })
-                      }
-                    >
-                      {translate("auth.useDevCode")}
-                    </button>
-                  </div>
-                ) : null}
                 <TextField
                   label={translate("admin.codeLabel")}
                   autoComplete="one-time-code"

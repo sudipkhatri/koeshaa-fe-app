@@ -8,8 +8,6 @@ export const neAuth = {
     invalid: "यो फोन, इमेल वा युजरनेम जस्तो देखिएन।",
   },
   auth: {
-    devCode: "विकासका लागि कोड:",
-    useDevCode: "यो कोड प्रयोग गर्नुहोस्",
     logo: "केओशाको लोगो",
     chooseLanguage: "Choose your language",
     chooseLanguageAlt: "भाषा छान्नुहोस्",

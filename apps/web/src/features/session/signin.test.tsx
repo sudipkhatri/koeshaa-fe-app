@@ -108,34 +108,6 @@ describe("staff sign in", () => {
     expect(screen.getByRole("button", { name: "Verify and turn on" })).toBeTruthy();
   });
 
-  it("shows the development code and fills it in", async () => {
-    server.use(
-      http.post(`${API}/api/v1/auth/sign-in`, () =>
-        HttpResponse.json({
-          success: true,
-          data: {
-            challenge: {
-              challenge: "challenge-totp",
-              step: "totp",
-              expires_at: "2026-01-01T00:10:00Z",
-              dev_code: "123456",
-            },
-          },
-        }),
-      ),
-    );
-    renderSignIn();
-    fireEvent.change(screen.getByLabelText("Phone, email or username"), {
-      target: { value: "sudip.khatri@koeshaa.com" },
-    });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "keoshaa123" } });
-    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
-
-    expect((await screen.findByRole("note")).textContent).toContain("123456");
-    fireEvent.click(screen.getByRole("button", { name: "Use this code" }));
-    expect(screen.getByLabelText("Code")).toHaveProperty("value", "123456");
-  });
-
   it("shows recovery codes before opening the console", async () => {
     const signedIn = viSignedIn();
     server.use(
