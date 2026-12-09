@@ -53,6 +53,7 @@ Every merged change adds a line under **Unreleased** in the right section.
 
 ### Changed
 
+- API snapshot refreshed from the hosted backend (224 → 237 operations, none removed). New, not yet used by the apps: student Home (`GET /me/home`), starred subjects, Revise list, chapter Exercise (read and author) and school student imports (template, upload, review rows, confirm, passwords). Run `api:fetch` with `API_SCHEMA_URL` set on the command; it does not read `.env`.
 - Selecting rows in any admin table shows a floating action bar with the count, the table's actions, Export selected and clear. Accounts can resume, reset two-step sign-in or sign out everywhere for every selected account (one request each, shown in Background tasks). Curriculum grades and academic years use the same table toolbar and selection.
 - Creating or editing grades, streams, academic years and subjects opens the side panel instead of an inline form, and **Add question** opens a wide side panel over Content (`/admin/content/new` still links to it) instead of a separate page.
 - The admin sidebar expands on hover when it is not pinned, and a pin button keeps it open (remembered in this browser).
