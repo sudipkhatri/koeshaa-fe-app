@@ -41,7 +41,10 @@ export function DemoSetsScreen() {
   const grade = ordered.find((item) => item.id === gradeId);
 
   return (
-    <AdminPage title={translate("admin.demoSets")} subtitle={translate("admin.demoSetsSubtitle")}>
+    <AdminPage
+      title={translate("admin.demoSets")}
+      description={translate("admin.demoSetsSubtitle")}
+    >
       <Panel className="flex flex-wrap items-end gap-3.5 px-4.5 py-3.5">
         <ChoiceField
           label={translate("admin.demoSetGrade")}

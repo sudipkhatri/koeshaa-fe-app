@@ -45,7 +45,7 @@ export function SchoolChangeRequestsScreen({ organisationId }: { organisationId:
   return (
     <SchoolPage
       title={translate("school.changeRequests")}
-      subtitle={
+      description={
         waitingTotal === undefined
           ? undefined
           : translate("admin.waitingCount", { count: String(waitingTotal) })

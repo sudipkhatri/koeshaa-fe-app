@@ -85,6 +85,11 @@ Every merged change adds a line under **Unreleased** in the right section.
 
 ### Fixed
 
+- Web build on `dev`: the demo sets and school change requests pages pass `description` (not the removed `subtitle`) to the page header.
+- Mobile Home: screen readers announce the loading skeleton as "Loading", and the skeleton test no longer races the demo data.
+- Drive keyboard shortcuts no longer swallow Enter, Backspace and Delete on a focused button, link or menu item (Enter did nothing, and Backspace trashed the selection), and they now work while a file's checkbox has focus.
+- Accounts: "Reset two-step sign-in" and "Sign out everywhere" ask for confirmation (with the number of accounts affected) from both the row menu and the selection bar. "Resume" still runs straight away.
+
 API correctness audit (2 Dec), checked against the backend source:
 
 - **Sign-out (security):** web and mobile sign-out and sign-out-everywhere refresh an expired access token once and retry, so the server revokes the session instead of it staying live. The app always ends signed out, even when the request fails. Closing an account clears this device's session without calling sign-out, since the server has already revoked every session.

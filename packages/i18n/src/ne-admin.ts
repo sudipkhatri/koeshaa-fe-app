@@ -580,6 +580,10 @@ export const neAdmin: Widen<typeof enAdmin> = {
       mfaReset: "दुई-चरण साइन इन रिसेट",
       endSessions: "सबै ठाउँबाट साइन आउट",
     },
+    bulkConfirm: {
+      mfaReset: "असर पर्ने खाता: {count}। प्रत्येकले अर्को पटक साइन इन गर्दा दुई-चरण साइन इन फेरि सेट गर्नुपर्छ।",
+      endSessions: "असर पर्ने खाता: {count}। प्रत्येक खाता सबै उपकरणबाट तुरुन्तै साइन आउट हुन्छ।",
+    },
     toast: {
       done: "{name} सकियो",
       failed: "{name} पूरा भएन",
