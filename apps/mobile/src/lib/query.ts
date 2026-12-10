@@ -47,6 +47,8 @@ export const keys = {
   unreadCount: ["notifications", "unread"] as const,
   notificationPrefs: ["notifications", "preferences"] as const,
   enrollments: ["me", "enrollments"] as const,
+  home: ["me", "home"] as const,
+  starredSubjects: ["me", "starred-subjects"] as const,
   prompts: ["me", "prompts"] as const,
   academicYear: ["catalog", "academic-year"] as const,
   grades: ["catalog", "grade-levels"] as const,

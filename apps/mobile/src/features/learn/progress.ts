@@ -40,10 +40,13 @@ export function summariseChapters(chapters: readonly Chapter[]): {
     else break;
   }
   const current = chapters[doneCount];
-  const total = current?.ideasTotal ?? 0;
-  const learnt = current?.learnt ?? 0;
-  const currentPercent = total > 0 ? Math.round((learnt / total) * 100) : 0;
+  const currentPercent = percentLearnt(current?.learnt ?? 0, current?.ideasTotal ?? 0);
   return { doneCount, currentPercent };
+}
+
+/** Whole-number percent of ideas learnt; 0 when there are no ideas yet. */
+export function percentLearnt(learnt: number, total: number): number {
+  return total > 0 ? Math.round((learnt / total) * 100) : 0;
 }
 
 /** "math:0" style route reference: subject id and zero-based chapter index. */

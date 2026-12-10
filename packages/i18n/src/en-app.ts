@@ -90,6 +90,11 @@ export const enApp = {
     continueSub: "{subject} · Topic {n} of {total}",
     progressLabel: "{n} percent done",
     yourSubjects: "Your subjects",
+    ideasLearnt: "{learnt} of {total} ideas learnt",
+    starSubject: "Star {name}",
+    starFailed: "Could not save the star. Try again.",
+    continueReading: "Continue reading",
+    continueReadingLabel: "Continue reading {chapter}, {subject}",
     parentHomeTitle: "You're signed in as a parent",
     parentHomeBody:
       "A child's classes are not on this phone yet. You can use Me to manage this account.",
