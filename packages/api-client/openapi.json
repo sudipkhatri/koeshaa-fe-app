@@ -2781,6 +2781,245 @@
         ]
       }
     },
+    "/api/v1/me/home": {
+      "get": {
+        "tags": [
+          "home"
+        ],
+        "summary": "My Home: today's set, continue reading, my subjects (ETag, 304 when unchanged)",
+        "operationId": "home_api_v1_me_home_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "if-none-match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-None-Match"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_HomeRead_"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified"
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ENROLLMENT_DRAFT: enrollment not confirmed yet"
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/starred-subjects/{subject_id}": {
+      "put": {
+        "tags": [
+          "home"
+        ],
+        "summary": "Star a subject on Home (safe to repeat; keeps its position)",
+        "operationId": "star_subject_api_v1_me_starred_subjects__subject_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "subject_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Subject Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "SUBJECT_NOT_FOUND: not a subject of my enrollment"
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "home"
+        ],
+        "summary": "Unstar a subject on Home (safe to repeat)",
+        "operationId": "unstar_subject_api_v1_me_starred_subjects__subject_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "subject_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Subject Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/subjects/{subject_id}/chapters": {
       "get": {
         "tags": [
@@ -2896,6 +3135,87 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponse_ChapterFrameRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/chapters/{chapter_id}/exercise": {
+      "get": {
+        "tags": [
+          "learning"
+        ],
+        "summary": "The chapter's book exercise in book order, with model answers",
+        "operationId": "chapter_exercise_api_v1_me_chapters__chapter_id__exercise_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chapter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Chapter Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ExerciseRead_"
                 }
               }
             }
@@ -5031,6 +5351,241 @@
         }
       }
     },
+    "/api/v1/me/revise": {
+      "get": {
+        "tags": [
+          "learning"
+        ],
+        "summary": "Missed, due and saved items with type counts; saved items are paged by cursor",
+        "operationId": "read_revise_api_v1_me_revise_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "subject_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+                  "examples": [
+                    "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subject Id"
+            }
+          },
+          {
+            "name": "chapter_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+                  "examples": [
+                    "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Chapter Id"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ReviseType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          },
+          {
+            "name": "saved_cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Saved Cursor"
+            }
+          },
+          {
+            "name": "saved_limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Saved Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ReviseRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/revise/{item_type}/{item_id}": {
+      "delete": {
+        "tags": [
+          "learning"
+        ],
+        "summary": "Remove an item from Revise; progress does not change (safe to repeat)",
+        "operationId": "remove_revise_item_api_v1_me_revise__item_type___item_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SavedItemType"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/sparks": {
       "get": {
         "tags": [
@@ -6951,6 +7506,163 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponse_list_VersionRead__"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Request a generated document",
+        "operationId": "request_document_api_v1_documents_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_DocumentRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/documents/{document_id}": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Get a document",
+        "operationId": "get_document_api_v1_documents__document_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_DocumentRead_"
                 }
               }
             }
@@ -14586,6 +15298,616 @@
         }
       }
     },
+    "/api/v1/organisations/{organisation_id}/student-imports/template": {
+      "get": {
+        "tags": [
+          "school-student-imports"
+        ],
+        "summary": "The spreadsheet template (CSV or XLSX)",
+        "operationId": "download_template_api_v1_organisations__organisation_id__student_imports_template_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organisation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Organisation Id"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/TemplateFormat",
+              "default": "csv"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisation_id}/student-imports": {
+      "post": {
+        "tags": [
+          "school-student-imports"
+        ],
+        "summary": "Validate an uploaded sheet (Drive file id) and return the report",
+        "operationId": "create_import_api_v1_organisations__organisation_id__student_imports_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organisation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Organisation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ImportRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisation_id}/student-imports/{import_id}": {
+      "get": {
+        "tags": [
+          "school-student-imports"
+        ],
+        "summary": "An import with its report and rows (filter with ?result=, cursor paged)",
+        "operationId": "get_import_api_v1_organisations__organisation_id__student_imports__import_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organisation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Organisation Id"
+            }
+          },
+          {
+            "name": "import_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Import Id"
+            }
+          },
+          {
+            "name": "result",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RowResult"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Result"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ImportDetail_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisation_id}/student-imports/{import_id}/rows/{row_id}": {
+      "patch": {
+        "tags": [
+          "school-student-imports"
+        ],
+        "summary": "Fix a row; every row is re-validated and seat flags recomputed",
+        "operationId": "fix_row_api_v1_organisations__organisation_id__student_imports__import_id__rows__row_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organisation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Organisation Id"
+            }
+          },
+          {
+            "name": "import_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Import Id"
+            }
+          },
+          {
+            "name": "row_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Row Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RowPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ImportDetail_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisation_id}/student-imports/{import_id}/confirm": {
+      "post": {
+        "tags": [
+          "school-student-imports"
+        ],
+        "summary": "Confirm the import; a worker creates the ready rows",
+        "operationId": "confirm_import_api_v1_organisations__organisation_id__student_imports__import_id__confirm_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organisation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Organisation Id"
+            }
+          },
+          {
+            "name": "import_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Import Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ImportConfirmed_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisation_id}/student-imports/{import_id}/passwords": {
+      "get": {
+        "tags": [
+          "school-student-imports"
+        ],
+        "summary": "One-time CSV of the temporary passwords (410 after the first download)",
+        "operationId": "download_passwords_api_v1_organisations__organisation_id__student_imports__import_id__passwords_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organisation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Organisation Id"
+            }
+          },
+          {
+            "name": "import_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Import Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/users/duplicates": {
       "get": {
         "tags": [
@@ -18070,6 +19392,97 @@
         ]
       }
     },
+    "/api/v1/content/chapters/{chapter_id}/exercise": {
+      "post": {
+        "tags": [
+          "content"
+        ],
+        "summary": "Replace a chapter's book exercise (EXER-O1, EXER-O2)",
+        "operationId": "import_exercise_api_v1_content_chapters__chapter_id__exercise_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "chapter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Chapter Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExerciseImport"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ExerciseImportRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/content/demo-sets/{grade_level_id}": {
       "put": {
         "tags": [
@@ -19661,6 +21074,27 @@
         ],
         "title": "ApiResponse[DirectGrantRead]"
       },
+      "ApiResponse_DocumentRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/DocumentRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[DocumentRead]"
+      },
       "ApiResponse_DownloadRead_": {
         "properties": {
           "success": {
@@ -19808,6 +21242,48 @@
         ],
         "title": "ApiResponse[ExamRead]"
       },
+      "ApiResponse_ExerciseImportRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/ExerciseImportRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[ExerciseImportRead]"
+      },
+      "ApiResponse_ExerciseRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/ExerciseRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[ExerciseRead]"
+      },
       "ApiResponse_FeedbackRead_": {
         "properties": {
           "success": {
@@ -19934,6 +21410,27 @@
         ],
         "title": "ApiResponse[GuardianshipRead]"
       },
+      "ApiResponse_HomeRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/HomeRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[HomeRead]"
+      },
       "ApiResponse_IdentifierRead_": {
         "properties": {
           "success": {
@@ -19975,6 +21472,69 @@
           "data"
         ],
         "title": "ApiResponse[ImpersonationRead]"
+      },
+      "ApiResponse_ImportConfirmed_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/ImportConfirmed"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[ImportConfirmed]"
+      },
+      "ApiResponse_ImportDetail_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/ImportDetail"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[ImportDetail]"
+      },
+      "ApiResponse_ImportRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/ImportRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[ImportRead]"
       },
       "ApiResponse_MeRead_": {
         "properties": {
@@ -20332,6 +21892,27 @@
           "data"
         ],
         "title": "ApiResponse[ReviewRead]"
+      },
+      "ApiResponse_ReviseRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/ReviseRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[ReviseRead]"
       },
       "ApiResponse_RoleRead_": {
         "properties": {
@@ -22100,6 +23681,15 @@
         ],
         "title": "AvailabilitySet"
       },
+      "AvailabilityStatus": {
+        "type": "string",
+        "enum": [
+          "available",
+          "partial",
+          "coming_soon"
+        ],
+        "title": "AvailabilityStatus"
+      },
       "CandidateIdea": {
         "properties": {
           "idea_id": {
@@ -22499,18 +24089,6 @@
               }
             ],
             "title": "Authenticator Secret"
-          },
-          "dev_code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Dev Code",
-            "description": "Development only (AUTH_DEV_SHOW_CODES): the authenticator code to enter"
           }
         },
         "type": "object",
@@ -23652,6 +25230,46 @@
         ],
         "title": "ContactRead"
       },
+      "ContinueReading": {
+        "properties": {
+          "subject_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Subject Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "chapter_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Chapter Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "topic_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Topic Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "step_slug": {
+            "type": "string",
+            "title": "Step Slug"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject_id",
+          "chapter_id",
+          "topic_id",
+          "step_slug"
+        ],
+        "title": "ContinueReading"
+      },
       "ContractCreate": {
         "properties": {
           "academic_year_id": {
@@ -24149,6 +25767,29 @@
           "next_position"
         ],
         "title": "DailySetRead"
+      },
+      "DailySetSummary": {
+        "properties": {
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "answered": {
+            "type": "integer",
+            "title": "Answered"
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done"
+          }
+        },
+        "type": "object",
+        "required": [
+          "size",
+          "answered",
+          "done"
+        ],
+        "title": "DailySetSummary"
       },
       "DecisionIn": {
         "properties": {
@@ -24671,6 +26312,112 @@
           "later"
         ],
         "title": "DismissReason"
+      },
+      "DocumentCreate": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Kind",
+            "description": "A registered document kind"
+          },
+          "params": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Params",
+            "description": "Kind-specific parameters, validated by the kind (at most 8 KB as JSON)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "DocumentCreate"
+      },
+      "DocumentRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "format": {
+            "type": "string",
+            "title": "Format",
+            "description": "pdf, xlsx or xml"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "queued, ready or failed"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+                "examples": [
+                  "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id",
+            "description": "Drive file id once ready"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code",
+            "description": "Why rendering failed, when failed"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "format",
+          "status",
+          "file_id",
+          "error_code",
+          "created_at",
+          "completed_at"
+        ],
+        "title": "DocumentRead"
       },
       "DownloadRead": {
         "properties": {
@@ -25286,6 +27033,148 @@
           "most_asked"
         ],
         "title": "ExamRead"
+      },
+      "ExerciseImport": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExerciseItemIn"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "ExerciseImport"
+      },
+      "ExerciseImportRead": {
+        "properties": {
+          "chapter_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Chapter Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "item_count": {
+            "type": "integer",
+            "title": "Item Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chapter_id",
+          "item_count"
+        ],
+        "title": "ExerciseImportRead"
+      },
+      "ExerciseItemIn": {
+        "properties": {
+          "book_number": {
+            "type": "string",
+            "maxLength": 24,
+            "minLength": 1,
+            "title": "Book Number"
+          },
+          "position": {
+            "type": "integer",
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Position"
+          },
+          "question_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Question Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "model_answer": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Model Answer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "book_number",
+          "position",
+          "question_id",
+          "model_answer"
+        ],
+        "title": "ExerciseItemIn"
+      },
+      "ExerciseItemRead": {
+        "properties": {
+          "book_number": {
+            "type": "string",
+            "title": "Book Number"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "question_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Question Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "stem": {
+            "type": "string",
+            "title": "Stem"
+          },
+          "model_answer": {
+            "type": "string",
+            "title": "Model Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "book_number",
+          "position",
+          "question_id",
+          "stem",
+          "model_answer"
+        ],
+        "title": "ExerciseItemRead"
+      },
+      "ExerciseRead": {
+        "properties": {
+          "chapter_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Chapter Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExerciseItemRead"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chapter_id",
+          "items"
+        ],
+        "title": "ExerciseRead"
       },
       "ExtraIn": {
         "properties": {
@@ -26058,6 +27947,117 @@
         ],
         "title": "GuardianshipState"
       },
+      "HomeRead": {
+        "properties": {
+          "daily_set": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DailySetSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Absent until today's set is stored"
+          },
+          "continue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContinueReading"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Absent when there is no reading position in an enrolled subject"
+          },
+          "subjects": {
+            "items": {
+              "$ref": "#/components/schemas/HomeSubject"
+            },
+            "type": "array",
+            "title": "Subjects"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subjects"
+        ],
+        "title": "HomeRead",
+        "description": "Only parts that exist are present; the client hides absent ones (HOME-5.0)."
+      },
+      "HomeSubject": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PoolItemKind"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/AvailabilityStatus"
+          },
+          "starred": {
+            "type": "boolean",
+            "title": "Starred"
+          },
+          "star_position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Star Position",
+            "description": "Order in 'Your subjects'; absent when unstarred"
+          },
+          "ideas_total": {
+            "type": "integer",
+            "title": "Ideas Total"
+          },
+          "learnt_by_tier": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TierProgress"
+            },
+            "type": "object",
+            "title": "Learnt By Tier",
+            "description": "Per idea tier present in the subject: learnt and total"
+          },
+          "due_today": {
+            "type": "integer",
+            "title": "Due Today"
+          },
+          "chapter_count": {
+            "type": "integer",
+            "title": "Chapter Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "availability",
+          "starred",
+          "star_position",
+          "ideas_total",
+          "learnt_by_tier",
+          "due_today",
+          "chapter_count"
+        ],
+        "title": "HomeSubject"
+      },
       "IdentifierAddIn": {
         "properties": {
           "identifier": {
@@ -26248,6 +28248,182 @@
           "user_id"
         ],
         "title": "ImpersonationRead"
+      },
+      "ImportConfirmed": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ImportStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "ImportConfirmed"
+      },
+      "ImportCreate": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "File Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id"
+        ],
+        "title": "ImportCreate"
+      },
+      "ImportDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ImportStatus"
+          },
+          "report": {
+            "$ref": "#/components/schemas/ImportReport"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RowRead"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "report",
+          "created_at",
+          "confirmed_at",
+          "rows"
+        ],
+        "title": "ImportDetail"
+      },
+      "ImportRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ImportStatus"
+          },
+          "report": {
+            "$ref": "#/components/schemas/ImportReport"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "report",
+          "created_at",
+          "confirmed_at"
+        ],
+        "title": "ImportRead"
+      },
+      "ImportReport": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts"
+          },
+          "free_seats": {
+            "type": "integer",
+            "title": "Free Seats"
+          },
+          "finished": {
+            "type": "boolean",
+            "title": "Finished",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "counts",
+          "free_seats"
+        ],
+        "title": "ImportReport"
+      },
+      "ImportStatus": {
+        "type": "string",
+        "enum": [
+          "uploaded",
+          "validated",
+          "confirmed",
+          "discarded"
+        ],
+        "title": "ImportStatus"
       },
       "KindPreferences": {
         "properties": {
@@ -27832,6 +30008,14 @@
         ],
         "title": "PoolItem"
       },
+      "PoolItemKind": {
+        "type": "string",
+        "enum": [
+          "compulsory",
+          "optional"
+        ],
+        "title": "PoolItemKind"
+      },
       "PoolItemRead": {
         "properties": {
           "subject_id": {
@@ -29084,6 +31268,180 @@
         ],
         "title": "ReviewRead"
       },
+      "ReviseItemRead": {
+        "properties": {
+          "item_type": {
+            "$ref": "#/components/schemas/SavedItemType"
+          },
+          "item_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Item Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/ReviseType"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "subject_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+                "examples": [
+                  "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Id"
+          },
+          "chapter_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+                "examples": [
+                  "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapter Id"
+          },
+          "mistake_stage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mistake Stage"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "saved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saved At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_type",
+          "item_id",
+          "type",
+          "title",
+          "subject_id",
+          "chapter_id"
+        ],
+        "title": "ReviseItemRead"
+      },
+      "ReviseRead": {
+        "properties": {
+          "missed": {
+            "items": {
+              "$ref": "#/components/schemas/ReviseItemRead"
+            },
+            "type": "array",
+            "title": "Missed"
+          },
+          "due": {
+            "items": {
+              "$ref": "#/components/schemas/ReviseItemRead"
+            },
+            "type": "array",
+            "title": "Due"
+          },
+          "saved": {
+            "items": {
+              "$ref": "#/components/schemas/ReviseItemRead"
+            },
+            "type": "array",
+            "title": "Saved"
+          },
+          "missed_truncated": {
+            "type": "boolean",
+            "title": "Missed Truncated"
+          },
+          "due_truncated": {
+            "type": "boolean",
+            "title": "Due Truncated"
+          },
+          "saved_next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saved Next Cursor"
+          },
+          "counts_by_type": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/ReviseType"
+            },
+            "type": "object",
+            "title": "Counts By Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "missed",
+          "due",
+          "saved",
+          "missed_truncated",
+          "due_truncated",
+          "saved_next_cursor",
+          "counts_by_type"
+        ],
+        "title": "ReviseRead"
+      },
+      "ReviseType": {
+        "type": "string",
+        "enum": [
+          "theory",
+          "numerical",
+          "objective",
+          "topic_step",
+          "problem_type"
+        ],
+        "title": "ReviseType",
+        "description": "Type chips (REV-O1). An idea is numerical or theory when it has such a question."
+      },
       "RoleAssign": {
         "properties": {
           "role_id": {
@@ -29236,6 +31594,101 @@
         "additionalProperties": false,
         "type": "object",
         "title": "RoleUpdate"
+      },
+      "RowPatch": {
+        "properties": {
+          "data": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "maxProperties": 6,
+            "minProperties": 1,
+            "title": "Data"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "RowPatch",
+        "description": "Only the fields sent change."
+      },
+      "RowRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "row_no": {
+            "type": "integer",
+            "title": "Row No"
+          },
+          "result": {
+            "$ref": "#/components/schemas/RowResult"
+          },
+          "data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Data"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+                "examples": [
+                  "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "row_no",
+          "result",
+          "data",
+          "errors",
+          "user_id"
+        ],
+        "title": "RowRead"
+      },
+      "RowResult": {
+        "type": "string",
+        "enum": [
+          "ready",
+          "duplicate",
+          "missing",
+          "invalid_class",
+          "no_seat",
+          "possible_existing",
+          "created",
+          "failed"
+        ],
+        "title": "RowResult"
       },
       "SavedItemIn": {
         "properties": {
@@ -31078,6 +33531,14 @@
         "type": "object",
         "title": "SubjectUpdate"
       },
+      "TemplateFormat": {
+        "type": "string",
+        "enum": [
+          "csv",
+          "xlsx"
+        ],
+        "title": "TemplateFormat"
+      },
       "TierMeter": {
         "properties": {
           "tier": {
@@ -31105,6 +33566,24 @@
           "missing"
         ],
         "title": "TierMeter"
+      },
+      "TierProgress": {
+        "properties": {
+          "learnt": {
+            "type": "integer",
+            "title": "Learnt"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "learnt",
+          "total"
+        ],
+        "title": "TierProgress"
       },
       "TokensRead": {
         "properties": {
