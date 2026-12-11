@@ -20,9 +20,10 @@ export function SchoolCards() {
   const mine = useMySchools();
   if (mine.error instanceof ApiError && mine.error.status === 403) return null;
   const schools = mine.data ?? [];
+  if (mine.isPending || (!mine.error && schools.length === 0)) return null;
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-body font-semibold">{translate("admin.yourSchools")}</h2>
+      <h2 className="text-section font-bold">{translate("admin.yourSchools")}</h2>
       <QueryGate
         query={mine}
         isEmpty={schools.length === 0}
@@ -34,7 +35,7 @@ export function SchoolCards() {
             <li key={school.organisation_id} className="min-w-0">
               <Link
                 href={`/admin/organisations/${school.organisation_id}`}
-                className="flex h-full flex-col gap-2.5 rounded-xl border border-admin-border bg-admin-surface px-4.5 py-4 text-admin-ink hover:border-admin-dashed"
+                className="flex h-full flex-col gap-2.5 rounded-2xl bg-admin-surface shadow-soft px-4.5 py-4 text-admin-ink hover:border-admin-dashed"
               >
                 <span className="flex items-center gap-2.5">
                   <span

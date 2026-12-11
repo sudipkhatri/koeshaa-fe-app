@@ -12,7 +12,7 @@ export function RecoveryCodes({
 }) {
   const { translate } = useMessages();
   return (
-    <section className="flex w-full max-w-md flex-col gap-4 rounded-2xl border border-line bg-canvas p-5 shadow-card sm:p-6">
+    <section className="flex w-full max-w-md flex-col gap-4 rounded-2xl border border-line bg-canvas p-5 shadow-menu sm:p-6">
       <div className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold">{translate("auth.backupTitle")}</h2>
         <p className="text-sm text-ink-soft">{translate("auth.backupOnce")}</p>

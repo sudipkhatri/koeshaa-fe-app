@@ -36,7 +36,7 @@ export function ReviewBox({
   return (
     <section className="overflow-hidden rounded-xl border border-reward bg-admin-surface">
       <div className="bg-reward-tint px-5 py-4">
-        <h2 className="text-body font-semibold">{translate("admin.alreadyReviewed")}</h2>
+        <h2 className="text-section font-bold">{translate("admin.alreadyReviewed")}</h2>
         <p className="mt-1.5 text-caption text-on-reward-tint">
           {translate("admin.alreadyReviewedBody")}
         </p>
@@ -91,7 +91,7 @@ export function WhatSavingDoes({
       ? translate("admin.addTheQuestion")
       : translate("admin.addToVersion", { version: versionText });
   return (
-    <section className="rounded-xl border border-admin-border bg-admin-surface px-5 py-4">
+    <section className="rounded-2xl bg-admin-surface shadow-soft px-5 py-4">
       <h2 className="mb-2.5 text-body font-semibold">{translate("admin.whatSavingDoes")}</h2>
       <ol className="flex list-decimal flex-col gap-2 pl-4.5 text-caption">
         <li>{translate("admin.saveStepCreate")}</li>

@@ -25,7 +25,7 @@ export function AdminTextInput({
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={note ? noteId : undefined}
-        className={`min-h-12 rounded-square border bg-admin-surface px-3 text-admin-ink placeholder:text-admin-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-admin-subtle ${strong ? "text-body font-semibold tabular-nums md:min-h-11" : "md:min-h-10"} ${error ? "border-admin-danger" : "border-admin-border"}`}
+        className={`min-h-12 rounded-square border bg-admin-subtle px-3.5 text-small text-admin-ink placeholder:text-admin-faint focus:bg-admin-surface focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${strong ? "text-body font-semibold tabular-nums md:min-h-11" : "md:min-h-11"} ${error ? "border-admin-danger" : "border-admin-border"}`}
         {...props}
       />
       {note ? (
@@ -39,10 +39,7 @@ export function AdminTextInput({
 
 export function FieldLabel({ htmlFor, children }: { htmlFor: string; children: ReactNode }) {
   return (
-    <label
-      htmlFor={htmlFor}
-      className="text-micro font-semibold tracking-widest text-admin-soft uppercase"
-    >
+    <label htmlFor={htmlFor} className="text-caption font-semibold text-admin-ink">
       {children}
     </label>
   );

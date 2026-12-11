@@ -1,5 +1,7 @@
 "use client";
 
+import { Avatar } from "@/components/admin/Avatar";
+
 import { usePageView } from "@/lib/page-views";
 
 import type { components } from "@keoshaa/api-client";
@@ -15,7 +17,6 @@ import { AccountSupport } from "./AccountSupport";
 import { useAdminUser } from "./account-detail-api";
 import { ApiTag } from "@/components/admin/ApiNote";
 import { AdminPage } from "@/components/admin/AdminPage";
-import { initials } from "@/lib/format";
 import { QueryGate } from "@/components/admin/QueryGate";
 import { StatusPill, type PillTone } from "@/components/ui/StatusPill";
 
@@ -46,16 +47,7 @@ export function AccountScreen({ userId }: { userId: string }) {
       icon="accounts"
       title={account?.name ?? translate("admin.account")}
       back={back}
-      leading={
-        account ? (
-          <span
-            aria-hidden
-            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-tint text-caption font-semibold text-admin-on-tint"
-          >
-            {initials(account.name)}
-          </span>
-        ) : null
-      }
+      leading={account ? <Avatar name={account.name} size="lg" /> : null}
       description={
         account ? (
           <span className="inline-flex flex-wrap items-center gap-1.5">

@@ -31,12 +31,6 @@ function user(id: string, name: string, extra: Record<string, unknown> = {}) {
   };
 }
 
-function choose(label: string, option: string) {
-  const select = screen.getByLabelText(label) as HTMLSelectElement;
-  const value = within(select).getByRole("option", { name: option }).getAttribute("value") ?? "";
-  fireEvent.change(select, { target: { value } });
-}
-
 function mockLists() {
   server.use(
     http.get(DUPLICATES, () => page([])),
@@ -73,7 +67,7 @@ describe("admin accounts", () => {
     expect(screen.getByRole("link", { name: /Duplicates/ }).textContent).toContain("1+");
   });
 
-  it("searches by an exact phone and a name prefix", async () => {
+  it("searches as you type: a phone exactly, other text by name", async () => {
     const seen: string[] = [];
     server.use(
       http.get(DUPLICATES, () => page([])),
@@ -92,40 +86,27 @@ describe("admin accounts", () => {
     );
     renderAdmin(<AccountsScreen />);
     expect(await screen.findByRole("link", { name: "Sita Shrestha" })).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Phone number"), {
-      target: { value: "9800000002" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    const search = screen.getByLabelText("Search by name, phone or email");
+    fireEvent.change(search, { target: { value: "9800000002" } });
     await waitFor(() => expect(seen.at(-1)).toBe("phone|+9779800000002||"));
-    choose("Find by", "Name");
-    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Sita" } });
-    choose("Account kind", "Staff");
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
-    await waitFor(() => expect(seen.at(-1)).toBe("||Sita|staff"));
-  });
-
-  it("keeps a phone that is not a Nepal mobile", async () => {
-    mockLists();
-    renderAdmin(<AccountsScreen />);
-    expect(await screen.findByRole("link", { name: "Sita Shrestha" })).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Phone number"), { target: { value: "123" } });
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
-    expect(await screen.findByText("Enter a Nepal mobile number.")).toBeTruthy();
-    expect(screen.getByLabelText("Phone number")).toHaveProperty("value", "123");
+    fireEvent.change(search, { target: { value: "Sita" } });
+    await waitFor(() => expect(seen.at(-1)).toBe("||Sita|"));
+    fireEvent.click(screen.getByRole("button", { name: "Filter Kind" }));
+    const kind = screen.getByRole("dialog", { name: "Filter Kind" });
+    fireEvent.click(within(kind).getByRole("checkbox", { name: "Staff" }));
+    expect(screen.queryByRole("link", { name: "Sita Shrestha" })).toBeNull();
+    fireEvent.click(within(kind).getByRole("checkbox", { name: "Staff" }));
     expect(screen.getByRole("link", { name: "Sita Shrestha" })).toBeTruthy();
   });
 
-  it("keeps the search row top-aligned when an email is invalid", async () => {
+  it("treats text that is not a phone or email as a name", async () => {
     mockLists();
     renderAdmin(<AccountsScreen />);
     expect(await screen.findByRole("link", { name: "Sita Shrestha" })).toBeTruthy();
-    choose("Find by", "Email");
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "not-an-email" } });
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
-    expect(await screen.findByText("Enter an email address.")).toBeTruthy();
-    const form = screen.getByLabelText("Email").closest("form");
-    expect(form?.className).toContain("items-start");
-    expect(screen.getByLabelText("Email")).toHaveProperty("value", "not-an-email");
+    const search = screen.getByLabelText("Search by name, phone or email");
+    fireEvent.change(search, { target: { value: "123" } });
+    expect(search).toHaveProperty("value", "123");
+    expect(screen.queryByRole("button", { name: "Search" })).toBeNull();
   });
 
   it("sorts the current page by name", async () => {

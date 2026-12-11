@@ -73,7 +73,7 @@ export function SchoolPickerScreen() {
               <li key={school.organisation_id}>
                 <Link
                   href={`/school/${school.organisation_id}`}
-                  className="flex flex-col gap-1 rounded-xl border border-admin-border bg-admin-surface px-4.5 py-4 hover:border-admin-dashed"
+                  className="flex flex-col gap-1 rounded-2xl bg-admin-surface shadow-soft px-4.5 py-4 hover:border-admin-dashed"
                 >
                   <span className="font-semibold">{school.name}</span>
                   <span className="text-caption text-admin-soft">

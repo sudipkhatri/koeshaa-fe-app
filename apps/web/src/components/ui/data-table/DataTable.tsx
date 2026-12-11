@@ -9,13 +9,14 @@ import {
 } from "@tanstack/react-table";
 import { createContext, useContext, type ReactNode } from "react";
 
+import { ColumnFilter } from "./ColumnFilter";
 import { DataTableShell } from "./DataTableShell";
 import { SortIcon } from "./SortIcon";
 import type { DataTableFeatures } from "./table-features";
 import type { TableMinWidth } from "./types";
 
 const headClass =
-  "border-r border-b border-admin-border text-caption font-medium whitespace-nowrap text-admin-soft last:border-r-0";
+  "border-b border-admin-rule bg-admin-subtle text-micro font-semibold whitespace-nowrap text-admin-soft";
 
 const Roomy = createContext(false);
 
@@ -48,25 +49,37 @@ function HeaderCell<TData extends RowData>({
     </span>
   );
 
+  const canFilter =
+    header.column.getCanFilter() &&
+    header.column.columnDef.meta?.filter !== false &&
+    !header.isPlaceholder;
+  const title =
+    typeof header.column.columnDef.header === "string"
+      ? header.column.columnDef.header
+      : header.column.id;
+
   return (
     <th
       scope="col"
       aria-sort={sort}
       className={`${headClass} ${canSort ? "p-0" : `${pad} py-2`} ${align}`}
     >
-      {canSort ? (
-        <button
-          type="button"
-          onClick={header.column.getToggleSortingHandler()}
-          className={`flex min-h-11 w-full cursor-pointer items-center gap-1.5 ${pad} py-2 hover:text-admin-ink motion-safe:transition-colors motion-safe:duration-150 md:min-h-0 ${
-            align === "text-right" ? "justify-end" : "justify-start"
-          }`}
-        >
-          {label}
-        </button>
-      ) : (
-        label
-      )}
+      <div className={`flex items-center ${canFilter ? "pr-1.5" : ""}`}>
+        {canSort ? (
+          <button
+            type="button"
+            onClick={header.column.getToggleSortingHandler()}
+            className={`flex min-h-11 grow cursor-pointer items-center gap-1.5 ${pad} py-2 hover:text-admin-ink motion-safe:transition-colors motion-safe:duration-150 md:min-h-0 ${
+              align === "text-right" ? "justify-end" : "justify-start"
+            }`}
+          >
+            {label}
+          </button>
+        ) : (
+          <span className={canSort ? "" : "grow"}>{label}</span>
+        )}
+        {canFilter ? <ColumnFilter column={header.column} label={title} /> : null}
+      </div>
     </th>
   );
 }
@@ -83,7 +96,7 @@ function BodyCell({
   const pad = usePad();
   return (
     <td
-      className={`border-r border-admin-rule ${pad} py-2 whitespace-nowrap last:border-r-0 ${align === "right" ? "text-right tabular-nums" : ""} ${muted ? "text-admin-soft" : ""}`}
+      className={`${pad} py-3 whitespace-nowrap ${align === "right" ? "text-right tabular-nums" : ""} ${muted ? "text-admin-soft" : ""}`}
     >
       {children}
     </td>
@@ -93,6 +106,7 @@ function BodyCell({
 export function DataTable<TData extends RowData>({
   table,
   footer,
+  toolbar,
   minWidth,
   bare,
   roomy = false,
@@ -103,6 +117,8 @@ export function DataTable<TData extends RowData>({
 }: {
   table: ReactTable<DataTableFeatures, TData>;
   footer?: ReactNode;
+  /** Rendered inside the card, above the table. */
+  toolbar?: ReactNode;
   minWidth?: TableMinWidth;
   bare?: boolean;
   /** Wider horizontal cell padding (nested panels inside bordered sections). */
@@ -121,8 +137,14 @@ export function DataTable<TData extends RowData>({
 
   return (
     <Roomy.Provider value={roomy}>
-      <DataTableShell footer={footer} minWidth={minWidth} bare={bare} fetching={fetching}>
-        <thead className="bg-admin-subtle">
+      <DataTableShell
+        toolbar={toolbar}
+        footer={footer}
+        minWidth={minWidth}
+        bare={bare}
+        fetching={fetching}
+      >
+        <thead>
           {table.getHeaderGroups().map((group) => (
             <tr key={group.id}>
               {group.headers.map((header) => (

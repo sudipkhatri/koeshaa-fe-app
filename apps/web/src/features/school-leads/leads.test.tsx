@@ -22,7 +22,7 @@ describe("admin school leads", () => {
     expect(await screen.findByRole("heading", { name: "No school leads" })).toBeTruthy();
     const status = screen.getByLabelText("Status");
     expect(status.closest(".sm\\:w-50")).toBeTruthy();
-    expect(screen.getByText(/search, assignee names and sorting/)).toBeTruthy();
+    expect(screen.queryByText(/search, assignee names and sorting/)).toBeNull();
     expect(status.className).toContain("pr-3");
     fireEvent.click(status);
     expect(screen.getByRole("listbox")).toBeTruthy();

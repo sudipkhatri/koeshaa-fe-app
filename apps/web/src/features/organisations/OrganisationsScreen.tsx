@@ -7,21 +7,19 @@ import { useTable, type SortingState, type Updater } from "@tanstack/react-table
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
-import { ChoiceField } from "@/components/ui/ChoiceField";
 import {
   DataTable,
   TablePager,
   dataTableFeatures,
   DataTableToolbar,
   SelectionBar,
+  TableCard,
 } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 import { SEARCH_DEBOUNCE_MS } from "@/lib/create-cursor-list-store";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 
 import { AdminButton } from "@/components/admin/AdminButton";
-import { AdminTextInput } from "@/components/admin/AdminTextInput";
-import { ApiNote } from "@/components/admin/ApiNote";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { CreateSchoolPanel, ORGANISATION_KINDS } from "./CreateSchoolPanel";
 import { organisationsColumns, type OrganisationRow } from "./organisations-columns";
@@ -131,73 +129,59 @@ function AllOrganisations() {
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-body font-semibold">{translate("admin.allOrganisations")}</h2>
-      <form
-        className="flex flex-wrap items-end gap-3"
-        onSubmit={(event) => {
-          event.preventDefault();
-          applySearch();
-        }}
-      >
-        <AdminTextInput
-          className="grow basis-65"
-          type="search"
-          maxLength={100}
-          label={translate("admin.searchSchools")}
-          placeholder={translate("admin.searchSchoolsExample")}
-          value={searchDraft}
-          onChange={(event) => setSearchDraft(event.target.value)}
-        />
-        <div className="w-full sm:w-50">
-          <ChoiceField
-            label={translate("admin.kind")}
-            value={kind}
-            onChange={(event) => setKind(event.target.value as OrganisationKind | "")}
-          >
-            {ORGANISATION_KINDS.map((item) => (
-              <option key={item} value={item}>
-                {translate(`admin.organisationKind.${item}`)}
-              </option>
-            ))}
-            <option value="">{translate("admin.allKinds")}</option>
-          </ChoiceField>
-        </div>
-        <AdminButton type="submit" size="lg">
-          {translate("admin.search")}
-        </AdminButton>
-      </form>
-      <ApiNote what={translate("admin.schoolsSortWhat")} />
-      <DataTableToolbar
-        table={table}
-        exportName="schools.csv"
-        onRefresh={() =>
-          void queryClient.invalidateQueries({ queryKey: ["admin", "organisations"] })
-        }
-      />
       <SelectionBar table={table} exportName="schools.csv" />
-      <QueryGate
-        query={page}
-        isEmpty={organisations.length === 0 && cursors.length === 1}
-        emptyTitle="admin.emptyOrganisations"
-        emptyMessage="admin.emptyOrganisationsBody"
-      >
-        <DataTable
+
+      <TableCard>
+        <DataTableToolbar
           table={table}
-          fetching={page.isFetching && !page.isLoading}
-          footer={
-            <TablePager
-              shown={organisations.length}
-              pageSize={pageSize}
-              onPageSize={setPageSize}
-              hasPrevious={cursors.length > 1}
-              hasNext={nextCursor !== null}
-              pending={page.isFetching}
-              onPrevious={popCursor}
-              onNext={() => pushCursor(nextCursor)}
-            />
+          search={searchDraft}
+          onSearch={setSearchDraft}
+          searchLabel={translate("admin.searchSchools")}
+          filters={
+            <select
+              aria-label={translate("admin.kind")}
+              value={kind}
+              onChange={(event) => setKind(event.target.value as OrganisationKind | "")}
+              className="min-h-10 cursor-pointer rounded-square border border-admin-border bg-admin-subtle px-3 text-caption text-admin-ink focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <option value="">{translate("admin.allKinds")}</option>
+              {ORGANISATION_KINDS.map((item) => (
+                <option key={item} value={item}>
+                  {translate(`admin.organisationKind.${item}`)}
+                </option>
+              ))}
+            </select>
+          }
+          exportName="schools.csv"
+          onRefresh={() =>
+            void queryClient.invalidateQueries({ queryKey: ["admin", "organisations"] })
           }
         />
-      </QueryGate>
+
+        <QueryGate
+          query={page}
+          isEmpty={organisations.length === 0 && cursors.length === 1}
+          emptyTitle="admin.emptyOrganisations"
+          emptyMessage="admin.emptyOrganisationsBody"
+        >
+          <DataTable
+            table={table}
+            fetching={page.isFetching && !page.isLoading}
+            footer={
+              <TablePager
+                shown={organisations.length}
+                pageSize={pageSize}
+                onPageSize={setPageSize}
+                hasPrevious={cursors.length > 1}
+                hasNext={nextCursor !== null}
+                pending={page.isFetching}
+                onPrevious={popCursor}
+                onNext={() => pushCursor(nextCursor)}
+              />
+            }
+          />
+        </QueryGate>
+      </TableCard>
     </section>
   );
 }

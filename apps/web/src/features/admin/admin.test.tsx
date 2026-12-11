@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { setAccessToken } from "@/lib/session";
 import { API, server } from "@/test/server";
@@ -13,6 +13,12 @@ import { SettingsScreen } from "@/features/settings";
 import { SitePageScreen } from "@/features/site-pages";
 
 import { LEAD_ID, page, renderAdmin } from "@/test/admin-test-utils";
+
+const replace = vi.fn();
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace, push: vi.fn() }),
+  usePathname: () => "/admin",
+}));
 
 describe("admin session", () => {
   it("shows sign-in when the session check has no connection", async () => {
@@ -104,7 +110,6 @@ describe("admin session", () => {
     expect(screen.getByRole("link", { name: "Change requests" })).toBeTruthy();
     expect(await screen.findByText("9")).toBeTruthy();
     expect(await screen.findByText("Super admin")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Unpin the menu" }));
     fireEvent.mouseLeave(nav);
     expect(screen.getByRole("button", { name: "Pin the menu open" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Overview" }).getAttribute("title")).toBe("Overview");
@@ -118,7 +123,9 @@ describe("admin session", () => {
     fireEvent.click(screen.getByRole("button", { name: /Account options/ }));
     expect(await screen.findByRole("menuitem", { name: "Sign out of all devices" })).toBeTruthy();
     fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out" }));
-    expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeTruthy();
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith(expect.stringMatching(/^\/login\?next=/)),
+    );
   });
 
   it("signs out of every device from the account menu", async () => {
@@ -190,7 +197,9 @@ describe("admin session", () => {
     );
     fireEvent.click(await screen.findByRole("button", { name: /Account options/ }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out of all devices" }));
-    expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeTruthy();
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith(expect.stringMatching(/^\/login\?next=/)),
+    );
     expect(everywhere).toBe(1);
   });
 });
@@ -262,7 +271,7 @@ describe("admin overview", () => {
     expect(screen.getByText("2 days")).toBeTruthy();
     expect(screen.queryByRole("link", { name: /deliveries failed|delivery failed/ })).toBeNull();
     expect(screen.getByText("Seats held")).toBeTruthy();
-    expect(screen.getAllByText("API to be added").length).toBeGreaterThanOrEqual(3);
+    expect(screen.queryAllByText("API to be added")).toHaveLength(0);
   });
 
   it("points at the delivery log when a delivery has failed", async () => {

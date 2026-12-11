@@ -46,18 +46,18 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`flex flex-col gap-5 overflow-y-auto bg-admin-surface p-6 text-admin-ink m-auto w-full max-w-md rounded-2xl shadow-card`}
+        className={`flex flex-col gap-5 overflow-y-auto bg-admin-surface p-6 text-admin-ink m-auto w-full max-w-md rounded-panel shadow-panel`}
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
-          <h2 id={titleId} className="text-lg font-semibold">
+          <h2 id={titleId} className="text-heading font-bold">
             {title}
           </h2>
           <button
             type="button"
             data-close
             aria-label={closeLabel}
-            className="-m-2 inline-flex size-10 cursor-pointer items-center justify-center rounded-lg text-admin-soft hover:bg-admin-page"
+            className="-m-2 inline-flex size-10 cursor-pointer items-center justify-center rounded-full text-admin-soft hover:bg-admin-chip"
             onClick={onClose}
           >
             <AdminIcon name="close" className="size-5" />

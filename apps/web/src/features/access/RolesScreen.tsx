@@ -14,6 +14,7 @@ import {
   DataTableFooter,
   DataTableToolbar,
   SelectionBar,
+  TableCard,
 } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
@@ -62,12 +63,7 @@ export function RolesScreen({ roleId }: { roleId?: string }) {
       }
       gap="gap-4"
     >
-      <QueryGate
-        query={roles}
-        isEmpty={all.length === 0}
-        emptyTitle="admin.emptyPlatformRoles"
-        emptyMessage="admin.emptyPlatformRolesBody"
-      >
+      <TableCard>
         <DataTableToolbar
           search={search}
           onSearch={setSearch}
@@ -78,23 +74,31 @@ export function RolesScreen({ roleId }: { roleId?: string }) {
           refreshing={roles.isFetching}
           onRefresh={() => void queryClient.invalidateQueries({ queryKey: rbacKeys.roles })}
         />
-        <SelectionBar table={table} exportName="roles.csv" />
-        <DataTable
-          table={table}
-          minWidth="min-w-190"
-          rowClassName={() => "relative cursor-pointer"}
-          emptyRow={
-            <tr>
-              <td colSpan={99} className="px-5 py-10 text-center text-caption text-admin-soft">
-                {translate("admin.rolesNoMatch")}
-              </td>
-            </tr>
-          }
-          footer={
-            <DataTableFooter count={translate("admin.rolesCount", { count: shown.length })} />
-          }
-        />
-      </QueryGate>
+
+        <QueryGate
+          query={roles}
+          isEmpty={all.length === 0}
+          emptyTitle="admin.emptyPlatformRoles"
+          emptyMessage="admin.emptyPlatformRolesBody"
+        >
+          <SelectionBar table={table} exportName="roles.csv" />
+          <DataTable
+            table={table}
+            minWidth="min-w-190"
+            rowClassName={() => "relative cursor-pointer"}
+            emptyRow={
+              <tr>
+                <td colSpan={99} className="px-5 py-10 text-center text-caption text-admin-soft">
+                  {translate("admin.rolesNoMatch")}
+                </td>
+              </tr>
+            }
+            footer={
+              <DataTableFooter count={translate("admin.rolesCount", { count: shown.length })} />
+            }
+          />
+        </QueryGate>
+      </TableCard>
       {missing ? (
         <p role="status" className="text-caption text-admin-soft">
           {translate("admin.roleGone")}

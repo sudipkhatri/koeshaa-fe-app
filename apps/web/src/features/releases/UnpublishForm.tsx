@@ -59,7 +59,7 @@ export function UnpublishForm({
         <textarea
           id={reasonId}
           rows={3}
-          className="min-h-20 w-full rounded-lg border border-admin-border bg-admin-surface px-3 py-2 text-caption text-admin-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="min-h-20 w-full rounded-square border border-admin-border bg-admin-subtle px-3 py-2 text-caption text-admin-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           aria-invalid={Boolean(reasonError)}
           aria-describedby={reasonError ? reasonErrorId : undefined}
           {...form.register("reason")}

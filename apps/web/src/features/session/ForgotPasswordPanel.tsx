@@ -90,7 +90,7 @@ export function ForgotPasswordPanel({
   const passwordOffline = passwordForm.formState.errors.root?.type === "offline";
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-5 rounded-2xl border border-line bg-canvas p-5 shadow-card sm:p-8">
+    <div className="flex w-full max-w-md flex-col gap-5 rounded-2xl border border-line bg-canvas p-5 shadow-menu sm:p-8">
       {step !== "done" ? (
         <div className="flex flex-col gap-1">
           <h2 className="text-2xl font-semibold">

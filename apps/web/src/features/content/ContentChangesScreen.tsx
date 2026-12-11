@@ -54,7 +54,7 @@ export function ContentChangesScreen() {
         </p>
       </div>
 
-      <div className="flex flex-wrap items-end gap-3.5 rounded-xl border border-admin-border bg-admin-surface px-4.5 py-3.5">
+      <div className="flex flex-wrap items-end gap-3.5 rounded-2xl bg-admin-surface shadow-soft px-4.5 py-3.5">
         <ChoiceField
           label={translate("admin.status")}
           value={status}
@@ -98,7 +98,7 @@ export function ContentChangesScreen() {
           {items.map((change) => (
             <ChangeCard key={change.id} change={change} />
           ))}
-          <div className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
+          <div className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
             <TablePager
               shown={items.length}
               pageSize={pageSize}
@@ -128,8 +128,8 @@ export function ContentChangesScreen() {
         </div>
       </QueryGate>
 
-      <section className="flex flex-col gap-2 rounded-xl border border-admin-border bg-admin-surface px-5 py-4">
-        <h2 className="text-micro font-semibold tracking-widest text-admin-soft uppercase">
+      <section className="flex flex-col gap-2 rounded-2xl bg-admin-surface shadow-soft px-5 py-4">
+        <h2 className="text-caption font-semibold text-admin-ink">
           {translate("admin.editsMissingTitle")}
         </h2>
         <ul className="flex list-disc flex-col gap-1.5 pl-4.5 text-caption text-on-reward-tint">

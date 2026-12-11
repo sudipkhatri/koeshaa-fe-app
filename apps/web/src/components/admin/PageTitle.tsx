@@ -16,12 +16,12 @@ export function PageTitle({
   description?: ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 grow items-center gap-3.5">
+    <div className="flex min-w-0 grow items-center gap-4">
       {leading ?? (icon ? <PageIcon name={icon} /> : null)}
       <div className="min-w-0">
-        <h1 className="truncate text-heading font-semibold">{title}</h1>
+        <h1 className="truncate text-greeting font-bold tracking-tight">{title}</h1>
         {description ? (
-          <div className="truncate text-caption text-admin-soft">{description}</div>
+          <div className="mt-0.5 truncate text-small text-admin-soft">{description}</div>
         ) : null}
       </div>
     </div>

@@ -192,6 +192,9 @@ describe("drive browser", () => {
     fireEvent.click(
       within(menuFor("Chemistry past paper.pdf")).getByRole("menuitem", { name: "Delete" }),
     );
+    fireEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", { name: "Delete" }),
+    );
     await waitFor(() => expect(calls).toEqual(["delete"]));
 
     fireEvent.click(screen.getByRole("button", { name: "Deleted files" }));
@@ -322,8 +325,12 @@ describe("drive browser", () => {
     await waitFor(() => expect(starts).toHaveLength(2));
     expect(starts[1]).toMatchObject({ on_conflict: "keep_both" });
     await waitFor(() => expect(screen.queryByRole("region", { name: "Uploads" })).toBeNull());
-    fireEvent.click(screen.getByRole("button", { name: "Upload" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Upload/ }));
     expect(await screen.findByText("Nothing in progress")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: /Done/ }));
+    expect(screen.getByText("Complete")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Clear finished" }));
+    expect(screen.getByText("Nothing finished yet")).toBeTruthy();
   });
 
   it("selects items and deletes them from the bulk bar", async () => {
@@ -345,6 +352,8 @@ describe("drive browser", () => {
     const bar = screen.getByRole("toolbar", { name: "Selected items" });
     expect(within(bar).getByText("2 selected")).toBeTruthy();
     fireEvent.click(within(bar).getByRole("button", { name: "Delete" }));
+    const dialog = await screen.findByRole("dialog", { name: "Delete 2 items?" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(deleted).toHaveLength(2));
     await waitFor(() => expect(screen.queryByRole("toolbar")).toBeNull());
   });

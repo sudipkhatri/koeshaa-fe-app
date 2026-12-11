@@ -31,11 +31,11 @@ export function Toast({
   return (
     <div
       role={variant === "error" ? "alert" : "status"}
-      className="relative flex w-80 items-start gap-3 overflow-hidden rounded-xl border border-admin-border bg-admin-surface py-3 pr-2 pl-4 shadow-card sm:w-96"
+      className="relative flex w-80 items-start gap-3 overflow-hidden rounded-2xl bg-admin-surface py-3 pr-2 pl-4 shadow-menu sm:w-96"
     >
       <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1 ${style.bar}`} />
       <span
-        className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg ${style.tone}`}
+        className={`inline-flex size-8 shrink-0 items-center justify-center rounded-full ${style.tone}`}
       >
         <AdminIcon name={icon ?? style.icon} className="size-4.5" />
       </span>

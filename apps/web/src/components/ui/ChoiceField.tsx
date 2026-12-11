@@ -101,10 +101,7 @@ export function ChoiceField({
 
   return (
     <div ref={rootRef} className="flex flex-col gap-1.5">
-      <label
-        htmlFor={buttonId}
-        className="text-micro font-semibold tracking-widest text-admin-soft uppercase"
-      >
+      <label htmlFor={buttonId} className="text-caption font-semibold text-admin-ink">
         {label}
       </label>
       <select
@@ -133,7 +130,7 @@ export function ChoiceField({
           aria-controls={open ? listId : undefined}
           aria-describedby={error ? errorId : undefined}
           onClick={() => setOpen((current) => !current)}
-          className={`flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-square border bg-admin-surface pr-3 pl-3 text-left text-admin-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 md:min-h-10 ${error ? "border-danger" : "border-admin-border"}`}
+          className={`flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-square border bg-admin-subtle pr-3 pl-3.5 text-left text-small text-admin-ink focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 md:min-h-11 ${error ? "border-danger" : "border-admin-border"}`}
         >
           <span className="min-w-0 flex-1 truncate">{selectedLabel}</span>
           <Chevron />
@@ -143,7 +140,7 @@ export function ChoiceField({
             id={listId}
             role="listbox"
             aria-labelledby={buttonId}
-            className={`absolute z-30 max-h-72 w-full overflow-y-auto rounded-xl border border-admin-border bg-admin-surface p-1 shadow-card ${placement === "above" ? "bottom-full mb-1" : "mt-1"}`}
+            className={`absolute z-30 max-h-72 w-full overflow-y-auto rounded-xl bg-admin-surface p-1 shadow-menu ${placement === "above" ? "bottom-full mb-1" : "mt-1"}`}
           >
             {options.map((option) => {
               const current = option.value === selected;

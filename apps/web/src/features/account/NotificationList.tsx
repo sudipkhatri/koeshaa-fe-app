@@ -19,7 +19,7 @@ import {
 } from "./notifications-api";
 
 const filterClass = (selected: boolean) =>
-  `min-h-12 cursor-pointer rounded-md px-3 text-caption font-semibold md:min-h-8 ${selected ? "bg-admin-surface text-admin-ink shadow-card" : "text-admin-soft hover:text-admin-ink"}`;
+  `min-h-12 cursor-pointer rounded-md px-3 text-caption font-semibold md:min-h-8 ${selected ? "bg-admin-surface text-admin-ink shadow-menu" : "text-admin-soft hover:text-admin-ink"}`;
 
 export function NotificationList({ live }: { live: StreamStatus }) {
   const { locale, translate } = useMessages();
@@ -42,7 +42,7 @@ export function NotificationList({ live }: { live: StreamStatus }) {
   };
 
   return (
-    <section className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
+    <section className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
       <div className="flex flex-wrap items-center gap-3 border-b border-admin-rule px-6 py-3.5">
         <div
           role="group"
@@ -101,6 +101,7 @@ export function NotificationList({ live }: { live: StreamStatus }) {
         isEmpty={items.length === 0 && cursors.length === 1}
         emptyTitle={unreadOnly ? "account.emptyUnread" : "account.emptyAll"}
         emptyMessage={unreadOnly ? "account.emptyUnreadBody" : "account.emptyAllBody"}
+        framed={false}
       >
         <ul aria-busy={page.isFetching || undefined}>
           {items.map((item) => (

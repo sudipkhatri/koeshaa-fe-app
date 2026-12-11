@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  AccountNotifications,
-  AccountProfile,
-  AccountSecurity,
-  AccountTabs,
-  accountSectionTitle,
-  type AccountSection,
-} from "@/features/account";
+import { AccountSettings, type AccountSection } from "@/features/account";
 import { useSession } from "@/features/session";
 import { useMessages } from "@/lib/locale";
 
@@ -26,17 +19,13 @@ export function SchoolAccountScreen({
     <SchoolPage
       icon="user"
       description={translate("school.pageInfo.schoolAccount")}
-      title={translate(accountSectionTitle(section))}
-      tabs={<AccountTabs base={`/school/${organisationId}/account`} current={section} />}
+      title={translate("account.myAccount")}
     >
-      {section === "profile" ? <AccountProfile /> : null}
-      {section === "security" ? (
-        <AccountSecurity
-          onClosed={() => session.endLocally()}
-          onSignOutEverywhere={() => session.signOutEverywhere()}
-        />
-      ) : null}
-      {section === "notifications" ? <AccountNotifications /> : null}
+      <AccountSettings
+        section={section}
+        onClosed={() => session.endLocally()}
+        onSignOutEverywhere={() => session.signOutEverywhere()}
+      />
     </SchoolPage>
   );
 }

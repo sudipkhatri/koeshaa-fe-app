@@ -11,6 +11,7 @@ import {
   dataTableFeatures,
   DataTableToolbar,
   SelectionBar,
+  TableCard,
 } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
@@ -134,7 +135,6 @@ export function SubjectsScreen() {
         </AdminButton>
       }
     >
-      <p className="text-caption text-admin-soft">{translate("admin.subjectEditable")}</p>
       {adding && grades.data && streams.data ? (
         <SubjectForm
           grades={[...grades.data].sort((left, right) => left.sort_order - right.sort_order)}
@@ -162,55 +162,56 @@ export function SubjectsScreen() {
         onStream={setStreamChoice}
         onShowRetired={setShowRetired}
       />
-      <DataTableToolbar
-        table={table}
-        exportName="subjects.csv"
-        onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "subjects"] })}
-      />
       <SelectionBar table={table} exportName="subjects.csv" />
-      <QueryGate
-        query={subjects}
-        isEmpty={subjects.isSuccess && items.length === 0}
-        emptyTitle="admin.emptySubjects"
-        emptyMessage="admin.emptySubjectsBody"
-      >
-        <DataTable
+
+      <TableCard>
+        <DataTableToolbar
           table={table}
-          minWidth="min-w-205"
-          fetching={subjects.isFetching && !subjects.isLoading}
-          footer={
-            <TablePager
-              shown={items.length}
-              pageSize={pageSize}
-              pending={subjects.isFetching}
-              hasPrevious={offset > 0}
-              hasNext={end < total}
-              onPageSize={setPageSize}
-              onPrevious={() => setOffset(Math.max(0, offset - pageSize))}
-              onNext={() => setOffset(offset + pageSize)}
-              summary={
-                <p className="text-caption text-admin-soft tabular-nums">
-                  {translate("admin.showingRange", {
-                    start: String(start),
-                    end: String(end),
-                    total: String(total),
-                  })}
-                </p>
-              }
-            />
-          }
+          exportName="subjects.csv"
+          onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "subjects"] })}
         />
-      </QueryGate>
+
+        <QueryGate
+          query={subjects}
+          isEmpty={subjects.isSuccess && items.length === 0}
+          emptyTitle="admin.emptySubjects"
+          emptyMessage="admin.emptySubjectsBody"
+        >
+          <DataTable
+            table={table}
+            minWidth="min-w-205"
+            fetching={subjects.isFetching && !subjects.isLoading}
+            footer={
+              <TablePager
+                shown={items.length}
+                pageSize={pageSize}
+                pending={subjects.isFetching}
+                hasPrevious={offset > 0}
+                hasNext={end < total}
+                onPageSize={setPageSize}
+                onPrevious={() => setOffset(Math.max(0, offset - pageSize))}
+                onNext={() => setOffset(offset + pageSize)}
+                summary={
+                  <p className="text-caption text-admin-soft tabular-nums">
+                    {translate("admin.showingRange", {
+                      start: String(start),
+                      end: String(end),
+                      total: String(total),
+                    })}
+                  </p>
+                }
+              />
+            }
+          />
+        </QueryGate>
+      </TableCard>
       {selected ? (
         <AvailabilityEditor
           key={`${selected.id}:${availability.data?.find((item) => item.subject_id === selected.id)?.status ?? ""}:${availability.data?.find((item) => item.subject_id === selected.id)?.expected_on ?? ""}`}
           subject={selected}
           availability={availability.data?.find((item) => item.subject_id === selected.id) ?? null}
         />
-      ) : (
-        <p className="text-caption text-admin-soft">{translate("admin.chooseReadiness")}</p>
-      )}
-      <p className="text-caption text-admin-soft">{translate("admin.subjectListNote")}</p>
+      ) : null}
     </AdminPage>
   );
 }

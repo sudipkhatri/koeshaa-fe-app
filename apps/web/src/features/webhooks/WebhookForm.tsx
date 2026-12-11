@@ -75,7 +75,7 @@ export function AddWebhook({ onCreated }: { onCreated: (secret: string) => void 
     <section
       id={ADD_WEBHOOK_ID}
       aria-labelledby={`${ADD_WEBHOOK_ID}-title`}
-      className="flex flex-col gap-4.5 rounded-xl border border-admin-border bg-admin-surface px-6 py-5.5"
+      className="flex flex-col gap-4.5 rounded-2xl bg-admin-surface shadow-soft px-6 py-5.5"
     >
       <h2 id={`${ADD_WEBHOOK_ID}-title`} className="text-body font-semibold">
         {translate("admin.addWebhook")}

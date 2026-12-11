@@ -8,7 +8,7 @@ import { LocaleSwitch } from "@/components/ui/LocaleSwitch";
 import { useMessages } from "@/lib/locale";
 
 import { useAdminShell } from "./admin-shell";
-import { AdminIcon, type AdminIconName } from "./AdminIcon";
+import type { AdminIconName } from "./AdminIcon";
 import { PageTitle } from "./PageTitle";
 
 /** One admin page: the title bar (icon, title, description, actions), content, then the footer. */
@@ -38,10 +38,10 @@ export function AdminPage({
   children: ReactNode;
 }) {
   const { translate } = useMessages();
-  const { menuOpen, toggleMenu, topBar } = useAdminShell();
+  const { menuOpen, toggleMenu, topBar, section } = useAdminShell();
   return (
     <>
-      <header className="sticky top-0 z-10 flex min-h-14 items-center gap-3 border-b border-admin-border bg-admin-surface/95 px-4 backdrop-blur sm:px-7">
+      <header className="flex min-h-16 w-full shrink-0 items-center gap-3 px-4 sm:px-6">
         <button
           type="button"
           className="inline-flex min-h-11 cursor-pointer items-center rounded-lg px-3 font-semibold md:hidden"
@@ -51,30 +51,47 @@ export function AdminPage({
         >
           {translate(menuOpen ? "landing.closeMenu" : "landing.openMenu")}
         </button>
-        <div className="ml-auto flex items-center gap-1.5">
-          {topBar}
-          <LocaleSwitch variant="admin" />
-        </div>
-      </header>
-      <main className="grow px-4 pt-5 pb-10 sm:px-7">
-        <div className="mb-5 flex flex-col gap-3">
-          {back ? (
-            <Link
-              href={back.href}
-              className="inline-flex items-center gap-1.5 self-start text-caption font-semibold text-admin-soft hover:text-admin-ink"
-            >
-              <AdminIcon name="chevronLeft" className="size-3.75" strokeWidth={1.8} />
+        {!back && section ? (
+          <p className="flex min-w-0 items-center gap-1.5 text-caption">
+            <span className="text-admin-soft">{section}</span>
+            <span aria-hidden="true" className="text-admin-hint">
+              /
+            </span>
+            <span className="truncate font-semibold text-admin-ink">{title}</span>
+          </p>
+        ) : null}
+        {back ? (
+          <nav aria-label={back.label} className="flex min-w-0 items-center gap-1.5 text-caption">
+            <Link href={back.href} className="text-admin-soft hover:text-admin-ink">
               {back.label}
             </Link>
-          ) : null}
-          <div className="flex flex-wrap items-center gap-3">
-            <PageTitle icon={icon} leading={leading} title={title} description={description} />
-            {badge}
-            {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
-          </div>
-          {tabs ? <div className="border-b border-admin-border">{tabs}</div> : null}
+            <span aria-hidden="true" className="text-admin-hint">
+              /
+            </span>
+            <span className="truncate font-semibold text-admin-ink">{title}</span>
+          </nav>
+        ) : null}
+        <div className="ml-auto flex items-center gap-1.5">
+          <LocaleSwitch variant="admin" />
+          {topBar}
         </div>
-        <div className={`flex w-full min-w-0 flex-col ${gap}`}>{children}</div>
+      </header>
+      <main className="flex min-h-0 w-full grow flex-col pt-1">
+        <div className="mb-6 flex shrink-0 flex-col gap-3 px-4 sm:px-6">
+          <div
+            className={`rounded-2xl bg-admin-surface px-6 pt-5 shadow-soft ${tabs ? "" : "pb-5"}`}
+          >
+            <div className="flex flex-wrap items-center gap-4">
+              <PageTitle icon={icon} leading={leading} title={title} description={description} />
+              {badge}
+              {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+            </div>
+            {tabs ? <div className="mt-5">{tabs}</div> : null}
+          </div>
+        </div>
+        <div className="min-h-0 grow overflow-y-auto px-4 pt-0.5 pb-6 sm:px-6">
+          <div className={`flex w-full min-w-0 flex-col ${gap}`}>{children}</div>
+        </div>
       </main>
       <AppFooter>{footer}</AppFooter>
     </>

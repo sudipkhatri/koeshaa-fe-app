@@ -106,12 +106,12 @@ export function ChangeRequestCard({
   if (!waiting || !expanded) {
     return (
       <article
-        className={`overflow-hidden rounded-xl border border-admin-border bg-admin-surface ${waiting ? "" : "opacity-90"}`}
+        className={`overflow-hidden rounded-2xl bg-admin-surface shadow-soft ${waiting ? "" : "opacity-90"}`}
       >
         <div className="flex flex-wrap items-center gap-2.5 px-5 py-3.5">
           <Avatar label={name} muted={!waiting} />
           <span className="min-w-0 grow">
-            <h2 className="text-body font-semibold">
+            <h2 className="text-section font-bold">
               {waiting ? (
                 <>
                   <StudentLink id={request.student_id} name={name} />
@@ -162,11 +162,11 @@ export function ChangeRequestCard({
   }
 
   return (
-    <article className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
+    <article className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
       <div className="flex flex-wrap items-center gap-2.5 border-b border-admin-rule px-5 py-3.5">
         <Avatar label={name} />
         <span className="min-w-0 grow">
-          <h2 className="text-body font-semibold">
+          <h2 className="text-section font-bold">
             <StudentLink id={request.student_id} name={name} />
             {" · "}
             {typeKey ? translate(typeKey) : request.type}
@@ -183,9 +183,7 @@ export function ChangeRequestCard({
 
       <div className="flex flex-wrap gap-5 px-5 py-4.5">
         <div className="min-w-0 grow basis-70">
-          <p className="mb-2 text-micro font-semibold tracking-widest text-admin-soft uppercase">
-            {translate("admin.now")}
-          </p>
+          <p className="mb-2 text-caption font-semibold text-admin-ink">{translate("admin.now")}</p>
           <div className="rounded-xl bg-admin-page px-3.5 py-3.5 text-caption text-admin-soft">
             —
             <div className="mt-2">
@@ -194,7 +192,7 @@ export function ChangeRequestCard({
           </div>
         </div>
         <div className="min-w-0 grow basis-70">
-          <p className="mb-2 text-micro font-semibold tracking-widest text-admin-soft uppercase">
+          <p className="mb-2 text-caption font-semibold text-admin-ink">
             {translate("admin.requestAskingFor")}
           </p>
           <div className="rounded-xl bg-success-tint px-3.5 py-3.5 text-caption text-on-success-tint">
@@ -210,7 +208,7 @@ export function ChangeRequestCard({
       </div>
 
       <div className="px-5 pb-4.5">
-        <p className="mb-2 text-micro font-semibold tracking-widest text-admin-soft uppercase">
+        <p className="mb-2 text-caption font-semibold text-admin-ink">
           {translate("admin.requestReason")}
         </p>
         <div className="rounded-xl border border-admin-rule px-3.5 py-3.5">
@@ -262,7 +260,7 @@ export function ChangeRequestCard({
             value={note}
             placeholder={translate("admin.requestNoteHint")}
             onChange={(event) => setNote(event.target.value)}
-            className="w-full resize-y rounded-lg border border-admin-border bg-admin-surface px-3 py-2.5 text-admin-ink placeholder:text-admin-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="w-full resize-y rounded-square border border-admin-border bg-admin-subtle px-3 py-2.5 text-admin-ink placeholder:text-admin-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           />
         </div>
         <div className="flex flex-wrap items-center gap-3">

@@ -24,7 +24,7 @@ function NavButton({
       aria-label={label}
       title={label}
       disabled={disabled}
-      className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-admin-border bg-admin-surface text-admin-quiet hover:text-admin-ink disabled:cursor-not-allowed disabled:opacity-40"
+      className="inline-flex size-9 cursor-pointer items-center justify-center rounded-square bg-admin-chip text-admin-quiet hover:text-admin-ink disabled:cursor-not-allowed disabled:opacity-40"
       onClick={onClick}
     >
       <AdminIcon name={icon} className="size-4" />
@@ -62,7 +62,7 @@ export function DriveToolbar({
 }) {
   const { translate } = useMessages();
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-admin-border bg-admin-surface px-3 py-2">
+    <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-admin-surface shadow-soft px-3 py-2">
       <NavButton
         icon="arrowLeft"
         label={translate("drive.back")}

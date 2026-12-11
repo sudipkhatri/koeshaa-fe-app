@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { AdminButton } from "@/components/admin/AdminButton";
+import { AdminIcon } from "@/components/admin/AdminIcon";
 import { AdminTextInput } from "@/components/admin/AdminTextInput";
 import { fieldText, recordFormFailure } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
@@ -18,10 +19,28 @@ export function AuthenticatorPanel({ mfaEnabled }: { mfaEnabled: boolean }) {
   const { translate } = useMessages();
   return (
     <div className="flex flex-col gap-4">
-      <AccountCard
-        title={translate(mfaEnabled ? "account.mfaOnTitle" : "account.mfaOffTitle")}
-        body={translate(mfaEnabled ? "account.mfaOnBody" : "account.mfaOffBody")}
-      />
+      <section
+        aria-label={translate(mfaEnabled ? "account.mfaOnTitle" : "account.mfaOffTitle")}
+        className={`flex items-start gap-4 rounded-2xl border px-5 py-4 ${mfaEnabled ? "border-success/40 bg-success-tint" : "border-danger/40 bg-danger-tint"}`}
+      >
+        <span
+          className={`inline-flex size-10 shrink-0 items-center justify-center rounded-xl ${mfaEnabled ? "bg-success text-on-danger-fill" : "bg-danger-fill text-on-danger-fill"}`}
+        >
+          <AdminIcon name={mfaEnabled ? "check" : "alert"} className="size-5" />
+        </span>
+        <div className="min-w-0">
+          <h2
+            className={`text-body font-semibold ${mfaEnabled ? "text-on-success-tint" : "text-on-danger-tint"}`}
+          >
+            {translate(mfaEnabled ? "account.mfaOnTitle" : "account.mfaOffTitle")}
+          </h2>
+          <p
+            className={`text-caption ${mfaEnabled ? "text-on-success-tint" : "text-on-danger-tint"}`}
+          >
+            {translate(mfaEnabled ? "account.mfaOnBody" : "account.mfaOffBody")}
+          </p>
+        </div>
+      </section>
       {mfaEnabled ? <RecoveryCodesCard /> : null}
       <AccountCard title={translate("account.lostTitle")} body={translate("account.lostBody")} />
     </div>

@@ -85,7 +85,7 @@ export function PickField({
         value={pick}
         onChange={(event) => setPick(event.target.value)}
         onBlur={() => onSave(pick)}
-        className="w-16 rounded-lg border border-admin-border bg-admin-surface px-2 text-center text-small text-admin-ink md:h-8"
+        className="w-16 rounded-square border border-admin-border bg-admin-subtle px-2 text-center text-small text-admin-ink md:h-8"
       />
     </label>
   );
@@ -106,9 +106,7 @@ export function PoolList({
 }) {
   return (
     <div className="px-5 pt-4.5">
-      <p className="mb-2.5 text-micro font-semibold tracking-widest text-admin-soft uppercase">
-        {title}
-      </p>
+      <p className="mb-2.5 text-caption font-semibold text-admin-ink">{title}</p>
       <ItemList {...rest} />
     </div>
   );

@@ -54,6 +54,14 @@ export function rolesColumns(opts: {
       id: "scope",
       header: translate("admin.scope"),
       enableSorting: true,
+      meta: {
+        filter: {
+          options: [
+            { value: "platform", label: translate("admin.scopePlatform") },
+            { value: "organisation", label: translate("admin.scopeOrganisation") },
+          ],
+        },
+      },
       cell: (info) => (
         <Badge tone={info.getValue() === "platform" ? "primary" : "reward"}>
           {translate(
@@ -66,6 +74,14 @@ export function rolesColumns(opts: {
       id: "givenTo",
       header: translate("admin.givenTo"),
       enableSorting: true,
+      meta: {
+        filter: {
+          options: [
+            { value: "member", label: translate("admin.userKind.member") },
+            { value: "staff", label: translate("admin.userKind.staff") },
+          ],
+        },
+      },
       cell: (info) => <Badge icon="user">{translate(kindKey[info.getValue()])}</Badge>,
     }),
     helper.accessor((row) => row.permissions.length, {

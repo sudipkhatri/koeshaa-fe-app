@@ -146,7 +146,7 @@ export function PoolEditor({
       />
       <div className="border-t border-admin-rule px-5 pt-4.5">
         <div className="mb-2.5 flex flex-wrap items-center gap-3">
-          <p className="min-w-0 grow text-micro font-semibold tracking-widest text-admin-soft uppercase">
+          <p className="min-w-0 grow text-caption font-semibold text-admin-ink">
             {translate("admin.theyChoose")}
           </p>
           <PickField

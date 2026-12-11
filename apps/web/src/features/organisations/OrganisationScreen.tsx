@@ -1,5 +1,7 @@
 "use client";
 
+import { SchoolStats } from "./SchoolStats";
+
 import { usePageView } from "@/lib/page-views";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,7 +22,8 @@ import { StatusPill } from "@/components/ui/StatusPill";
 import { OrganisationPeople } from "./OrganisationPeople";
 import { OrganisationProfileForm } from "./OrganisationProfileForm";
 import { organisationStatusLabel, organisationTone } from "./organisation-labels";
-import { OrganisationSide } from "./OrganisationSide";
+import { OrganisationContract } from "./OrganisationContract";
+import { OrganisationStudents } from "./OrganisationStudents";
 import {
   organisationIdSchema,
   organisationStatusSchema,
@@ -126,10 +129,7 @@ function SchoolDetail({
                 role="tab"
                 aria-selected={current}
                 aria-controls={item.id}
-                onClick={() => {
-                  setSection(item.id);
-                  document.getElementById(item.id)?.scrollIntoView({ block: "start" });
-                }}
+                onClick={() => setSection(item.id)}
                 className={`cursor-pointer border-b-2 py-2.5 font-semibold whitespace-nowrap ${current ? "border-primary text-admin-ink" : "border-transparent text-admin-soft"}`}
               >
                 {translate(item.label)}
@@ -146,14 +146,12 @@ function SchoolDetail({
           onClose={() => setChanging(false)}
         />
       ) : null}
-      <div className="flex flex-wrap gap-5">
-        <div className="flex min-w-0 grow-2 basis-110 flex-col gap-5">
-          <OrganisationProfileForm organisation={organisation} />
-          <OrganisationPeople organisationId={organisation.id} />
-        </div>
-        <div className="flex min-w-0 grow basis-70 flex-col gap-5">
-          <OrganisationSide organisationId={organisation.id} />
-        </div>
+      <SchoolStats organisationId={organisation.id} />
+      <div role="tabpanel" className="flex flex-col gap-5">
+        {section === "profile" ? <OrganisationProfileForm organisation={organisation} /> : null}
+        {section === "people" ? <OrganisationPeople organisationId={organisation.id} /> : null}
+        {section === "contract" ? <OrganisationContract organisationId={organisation.id} /> : null}
+        {section === "students" ? <OrganisationStudents organisationId={organisation.id} /> : null}
       </div>
     </AdminPage>
   );
@@ -180,7 +178,7 @@ function StatusForm({
   return (
     <form
       aria-label={translate("admin.changeStatus")}
-      className="flex flex-wrap items-end gap-3 rounded-xl border border-admin-border bg-admin-surface p-5"
+      className="flex flex-wrap items-end gap-3 rounded-2xl bg-admin-surface p-5 shadow-soft sm:p-7"
       onSubmit={form.handleSubmit(async (values) => {
         try {
           await change.mutateAsync(values);

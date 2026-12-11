@@ -11,6 +11,7 @@ import {
   dataTableFeatures,
   DataTableToolbar,
   SelectionBar,
+  TableCard,
 } from "@/components/ui/data-table";
 import { ChoiceField } from "@/components/ui/TextField";
 import { useMessages } from "@/lib/locale";
@@ -112,37 +113,41 @@ export function SchoolLeadsScreen() {
         </AdminButton>
       </div>
       <ApiNote what={translate("admin.leadsSearchWhat")} />
-      <DataTableToolbar
-        table={table}
-        exportName="school-leads.csv"
-        onRefresh={() =>
-          void queryClient.invalidateQueries({ queryKey: ["admin", "school-leads"] })
-        }
-      />
       <SelectionBar table={table} exportName="school-leads.csv" />
-      <QueryGate
-        query={page}
-        isEmpty={leads.length === 0 && cursors.length === 1}
-        emptyTitle="admin.emptyLeads"
-        emptyMessage="admin.emptyLeadsBody"
-      >
-        <DataTable
+
+      <TableCard>
+        <DataTableToolbar
           table={table}
-          fetching={page.isFetching && !page.isLoading}
-          footer={
-            <TablePager
-              shown={leads.length}
-              pageSize={pageSize}
-              onPageSize={setPageSize}
-              hasPrevious={cursors.length > 1}
-              hasNext={nextCursor !== null}
-              pending={page.isFetching}
-              onPrevious={popCursor}
-              onNext={() => pushCursor(nextCursor)}
-            />
+          exportName="school-leads.csv"
+          onRefresh={() =>
+            void queryClient.invalidateQueries({ queryKey: ["admin", "school-leads"] })
           }
         />
-      </QueryGate>
+
+        <QueryGate
+          query={page}
+          isEmpty={leads.length === 0 && cursors.length === 1}
+          emptyTitle="admin.emptyLeads"
+          emptyMessage="admin.emptyLeadsBody"
+        >
+          <DataTable
+            table={table}
+            fetching={page.isFetching && !page.isLoading}
+            footer={
+              <TablePager
+                shown={leads.length}
+                pageSize={pageSize}
+                onPageSize={setPageSize}
+                hasPrevious={cursors.length > 1}
+                hasNext={nextCursor !== null}
+                pending={page.isFetching}
+                onPrevious={popCursor}
+                onNext={() => pushCursor(nextCursor)}
+              />
+            }
+          />
+        </QueryGate>
+      </TableCard>
     </AdminPage>
   );
 }

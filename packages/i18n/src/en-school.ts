@@ -26,6 +26,8 @@ export const enSchool = {
     forbiddenBody: "This school is not on your list, or you are not allowed to act for it.",
     notFoundTitle: "School not found",
     notFoundBody: "That school is not here, or the link is wrong.",
+    comingSoonTitle: "Coming soon",
+    comingSoonBody: "This part of the school portal is on its way.",
     buildingImport:
       "Still no bulk upload, validate or confirm route. A school with many students adds them one by one from Students for now.",
     addStudents: "Add students",

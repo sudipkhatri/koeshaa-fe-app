@@ -24,7 +24,7 @@ export function DetailSection({
 }) {
   return (
     <section
-      className={`flex flex-col rounded-xl border border-admin-border bg-admin-surface ${roomy ? "gap-4.5 px-6 py-5.5" : "gap-4 p-5"}`}
+      className={`flex flex-col rounded-2xl bg-admin-surface shadow-soft ${roomy ? "gap-4.5 px-6 py-5.5" : "gap-4 p-5"}`}
     >
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="grow text-body font-semibold">{title}</h2>
@@ -36,11 +36,7 @@ export function DetailSection({
 }
 
 function DetailLabel({ children }: { children: ReactNode }) {
-  return (
-    <span className="text-micro font-semibold tracking-widest text-admin-soft uppercase">
-      {children}
-    </span>
-  );
+  return <span className="text-caption font-semibold text-admin-ink">{children}</span>;
 }
 
 export function LeadEnquiry({ lead }: { lead: SchoolLead }) {

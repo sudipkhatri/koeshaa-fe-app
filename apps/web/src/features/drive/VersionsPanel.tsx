@@ -20,7 +20,7 @@ export function VersionsPanel({ node, onClose }: { node: DriveNode; onClose: () 
   return (
     <section
       aria-label={title}
-      className="flex flex-col gap-3 rounded-xl border border-admin-border bg-admin-surface px-6 py-4"
+      className="flex flex-col gap-3 rounded-2xl bg-admin-surface shadow-soft px-6 py-4"
     >
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="min-w-0 grow font-semibold">{title}</h2>

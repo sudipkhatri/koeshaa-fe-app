@@ -11,19 +11,19 @@ type Variant = "header" | "panel" | "admin";
 const groupClass: Record<Variant, string> = {
   header: "flex gap-1 rounded-lg bg-mist p-1",
   panel: "flex gap-2",
-  admin: "flex gap-0.5 rounded-lg bg-admin-page p-0.5",
+  admin: "flex gap-0.5 rounded-square bg-admin-surface p-0.75 shadow-soft",
 };
 
 const choiceClass: Record<Variant, string> = {
   header: "min-h-12 rounded-xl px-3 text-sm",
   panel: "min-h-12 rounded-xl px-3 text-sm",
-  admin: "min-h-12 rounded-md px-2.75 text-caption md:min-h-7.5",
+  admin: "min-h-12 rounded-lg px-3 text-caption font-semibold md:min-h-8.5",
 };
 
 const selectedClass: Record<Variant, string> = {
   header: "bg-canvas text-text",
   panel: "bg-primary-tint text-on-primary-tint",
-  admin: "bg-admin-surface text-admin-ink",
+  admin: "bg-admin-chip text-admin-ink",
 };
 
 const idleClass: Record<Variant, string> = {
@@ -62,7 +62,7 @@ function LocaleChoice({
 }) {
   const { translate } = useMessages();
   const fullName = translate(code === "en" ? "auth.english" : "auth.nepali");
-  const label = variant === "panel" ? fullName : code === "en" ? "EN" : "ने";
+  const label = variant === "panel" ? fullName : code === "en" ? "EN" : "नेपाली";
   return (
     <button
       type="button"

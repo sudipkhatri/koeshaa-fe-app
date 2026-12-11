@@ -50,7 +50,7 @@ export function OrganisationProfileForm({ organisation }: { organisation: Organi
     <section
       id="profile"
       aria-labelledby="profile-title"
-      className="flex flex-col gap-4.5 rounded-xl border border-admin-border bg-admin-surface px-6 py-5.5"
+      className="flex flex-col gap-4.5 rounded-2xl bg-admin-surface shadow-soft px-6 py-5.5"
     >
       <h2 id="profile-title" className="text-body font-semibold">
         {translate("admin.profile")}
@@ -103,7 +103,7 @@ export function OrganisationProfileForm({ organisation }: { organisation: Organi
           {...form.register("pan_number")}
         />
         <div className="flex flex-col gap-1.5">
-          <span className="text-micro font-semibold tracking-widest text-admin-soft uppercase">
+          <span className="text-caption font-semibold text-admin-ink">
             {translate("admin.billing")}
           </span>
           <label className="flex min-h-12 items-center gap-2.5 rounded-square border border-admin-border px-3 md:min-h-10">

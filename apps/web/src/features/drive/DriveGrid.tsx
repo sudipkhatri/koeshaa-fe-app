@@ -31,7 +31,7 @@ function ItemCard({
   );
   return (
     <li
-      className={`group relative flex w-full items-center gap-2.5 rounded-xl border py-2 pr-1 pl-2.5 sm:w-60 ${selected ? "border-primary bg-primary-tint" : "border-admin-border bg-admin-surface hover:border-admin-faint hover:bg-admin-subtle"}`}
+      className={`group relative flex w-full items-center gap-2.5 rounded-xl border py-2 pr-1 pl-2.5 sm:w-60 ${selected ? "border-primary bg-admin-brand-soft" : "border-admin-border bg-admin-surface hover:border-admin-faint hover:bg-admin-subtle"}`}
     >
       <input
         type="checkbox"

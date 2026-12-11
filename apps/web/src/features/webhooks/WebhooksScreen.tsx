@@ -9,6 +9,7 @@ import {
   dataTableFeatures,
   DataTableToolbar,
   SelectionBar,
+  TableCard,
 } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
@@ -58,30 +59,34 @@ export function WebhooksScreen() {
       {secret ? (
         <SigningSecret key={secret} secret={secret} onDone={() => setSecret(null)} />
       ) : null}
-      <DataTableToolbar
-        table={table}
-        exportName="webhooks.csv"
-        onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "webhooks"] })}
-      />
       <SelectionBar table={table} exportName="webhooks.csv" />
-      <QueryGate
-        query={webhooks}
-        isEmpty={rows.length === 0}
-        emptyTitle="admin.emptyWebhooks"
-        emptyMessage="admin.emptyWebhooksBody"
-      >
-        <DataTable
+
+      <TableCard>
+        <DataTableToolbar
           table={table}
-          fetching={webhooks.isFetching && !webhooks.isLoading}
-          footer={
-            <LoadMore
-              hasNextPage={webhooks.hasNextPage}
-              pending={webhooks.isFetchingNextPage}
-              onLoad={() => void webhooks.fetchNextPage()}
-            />
-          }
+          exportName="webhooks.csv"
+          onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "webhooks"] })}
         />
-      </QueryGate>
+
+        <QueryGate
+          query={webhooks}
+          isEmpty={rows.length === 0}
+          emptyTitle="admin.emptyWebhooks"
+          emptyMessage="admin.emptyWebhooksBody"
+        >
+          <DataTable
+            table={table}
+            fetching={webhooks.isFetching && !webhooks.isLoading}
+            footer={
+              <LoadMore
+                hasNextPage={webhooks.hasNextPage}
+                pending={webhooks.isFetchingNextPage}
+                onLoad={() => void webhooks.fetchNextPage()}
+              />
+            }
+          />
+        </QueryGate>
+      </TableCard>
       <AddWebhook onCreated={setSecret} />
     </AdminPage>
   );

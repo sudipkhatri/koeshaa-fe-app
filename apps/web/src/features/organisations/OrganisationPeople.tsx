@@ -58,10 +58,7 @@ export function OrganisationPeople({ organisationId }: { organisationId: string 
   });
 
   return (
-    <section
-      id="people"
-      className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface"
-    >
+    <section id="people" className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
       <div className="flex flex-wrap items-center gap-3 border-b border-admin-rule px-6 py-4">
         <h2 className="grow text-body font-semibold">{translate("admin.people")}</h2>
         <AdminButton tone="quiet" aria-expanded={adding} onClick={() => setAdding((open) => !open)}>

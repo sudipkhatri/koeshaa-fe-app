@@ -72,18 +72,30 @@ const light = {
   },
   /** Staff and school portal palette, from the admin design boards. */
   admin: {
-    page: "#F7F7F4",
+    page: "#F4F3EF",
     surface: "#FFFFFF",
-    subtle: "#FAFAF8",
-    border: "#E2E2DE",
-    rule: "#EEEEEA",
-    ink: "#1A1D1B",
-    soft: "#5C625E",
-    faint: "#868C88",
-    hint: "#A6AAA7",
-    quiet: "#474C49",
+    subtle: "#F7F6F2",
+    border: "#E4E1D9",
+    rule: "#ECEAE4",
+    ink: "#1C1F1D",
+    soft: "#5B615D",
+    faint: "#6A706C",
+    hint: "#9AA09C",
+    quiet: "#3D433F",
     onTint: "#11532D",
-    danger: "#BE123C",
+    danger: "#B4233F",
+    /** Secondary buttons, pill tracks and icon buttons on white. */
+    chip: "#F1EFEA",
+    /** Brand tint behind page icons and the current sub-item. */
+    brandSoft: "#E7F0EA",
+    okTint: "#E6F4EA",
+    okInk: "#1D6B3C",
+    warnTint: "#FDF1DC",
+    warnInk: "#8A5300",
+    badTint: "#FCE8EC",
+    badInk: "#B4233F",
+    /** Dark selection bar behind bulk actions. */
+    inkBar: "#1C1F1D",
     note: "#FFF8EC",
     noteLine: "#F0DFC0",
     dashed: "#CDD0CC",
@@ -165,6 +177,15 @@ const dark: Palette = {
     quiet: "#CDD0CC",
     onTint: "#F2F2EF",
     danger: "#FDA4AF",
+    chip: "#252826",
+    brandSoft: "#2A2E2B",
+    okTint: "#0F3D31",
+    okInk: "#6EE7B7",
+    warnTint: "#3A2A04",
+    warnInk: "#F8E7C0",
+    badTint: "#4A1B2A",
+    badInk: "#FDA4AF",
+    inkBar: "#F2F2EF",
     note: "#3A2A04",
     noteLine: "#5A4310",
     dashed: "#3A3E3B",
@@ -245,6 +266,13 @@ export const fontFamily = {
 export const shadow = {
   light: "0 2px 0 rgba(2, 51, 48, 0.06), 0 8px 24px rgba(2, 51, 48, 0.08)",
   dark: "0 2px 0 rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.3)",
+} as const;
+
+/** Console elevation (web only): cards, menus and side panels separate by shadow, not borders. */
+export const consoleShadow = {
+  soft: "0 1px 2px rgba(28, 31, 29, 0.04), 0 4px 16px rgba(28, 31, 29, 0.05)",
+  menu: "0 8px 28px rgba(28, 31, 29, 0.12)",
+  panel: "0 24px 64px rgba(28, 31, 29, 0.2)",
 } as const;
 
 /** Minimum touch target (accessibility). */

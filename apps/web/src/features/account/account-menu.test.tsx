@@ -22,18 +22,12 @@ describe("account menu items", () => {
     );
 
     expect(await screen.findByText("Bina Karki")).toBeTruthy();
-    expect(screen.getByText("bina@keoshaa.com")).toBeTruthy();
+    expect(screen.queryByText("bina@keoshaa.com")).toBeNull();
     expect(screen.getByText("Staff")).toBeTruthy();
     expect(screen.getByRole("menuitem", { name: "My account" }).getAttribute("href")).toBe(
       "/school/01J9Z8Y7X6W5V4T3S2R1Q0P9S1/account",
     );
-    expect(
-      screen.getByRole("menuitem", { name: "Security and devices" }).getAttribute("href"),
-    ).toBe("/school/01J9Z8Y7X6W5V4T3S2R1Q0P9S1/account/security");
-    expect(await screen.findByText("3 unread")).toBeTruthy();
-    expect(screen.getByRole("menuitem", { name: /^Notifications/ }).getAttribute("href")).toBe(
-      "/school/01J9Z8Y7X6W5V4T3S2R1Q0P9S1/account/notifications",
-    );
-    expect(screen.getByRole("group", { name: "Language" })).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: "Security and devices" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "Language" })).toBeNull();
   });
 });

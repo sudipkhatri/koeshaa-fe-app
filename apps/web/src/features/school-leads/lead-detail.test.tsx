@@ -61,7 +61,7 @@ describe("admin school lead detail", () => {
     expect(current?.textContent).toContain("Call and agree the seats");
     expect(current?.textContent).toContain("Waiting on us");
     expect(screen.getByText("Nothing else yet.")).toBeTruthy();
-    expect(screen.getByText("API to be added")).toBeTruthy();
+    expect(screen.queryByText("API to be added")).toBeNull();
   });
 
   it("marks a new lead contacted and keeps the other fields", async () => {

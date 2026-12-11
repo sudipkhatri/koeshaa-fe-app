@@ -6,6 +6,7 @@ import { useCallback, useMemo, useState } from "react";
 import { FormAlert } from "@/components/admin/FormAlert";
 import { DataTable, TablePager, dataTableFeatures } from "@/components/ui/data-table";
 import { trackTask } from "@/lib/background-tasks";
+import { toast } from "@/lib/toast";
 import { errorMessage, formatRetryTime } from "@/lib/errors";
 import { useMessages } from "@/lib/locale";
 
@@ -15,11 +16,11 @@ import {
   useDownload,
   useFolder,
   useRename,
-  useTrashNode,
   useTrashNodes,
   type DriveNode,
 } from "./api";
 import { BulkBar } from "./BulkBar";
+import { ConfirmDeleteDialog } from "./ConfirmDeleteDialog";
 import { FolderDialogs, type Editing } from "./FolderDialogs";
 import { useDriveShortcuts } from "./useDriveShortcuts";
 import { useSelection } from "./useSelection";
@@ -33,7 +34,7 @@ import { ensureFolders, groupByFolder } from "./folder-upload";
 import { UploadPopover } from "./UploadPopover";
 import { useLayoutChoice } from "./useLayoutChoice";
 import { usePaging } from "./usePaging";
-import type { useUploads } from "./useUploads";
+import type { UploadOutcome, useUploads } from "./useUploads";
 import { VersionsPanel } from "./VersionsPanel";
 
 const noNodes: DriveNode[] = [];
@@ -55,9 +56,9 @@ export function FolderView({
   const createFolder = useCreateFolder();
   const trashMany = useTrashNodes();
   const rename = useRename();
-  const trash = useTrashNode();
   const download = useDownload();
   const [editing, setEditing] = useState<Editing>(null);
+  const [deleting, setDeleting] = useState<DriveNode[] | null>(null);
   const [versionsOf, setVersionsOf] = useState<DriveNode | null>(null);
   const [search, setSearch] = useState("");
   const [type, setType] = useState<FileType>("all");
@@ -71,7 +72,7 @@ export function FolderView({
     () => arrange(items, { search, type, sort, direction }, locale),
     [items, search, type, sort, direction, locale],
   );
-  const failure = trash.error ?? trashMany.error ?? download.error;
+  const failure = trashMany.error ?? download.error;
   const order = useMemo(() => shown.map((node) => node.id), [shown]);
   const selection = useSelection(order);
   const picked = shown.filter((node) => selection.selected.has(node.id));
@@ -92,12 +93,12 @@ export function FolderView({
         rename.reset();
         setEditing({ kind: "rename", node });
       }
-      if (action === "delete") trash.mutate(node.id);
+      if (action === "delete") setDeleting([node]);
       if (action === "details") setEditing({ kind: "details", node });
       if (action === "subfolder") newFolder(node.id);
       if (action === "move") setEditing({ kind: "move", ids: [node.id] });
     },
-    [onOpen, download, rename, trash, newFolder],
+    [onOpen, download, rename, newFolder],
   );
   const single = picked.length === 1 ? picked[0] : undefined;
   useDriveShortcuts({
@@ -109,11 +110,7 @@ export function FolderView({
       if (single) onAction("rename", single);
     },
     onDelete: () => {
-      if (picked.length > 0)
-        trashMany.mutate(
-          picked.map((node) => node.id),
-          { onSuccess: selection.clear },
-        );
+      if (picked.length > 0) setDeleting(picked);
     },
     onNewFolder: () => newFolder(folderId),
     onSelectAll: selection.selectAll,
@@ -139,7 +136,7 @@ export function FolderView({
 
   async function startUpload(files: File[]) {
     if (files.length === 0) return;
-    await trackTask(
+    const outcomes = await trackTask(
       {
         kind: "upload",
         label: translate("drive.upload"),
@@ -147,21 +144,32 @@ export function FolderView({
         detail: files[0]?.name,
       },
       () => runUpload(files),
-      {
-        done: translate("admin.toast.done", { name: translate("drive.upload") }),
-        failed: translate("admin.toast.failed", { name: translate("drive.upload") }),
-      },
     );
+    const failed = outcomes.filter((outcome) => outcome === "failed").length;
+    const done = outcomes.filter((outcome) => outcome === "done").length;
+    if (failed > 0) {
+      toast({
+        variant: "error",
+        title: translate("drive.uploadsFailed", { count: failed }),
+        description: translate("drive.uploadsFailedHint"),
+      });
+    } else if (done > 0) {
+      toast({
+        variant: "success",
+        title: translate("admin.toast.done", { name: translate("drive.upload") }),
+        description: done === 1 ? files[0]?.name : translate("drive.itemCount", { count: done }),
+      });
+    }
   }
 
-  async function runUpload(files: File[]) {
+  async function runUpload(files: File[]): Promise<UploadOutcome[]> {
     const groups = groupByFolder(files);
-    if (groups.size === 1 && groups.has("")) {
-      await uploads.start(files, folderId);
-      return;
-    }
+    if (groups.size === 1 && groups.has("")) return uploads.start(files, folderId);
     const ids = await ensureFolders(groups.keys(), folderId, createFolderIn);
-    for (const [dir, list] of groups) await uploads.start(list, ids.get(dir) ?? folderId);
+    const outcomes: UploadOutcome[] = [];
+    for (const [dir, list] of groups)
+      outcomes.push(...(await uploads.start(list, ids.get(dir) ?? folderId)));
+    return outcomes;
   }
 
   return (
@@ -192,7 +200,7 @@ export function FolderView({
       />
       <section
         aria-label={translate("drive.files")}
-        className={`relative min-h-64 rounded-2xl transition-colors ${dragging ? "bg-primary-tint outline-2 outline-primary outline-dashed" : ""}`}
+        className={`relative min-h-64 rounded-2xl transition-colors ${dragging ? "bg-admin-brand-soft outline-2 outline-primary outline-dashed" : ""}`}
         onDragOver={(event) => {
           if (!event.dataTransfer.types.includes("Files")) return;
           event.preventDefault();
@@ -208,7 +216,7 @@ export function FolderView({
         }}
       >
         {dragging ? (
-          <p className="pointer-events-none absolute inset-x-0 top-6 z-10 text-center text-caption font-semibold text-on-primary-tint">
+          <p className="pointer-events-none absolute inset-x-0 top-6 z-10 text-center text-caption font-semibold text-admin-on-tint">
             {translate("drive.dropToUpload")}
           </p>
         ) : null}
@@ -230,12 +238,12 @@ export function FolderView({
               onAction={onAction}
             />
           ) : (
-            <div className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
+            <div className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
               <DataTable table={table} bare minWidth="min-w-150" fetching={folder.isFetching} />
             </div>
           )}
           {paging.onFirstPage && nextCursor === null ? null : (
-            <div className="mt-4 overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
+            <div className="mt-4 overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
               <TablePager
                 shown={items.length}
                 pageSize={paging.pageSize}
@@ -256,23 +264,35 @@ export function FolderView({
         <BulkBar
           count={picked.length}
           canDownload={picked.some((node) => node.kind === "file" && node.scan_status === "clean")}
-          onDelete={() => {
-            const ids = picked.map((node) => node.id);
-            void trackTask(
-              { kind: "delete", label: translate("drive.delete"), total: ids.length },
-              () => trashMany.mutateAsync(ids),
-              {
-                done: translate("admin.toast.done", { name: translate("drive.delete") }),
-                failed: translate("admin.toast.failed", { name: translate("drive.delete") }),
-              },
-            ).then(selection.clear, () => undefined);
-          }}
+          onDelete={() => setDeleting(picked)}
           onMove={() => setEditing({ kind: "move", ids: picked.map((node) => node.id) })}
           onDownload={() => {
             for (const node of picked)
               if (node.kind === "file" && node.scan_status === "clean") download.mutate(node.id);
           }}
           onClear={selection.clear}
+        />
+      ) : null}
+      {deleting ? (
+        <ConfirmDeleteDialog
+          nodes={deleting}
+          onCancel={() => setDeleting(null)}
+          onConfirm={() => {
+            const ids = deleting.map((node) => node.id);
+            const name =
+              deleting.length === 1
+                ? (deleting[0]?.name ?? "")
+                : translate("drive.itemCount", { count: deleting.length });
+            setDeleting(null);
+            void trackTask(
+              { kind: "delete", label: translate("drive.delete"), total: ids.length },
+              () => trashMany.mutateAsync(ids),
+              {
+                done: translate("drive.deletedToast", { name }),
+                failed: translate("drive.deleteFailedToast", { name }),
+              },
+            ).then(selection.clear, () => undefined);
+          }}
         />
       ) : null}
       <FolderDialogs

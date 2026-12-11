@@ -23,7 +23,7 @@ function PausedBanner() {
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-reward bg-reward-tint p-5 text-on-reward-tint">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-body font-semibold">{translate("admin.pausedHeading")}</h2>
+        <h2 className="text-section font-bold">{translate("admin.pausedHeading")}</h2>
         <ApiTag />
       </div>
       <p className="text-caption">{translate("admin.pauseReasonMissing")}</p>
@@ -47,7 +47,7 @@ function ClosingBanner({ purgeAfter }: { purgeAfter: string | null }) {
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-admin-danger-line bg-danger-tint p-5 text-on-danger-tint">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-body font-semibold">
+        <h2 className="text-section font-bold">
           {translate("admin.closingLeft", { days: days === null ? "—" : days })}
         </h2>
         {days === null ? <ApiTag /> : null}

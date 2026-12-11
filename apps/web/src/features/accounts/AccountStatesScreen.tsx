@@ -20,8 +20,8 @@ export function AccountStatesScreen() {
           <AccountStateBanner status="paused" purgeAfter={null} />
           <AccountStateBanner status="closing" purgeAfter={null} />
         </div>
-        <section className="flex w-full min-w-0 flex-col gap-4 rounded-xl border border-admin-border bg-admin-surface p-5 sm:w-75">
-          <h2 className="text-body font-semibold">{translate("admin.rightColumnBecomes")}</h2>
+        <section className="flex w-full min-w-0 flex-col gap-4 rounded-2xl bg-admin-surface p-5 shadow-soft sm:p-7 sm:w-75">
+          <h2 className="text-section font-bold">{translate("admin.rightColumnBecomes")}</h2>
           <AdminButtonLink href="/admin/accounts" tone="primary" size="lg">
             {translate("admin.resumeAccount")}
           </AdminButtonLink>

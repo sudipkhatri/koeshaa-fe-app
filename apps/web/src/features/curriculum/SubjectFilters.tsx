@@ -32,7 +32,7 @@ export function SubjectFilters({
   const { translate } = useMessages();
   const ordered = [...grades].sort((left, right) => left.sort_order - right.sort_order);
   return (
-    <div className="flex flex-wrap items-end gap-3.5 rounded-xl border border-admin-border bg-admin-surface px-4.5 py-3.5">
+    <div className="flex flex-wrap items-end gap-3.5 rounded-2xl bg-admin-surface shadow-soft px-4.5 py-3.5">
       <ChoiceField
         label={translate("admin.grade")}
         value={gradeId}
@@ -68,9 +68,6 @@ export function SubjectFilters({
         />
         <span className="text-caption">{translate("admin.showRetired")}</span>
       </label>
-      <p className="mb-2 min-w-0 grow basis-70 text-caption text-admin-soft">
-        {translate("admin.subjectFiltersNote")}
-      </p>
     </div>
   );
 }

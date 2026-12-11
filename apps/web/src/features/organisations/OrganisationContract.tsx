@@ -38,9 +38,9 @@ export function OrganisationContract({ organisationId }: { organisationId: strin
   return (
     <section
       id="contract"
-      className="flex flex-col gap-4 rounded-xl border border-admin-border bg-admin-surface p-5"
+      className="flex flex-col gap-4 rounded-2xl bg-admin-surface p-5 shadow-soft sm:p-7"
     >
-      <h2 className="text-body font-semibold">{translate("admin.contract")}</h2>
+      <h2 className="text-section font-bold">{translate("admin.contract")}</h2>
       <QueryGate
         query={{
           isPending: pending,

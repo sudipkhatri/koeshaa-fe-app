@@ -86,7 +86,7 @@ export function RoleCreatePanel({
           <textarea
             id="role-description"
             rows={3}
-            className="min-h-24 rounded-square border border-admin-border bg-admin-surface px-3 py-2 text-admin-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="min-h-24 rounded-square border border-admin-border bg-admin-subtle px-3 py-2 text-admin-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             {...form.register("description")}
           />
         </div>

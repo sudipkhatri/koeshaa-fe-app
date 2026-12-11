@@ -13,10 +13,10 @@ export function AccountCard({
   children?: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-4 rounded-xl border border-admin-border bg-admin-surface px-6 py-5">
+    <section className="flex flex-col gap-4 rounded-2xl bg-admin-surface shadow-soft px-6 py-5">
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex min-w-0 grow flex-col gap-0.5">
-          <h2 className="text-body font-semibold">{title}</h2>
+          <h2 className="text-section font-bold">{title}</h2>
           {body ? <p className="text-caption text-admin-soft">{body}</p> : null}
         </div>
         {action}

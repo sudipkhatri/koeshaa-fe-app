@@ -5,6 +5,8 @@ import type { Locale, MessageKey } from "@keoshaa/i18n";
 import { createColumnHelper } from "@tanstack/react-table";
 import Link from "next/link";
 
+import { Avatar } from "@/components/admin/Avatar";
+
 import {
   Badge,
   IconTextCell,
@@ -59,12 +61,17 @@ export function accountsColumns(opts: {
         const user = info.row.original;
         const muted = user.status === "closing" || user.status === "closed";
         return (
-          <Link
-            href={`/admin/accounts/${user.id}`}
-            className={muted ? "text-admin-soft" : "font-medium text-admin-ink hover:text-primary"}
-          >
-            {info.getValue()}
-          </Link>
+          <span className="inline-flex items-center gap-3">
+            <Avatar name={info.getValue()} size="sm" />
+            <Link
+              href={`/admin/accounts/${user.id}`}
+              className={
+                muted ? "text-admin-soft" : "font-semibold text-admin-ink hover:text-primary"
+              }
+            >
+              {info.getValue()}
+            </Link>
+          </span>
         );
       },
     }),
@@ -85,6 +92,14 @@ export function accountsColumns(opts: {
     helper.accessor("account_kind", {
       header: translate("admin.kind"),
       enableSorting: false,
+      meta: {
+        filter: {
+          options: [
+            { value: "member", label: translate("admin.userKind.member") },
+            { value: "staff", label: translate("admin.userKind.staff") },
+          ],
+        },
+      },
       cell: (info) => {
         const kind = info.getValue();
         const known = kind === "member" || kind === "staff";
@@ -98,6 +113,14 @@ export function accountsColumns(opts: {
     helper.accessor("status", {
       header: translate("admin.status"),
       enableSorting: false,
+      meta: {
+        filter: {
+          options: (["active", "paused", "closing", "closed"] as const).map((value) => ({
+            value,
+            label: translate(`admin.userStatus.${value}`),
+          })),
+        },
+      },
       cell: (info) => {
         const user = info.row.original;
         const days = user.purge_after ? daysUntil(user.purge_after) : null;

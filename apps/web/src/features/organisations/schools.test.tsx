@@ -42,7 +42,7 @@ describe("admin schools list", () => {
     server.use(http.get(LIST, () => page([])));
     renderAdmin(<OrganisationsScreen />);
     expect(await screen.findByRole("heading", { name: "No schools" })).toBeTruthy();
-    expect(screen.getByText(/sorting and seat counts/)).toBeTruthy();
+    expect(screen.queryByText(/sorting and seat counts/)).toBeNull();
   });
 
   it("shows the schools you handle as cards, with seats marked as not backed", async () => {
@@ -63,7 +63,7 @@ describe("admin schools list", () => {
     const card = await screen.findByRole("link", { name: /Everest School/ });
     expect(card.getAttribute("href")).toBe(`/admin/organisations/${ORG_ID}`);
     expect(within(card).getByText("Seats held")).toBeTruthy();
-    expect(within(card).getByText("API to be added")).toBeTruthy();
+    expect(within(card).queryByText("API to be added")).toBeNull();
   });
 
   it("hides your schools when the account may not list them", async () => {
@@ -111,7 +111,6 @@ describe("admin schools list", () => {
     await screen.findByRole("link", { name: "First School" });
     expect(asked[0]?.get("kind")).toBe("school");
     fireEvent.change(screen.getByLabelText("Search by name"), { target: { value: " Everest " } });
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
     await waitFor(() => expect(asked.at(-1)?.get("q")).toBe("Everest"));
     fireEvent.click(screen.getByRole("button", { name: /Next/ }));
     expect(await screen.findByRole("link", { name: "Second School" })).toBeTruthy();

@@ -4,6 +4,12 @@ Every merged change adds a line under **Unreleased** in the right section.
 
 ## [Unreleased]
 
+### Changed
+
+- **Console redesign** (admin and school portal), following the approved design canvas: warm grey page, white cards separated by soft shadows instead of borders, Forest green only as the accent. Floating sidebar card (pinned or rail), top bar with language, tasks, notifications and a profile pill, page header card with a green-tint icon, and a footer on every page. The top bar, page header and footer stay in place; only the content scrolls. Buttons, inputs, status pills (with a dot), avatars, tables (grey header row, chip toolbar buttons, dark bulk bar), side panels (inset rounded panel, fixed Cancel/Save bar), dialogs and toasts restyled. Every table action works as before.
+- Console redesign, second pass: sidebar starts as a 72px rail that expands on hover (the collapse button pins it open), top bar breadcrumb ("People / Accounts", "Curriculum / Grade levels") and dot badges, profile menu and My account page (avatar header, section list) per the design; page header tabs sit inside the header card; Accounts has Everyone / Member / Staff filter pills (`FilterPills`); the question editor opens side by side (write and preview) with Write and Preview still available; school placeholder pages show a "Coming soon" empty state.
+- "API to be added" notes are no longer shown to users; the call sites stay in code to mark the missing endpoints.
+
 ### Added
 
 - Table toolbars have a **Search this table** box that matches text in any column of the rows shown (Accounts keeps its exact server search).

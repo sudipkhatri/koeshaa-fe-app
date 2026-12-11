@@ -101,7 +101,7 @@ describe("admin subject pools", () => {
     expect(screen.getByText("Physics")).toBeTruthy();
     expect(screen.getByText("PHY11")).toBeTruthy();
     expect(screen.getByText(/1 compulsory, 0 optional, pick 1/)).toBeTruthy();
-    expect(screen.getByText(/API to be added/)).toBeTruthy();
+    expect(screen.queryByText(/API to be added/)).toBeNull();
   });
 
   it("does not publish until the confirmation", async () => {

@@ -140,7 +140,6 @@ describe("admin subjects", () => {
     expect(screen.getByText("Partly ready")).toBeTruthy();
     expect(screen.getByText("1–3 of 3")).toBeTruthy();
     expect(screen.queryByText(/cannot be changed or removed once it exists/)).toBeNull();
-    expect(screen.getByText(/can now be edited and retired/)).toBeTruthy();
     expect(screen.queryByText("Old Science")).toBeNull();
   });
 

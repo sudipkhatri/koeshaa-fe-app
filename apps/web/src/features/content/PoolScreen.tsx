@@ -112,7 +112,7 @@ export function PoolScreen() {
           aria-label={translate("admin.poolPairLabel")}
           value={selected?.value ?? ""}
           onChange={(event) => setChoice(event.target.value)}
-          className="min-h-12 cursor-pointer rounded-lg border border-admin-border bg-admin-surface px-2.5 text-small text-admin-ink md:h-9 md:min-h-0"
+          className="min-h-12 cursor-pointer rounded-square border border-admin-border bg-admin-subtle px-2.5 text-small text-admin-ink md:h-9 md:min-h-0"
         >
           {options.map((option) => (
             <option key={option.value} value={option.value}>
@@ -199,9 +199,9 @@ function Earlier({
 }) {
   const { translate } = useMessages();
   return (
-    <section className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
+    <section className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
       <div className="border-b border-admin-rule px-5 py-3.5">
-        <h2 className="text-body font-semibold">{translate("admin.earlierVersions")}</h2>
+        <h2 className="text-section font-bold">{translate("admin.earlierVersions")}</h2>
       </div>
       <ul>
         {versions.map((version) => (
@@ -281,7 +281,7 @@ function PoolSide({
   });
   return (
     <div className="flex w-full min-w-0 flex-col gap-4 sm:w-75">
-      <section className="rounded-xl border border-admin-border bg-admin-surface p-5">
+      <section className="rounded-2xl bg-admin-surface p-5 shadow-soft sm:p-7">
         <h2 className="text-small font-semibold">{translate("admin.studentSees")}</h2>
         {shown ? (
           <>

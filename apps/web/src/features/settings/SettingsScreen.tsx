@@ -10,6 +10,7 @@ import {
   dataTableFeatures,
   DataTableToolbar,
   SelectionBar,
+  TableCard,
 } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
@@ -103,24 +104,28 @@ export function SettingsScreen() {
         </div>
       </div>
       {scope === "grade_level" ? <ApiNote what={translate("admin.gradeScopeWhat")} /> : null}
-      <DataTableToolbar
-        table={table}
-        exportName="settings.csv"
-        onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "settings"] })}
-      />
       <SelectionBar table={table} exportName="settings.csv" />
-      <QueryGate
-        query={settings}
-        isEmpty={rows.length === 0}
-        emptyTitle={filtering ? "admin.noSettingsMatch" : "admin.emptySettings"}
-        emptyMessage={filtering ? "admin.noSettingsMatchBody" : "admin.emptySettingsBody"}
-      >
-        <DataTable
+
+      <TableCard>
+        <DataTableToolbar
           table={table}
-          minWidth="min-w-190"
-          fetching={settings.isFetching && !settings.isLoading}
+          exportName="settings.csv"
+          onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "settings"] })}
         />
-      </QueryGate>
+
+        <QueryGate
+          query={settings}
+          isEmpty={rows.length === 0}
+          emptyTitle={filtering ? "admin.noSettingsMatch" : "admin.emptySettings"}
+          emptyMessage={filtering ? "admin.noSettingsMatchBody" : "admin.emptySettingsBody"}
+        >
+          <DataTable
+            table={table}
+            minWidth="min-w-190"
+            fetching={settings.isFetching && !settings.isLoading}
+          />
+        </QueryGate>
+      </TableCard>
       <p className="text-caption text-admin-soft">{translate("admin.settingsListNote")}</p>
     </AdminPage>
   );

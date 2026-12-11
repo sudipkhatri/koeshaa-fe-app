@@ -39,8 +39,8 @@ export function PlacePicker({
   const [ideas, setIdeas] = useState<Named[]>([]);
 
   return (
-    <section className="rounded-xl border border-admin-border bg-admin-surface p-5">
-      <h2 className="text-body font-semibold">{translate("admin.whereItGoes")}</h2>
+    <section className="rounded-2xl bg-admin-surface p-5 shadow-soft sm:p-7">
+      <h2 className="text-section font-bold">{translate("admin.whereItGoes")}</h2>
       <p className="mt-1 mb-4 text-caption text-admin-soft">{translate("admin.whereItGoesHelp")}</p>
       <div className="flex flex-wrap gap-3">
         <ChoiceField

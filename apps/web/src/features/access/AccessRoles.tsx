@@ -65,8 +65,8 @@ export function AccessRoles({
   const list = roles.data;
 
   return (
-    <section className="flex flex-col gap-4 rounded-xl border border-admin-border bg-admin-surface p-5">
-      <h2 className="text-body font-semibold">{translate("admin.roles")}</h2>
+    <section className="flex flex-col gap-4 rounded-2xl bg-admin-surface p-5 shadow-soft sm:p-7">
+      <h2 className="text-section font-bold">{translate("admin.roles")}</h2>
       {assignments.length === 0 ? (
         <p className="text-caption text-admin-soft">{translate("admin.emptyRolesHeldBody")}</p>
       ) : (

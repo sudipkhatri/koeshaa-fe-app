@@ -57,7 +57,7 @@ export function AdminHomeScreen() {
         </AdminButtonLink>
       }
     >
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         <CountCard
           label={translate("admin.organisations")}
           query={organisations}
@@ -91,12 +91,12 @@ export function AdminHomeScreen() {
           detail={translate("admin.failedLastDay")}
         />
       </div>
-      <div className="flex flex-wrap gap-5">
+      <div className="flex flex-wrap items-start gap-6">
         <Panel className="grow-2 basis-105">
-          <div className="flex items-center gap-3 border-b border-admin-rule px-4.5 py-3.5">
-            <h2 className="grow text-body font-semibold">{translate("admin.leadsToCall")}</h2>
+          <div className="flex items-center gap-3 px-6 py-4">
+            <h2 className="grow text-section font-bold">{translate("admin.leadsToCall")}</h2>
             <Link
-              className="text-caption font-semibold text-primary underline hover:text-primary-pressed"
+              className="text-small font-semibold text-primary hover:text-primary-pressed"
               href="/admin/school-leads"
             >
               {translate("admin.allLeads")}
@@ -112,8 +112,8 @@ export function AdminHomeScreen() {
             <LeadsToCall leads={openLeads} translate={translate} />
           </QueryGate>
         </Panel>
-        <Panel className="flex grow basis-70 flex-col gap-3.5 p-4.5">
-          <h2 className="text-body font-semibold">{translate("admin.needsALook")}</h2>
+        <Panel className="flex grow basis-70 flex-col gap-1 py-2">
+          <h2 className="px-6 py-3.5 text-section font-bold">{translate("admin.needsALook")}</h2>
           {failedToday.length > 0 ? (
             <Alert
               href="/admin/deliveries"
@@ -151,8 +151,8 @@ function LeadsToCall({ leads, translate }: { leads: Lead[]; translate: Translate
 }
 
 const alertTone = {
-  danger: "bg-danger-tint text-on-danger-tint",
-  reward: "bg-reward-tint text-on-reward-tint",
+  danger: "bg-admin-bad-tint text-admin-bad-ink",
+  reward: "bg-admin-warn-tint text-admin-warn-ink",
   sky: "bg-sky-tint text-on-sky-tint",
 } as const;
 
@@ -168,13 +168,16 @@ function Alert({
   detail?: string;
 }) {
   return (
-    <Link href={href} className={`flex gap-2.75 rounded-square p-3 ${alertTone[tone]}`}>
-      <span className="mt-px">
+    <Link
+      href={href}
+      className="flex items-center gap-3.5 border-t border-admin-rule px-6 py-3.5 hover:bg-admin-subtle"
+    >
+      <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${alertTone[tone]}`}>
         <AdminIcon name={tone === "sky" ? "info" : "alert"} />
       </span>
-      <span className="flex min-w-0 flex-col items-start gap-1">
-        <span className="font-semibold">{title}</span>
-        {detail ? <span className="text-caption">{detail}</span> : <ApiTag />}
+      <span className="flex min-w-0 flex-col items-start">
+        <span className="text-small font-semibold text-admin-ink">{title}</span>
+        {detail ? <span className="text-caption text-admin-soft">{detail}</span> : <ApiTag />}
       </span>
     </Link>
   );

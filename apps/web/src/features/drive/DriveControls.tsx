@@ -17,7 +17,7 @@ const SORTS: readonly [SortKey, "drive.sortName" | "drive.sortSize" | "drive.sor
 ];
 
 const control =
-  "min-h-10 rounded-lg border border-admin-border bg-admin-surface px-3 text-caption text-admin-ink outline-none focus-visible:relative focus-visible:z-10 focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15";
+  "min-h-10 rounded-square border border-admin-border bg-admin-subtle px-3 text-caption text-admin-ink outline-none focus-visible:relative focus-visible:z-10 focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15";
 
 /** Search, type filter, sort and count, then New folder, Upload and the grid/list switch. */
 export function DriveControls({
@@ -53,7 +53,7 @@ export function DriveControls({
 }) {
   const { translate } = useMessages();
   return (
-    <div className="flex flex-wrap items-center gap-2.5 border-b border-admin-border pb-4">
+    <div className="flex flex-wrap items-center gap-2.5 border-b border-admin-rule pb-4">
       <label className="relative w-full sm:w-64">
         <span className="sr-only">{translate("drive.searchFolder")}</span>
         <AdminIcon
@@ -122,17 +122,14 @@ export function DriveControls({
             {upload}
           </>
         ) : null}
-        <div
-          role="group"
-          className="inline-flex rounded-lg border border-admin-border bg-admin-page p-0.5"
-        >
+        <div role="group" className="inline-flex rounded-square bg-admin-chip p-0.75">
           {(["grid", "list"] as const).map((item) => (
             <button
               key={item}
               type="button"
               aria-pressed={layout === item}
               aria-label={translate(item === "grid" ? "drive.gridView" : "drive.listView")}
-              className={`inline-flex size-9 cursor-pointer items-center justify-center rounded-md ${layout === item ? "bg-admin-surface text-admin-ink shadow-card" : "text-admin-soft hover:text-admin-ink"}`}
+              className={`inline-flex size-9 cursor-pointer items-center justify-center rounded-md ${layout === item ? "bg-admin-surface text-admin-ink shadow-menu" : "text-admin-soft hover:text-admin-ink"}`}
               onClick={() => onLayout(item)}
             >
               <AdminIcon name={item} className="size-4" />

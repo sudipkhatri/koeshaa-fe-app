@@ -6,7 +6,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
 import { ContentSkeleton } from "@/components/ui/Skeleton";
-import { StateView } from "@/components/ui/StateView";
+import { EmptyState } from "./EmptyState";
 import { useMessages } from "@/lib/locale";
 
 import { AdminButton } from "./AdminButton";
@@ -17,6 +17,7 @@ export function QueryGate({
   emptyTitle,
   emptyMessage,
   inset = false,
+  framed = true,
   children,
 }: {
   query: Pick<UseQueryResult, "isPending" | "error" | "refetch">;
@@ -24,44 +25,70 @@ export function QueryGate({
   emptyTitle: MessageKey;
   emptyMessage: MessageKey;
   inset?: boolean;
+  /** False when the gate already sits inside a card, so states are not boxed twice. */
+  framed?: boolean;
   children: ReactNode;
 }) {
   const { translate } = useMessages();
-  if (query.isPending) {
-    return <ContentSkeleton label={translate("ui.loading")} />;
-  }
-  if (query.error instanceof NetworkError) {
-    return (
-      <StateView
-        title={translate("state.offlineTitle")}
-        message={translate("state.offlineMessage")}
-        retryLabel={translate("ui.retry")}
-        onRetry={() => void query.refetch()}
-      />
-    );
-  }
-  if (query.error instanceof ApiError && query.error.status === 403) {
-    return (
-      <StateView title={translate("errors.FORBIDDEN")} message={translate("errors.FORBIDDEN")} />
-    );
-  }
-  if (query.error) {
-    return (
-      <StateView
-        title={translate("state.errorTitle")}
-        message={translate("state.errorMessage")}
-        retryLabel={translate("ui.retry")}
-        onRetry={() => void query.refetch()}
-      />
-    );
-  }
-  if (isEmpty) {
-    if (inset) {
-      return <p className="px-4.5 py-3 text-caption text-admin-soft">{translate(emptyMessage)}</p>;
+  const state = gateState();
+  if (state === null) return children;
+  return state;
+
+  function gateState(): ReactNode {
+    if (query.isPending) {
+      return <ContentSkeleton label={translate("ui.loading")} />;
     }
-    return <StateView title={translate(emptyTitle)} message={translate(emptyMessage)} />;
+    if (query.error instanceof NetworkError) {
+      return (
+        <EmptyState
+          framed={framed}
+          kind="offline"
+          title={translate("state.offlineTitle")}
+          message={translate("state.offlineMessage")}
+          retryLabel={translate("ui.retry")}
+          onRetry={() => void query.refetch()}
+        />
+      );
+    }
+    if (query.error instanceof ApiError && query.error.status === 403) {
+      return (
+        <EmptyState
+          framed={framed}
+          kind="forbidden"
+          title={translate("errors.FORBIDDEN")}
+          message={translate("errors.FORBIDDEN")}
+        />
+      );
+    }
+    if (query.error) {
+      return (
+        <EmptyState
+          framed={framed}
+          kind="error"
+          title={translate("state.errorTitle")}
+          message={translate("state.errorMessage")}
+          retryLabel={translate("ui.retry")}
+          onRetry={() => void query.refetch()}
+        />
+      );
+    }
+    if (isEmpty) {
+      if (inset) {
+        return (
+          <p className="px-4.5 py-3 text-caption text-admin-soft">{translate(emptyMessage)}</p>
+        );
+      }
+      return (
+        <EmptyState
+          framed={framed}
+          kind="empty"
+          title={translate(emptyTitle)}
+          message={translate(emptyMessage)}
+        />
+      );
+    }
+    return null;
   }
-  return children;
 }
 
 export function LoadMore({

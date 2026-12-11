@@ -84,7 +84,7 @@ describe("admin account", () => {
     renderAdmin(<AccountScreen userId={LEAD_ID} />);
     expect(await screen.findByRole("heading", { name: "Asha Shrestha" })).toBeTruthy();
     expect(screen.getByText(/under 13: no/)).toBeTruthy();
-    expect(screen.getByText("API to be added")).toBeTruthy();
+    expect(screen.queryByText("API to be added")).toBeNull();
     expect(screen.getByText(/Source: parent/)).toBeTruthy();
     expect(screen.getByText("asha2069")).toBeTruthy();
     expect(screen.getByText("+977 9800000002")).toBeTruthy();

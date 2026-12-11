@@ -11,6 +11,7 @@ import {
   dataTableFeatures,
   DataTableToolbar,
   SelectionBar,
+  TableCard,
 } from "@/components/ui/data-table";
 import { ChoiceField } from "@/components/ui/TextField";
 import { useMessages } from "@/lib/locale";
@@ -114,36 +115,42 @@ export function DeliveriesScreen() {
         </AdminButton>
         <ApiTag />
       </div>
-      <DataTableToolbar
-        table={table}
-        exportName="deliveries.csv"
-        onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "deliveries"] })}
-      />
       <SelectionBar table={table} exportName="deliveries.csv" />
-      <QueryGate
-        query={page}
-        isEmpty={deliveries.length === 0 && cursors.length === 1}
-        emptyTitle="admin.emptyDeliveries"
-        emptyMessage="admin.emptyDeliveriesBody"
-      >
-        <DataTable
+
+      <TableCard>
+        <DataTableToolbar
           table={table}
-          minWidth="min-w-260"
-          fetching={page.isFetching && !page.isLoading}
-          footer={
-            <TablePager
-              shown={deliveries.length}
-              pageSize={pageSize}
-              onPageSize={setPageSize}
-              hasPrevious={cursors.length > 1}
-              hasNext={nextCursor !== null}
-              pending={page.isFetching}
-              onPrevious={popCursor}
-              onNext={() => pushCursor(nextCursor)}
-            />
+          exportName="deliveries.csv"
+          onRefresh={() =>
+            void queryClient.invalidateQueries({ queryKey: ["admin", "deliveries"] })
           }
         />
-      </QueryGate>
+
+        <QueryGate
+          query={page}
+          isEmpty={deliveries.length === 0 && cursors.length === 1}
+          emptyTitle="admin.emptyDeliveries"
+          emptyMessage="admin.emptyDeliveriesBody"
+        >
+          <DataTable
+            table={table}
+            minWidth="min-w-260"
+            fetching={page.isFetching && !page.isLoading}
+            footer={
+              <TablePager
+                shown={deliveries.length}
+                pageSize={pageSize}
+                onPageSize={setPageSize}
+                hasPrevious={cursors.length > 1}
+                hasNext={nextCursor !== null}
+                pending={page.isFetching}
+                onPrevious={popCursor}
+                onNext={() => pushCursor(nextCursor)}
+              />
+            }
+          />
+        </QueryGate>
+      </TableCard>
       <p className="text-caption text-admin-soft">{translate("admin.deliveryMaskNote")}</p>
     </AdminPage>
   );
@@ -151,7 +158,7 @@ export function DeliveriesScreen() {
 
 function Stat({ label, tone = "text-admin-ink" }: { label: string; tone?: string }) {
   return (
-    <article className="flex flex-col gap-0.5 rounded-xl border border-admin-border bg-admin-surface px-4 py-3.5">
+    <article className="flex flex-col gap-0.5 rounded-2xl bg-admin-surface shadow-soft px-4 py-3.5">
       <p className="text-micro font-semibold tracking-wider text-admin-soft uppercase">{label}</p>
       <p className={`text-greeting font-bold tabular-nums ${tone}`}>—</p>
     </article>

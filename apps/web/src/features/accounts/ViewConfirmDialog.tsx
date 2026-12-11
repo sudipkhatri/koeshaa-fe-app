@@ -52,7 +52,7 @@ export function ViewConfirmDialog({ userId, name, onClose }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="view-confirm-title"
-        className="w-full max-w-md overflow-hidden rounded-xl border border-admin-border bg-admin-surface shadow-lg"
+        className="w-full max-w-md overflow-hidden rounded-2xl bg-admin-surface shadow-lg"
       >
         <div className="flex gap-3.5 px-6 pt-5">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-square bg-reward-tint text-on-reward-tint">
@@ -105,7 +105,7 @@ export function ViewConfirmDialog({ userId, name, onClose }: Props) {
             required
             disabled={start.isPending}
             placeholder={translate("admin.viewReasonPlaceholder")}
-            className="mt-1.5 w-full resize-y rounded-lg border border-admin-border bg-admin-surface px-3 py-2.5 text-small text-admin-ink outline-none focus:border-primary"
+            className="mt-1.5 w-full resize-y rounded-square border border-admin-border bg-admin-subtle px-3 py-2.5 text-small text-admin-ink outline-none focus:border-primary"
           />
           <p className="mt-1.5 text-tag text-admin-soft">{translate("admin.viewReasonHint")}</p>
         </div>

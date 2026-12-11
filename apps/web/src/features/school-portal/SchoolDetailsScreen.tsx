@@ -132,7 +132,7 @@ export function SchoolDetailsScreen({ organisationId }: { organisationId: string
                         </span>
                       </div>
                     ) : (
-                      <div className="rounded-square border border-admin-border px-3.25 py-2.75">
+                      <div className="rounded-xl bg-admin-subtle px-3.5 py-3">
                         <Link
                           href={`/school/${item.organisation_id}`}
                           className="block text-caption font-semibold text-primary underline hover:text-primary-pressed"
@@ -173,7 +173,7 @@ function DetailsForm({ organisation }: { organisation: Organisation }) {
   return (
     <Panel>
       <div className="border-b border-admin-rule px-5 py-4">
-        <h2 className="text-body font-semibold">{translate("school.theSchool")}</h2>
+        <h2 className="text-section font-bold">{translate("school.theSchool")}</h2>
       </div>
       <form
         className="flex flex-col gap-3.5 px-5 py-4.5"
@@ -256,7 +256,7 @@ function TaxForm({ organisation }: { organisation: Organisation }) {
   return (
     <Panel>
       <div className="border-b border-admin-rule px-5 py-4">
-        <h2 className="text-body font-semibold">{translate("school.tax")}</h2>
+        <h2 className="text-section font-bold">{translate("school.tax")}</h2>
         <p className="text-caption text-admin-soft">{translate("school.taxBody")}</p>
       </div>
       <form

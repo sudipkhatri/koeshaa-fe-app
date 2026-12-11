@@ -86,7 +86,7 @@ export function DuplicateCard({
       .map((key) => (key in matchLabel ? translate(matchLabel[key]!) : key))
       .join(", ");
     return (
-      <article className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface opacity-85">
+      <article className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft opacity-85">
         <div className="flex flex-wrap items-center gap-2.5 border-b border-admin-rule px-5 py-3.5">
           <h2 className="min-w-0 grow text-title font-semibold">{title}</h2>
           <span className="text-caption text-admin-soft tabular-nums">
@@ -108,7 +108,7 @@ export function DuplicateCard({
   }
 
   return (
-    <article className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
+    <article className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
       <div className="flex flex-wrap items-center gap-2.5 border-b border-admin-rule px-5 py-3.5">
         <h2 className="min-w-0 grow text-title font-semibold">{title}</h2>
         <span className="text-caption text-admin-soft tabular-nums">
@@ -180,9 +180,7 @@ function AccountColumn({
     <div
       className={`min-w-0 grow basis-75 px-5 py-5 ${last ? "" : "border-b border-admin-rule md:border-r md:border-b-0"}`}
     >
-      <p className="mb-3 text-micro font-semibold tracking-widest text-admin-soft uppercase">
-        {label}
-      </p>
+      <p className="mb-3 text-caption font-semibold text-admin-ink">{label}</p>
       <dl className="flex flex-col gap-2.5">
         <Row
           label={translate("admin.name")}

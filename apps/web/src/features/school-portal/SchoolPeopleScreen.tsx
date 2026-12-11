@@ -141,7 +141,7 @@ export function SchoolPeopleScreen({ organisationId }: { organisationId: string 
 
       <Panel>
         <div className="border-b border-admin-rule px-5 py-4">
-          <h2 className="text-body font-semibold">{translate("school.addingTitle")}</h2>
+          <h2 className="text-section font-bold">{translate("school.addingTitle")}</h2>
           <p className="text-caption text-admin-soft">{translate("school.addingBody")}</p>
         </div>
         <div className="bg-admin-note px-5 py-3.5 text-caption text-on-reward-tint">
@@ -150,7 +150,7 @@ export function SchoolPeopleScreen({ organisationId }: { organisationId: string 
       </Panel>
 
       <Panel className="flex flex-col gap-2 px-5 py-4">
-        <p className="text-micro font-semibold tracking-widest text-admin-soft uppercase">
+        <p className="text-caption font-semibold text-admin-ink">
           {translate("school.peopleReal")}
         </p>
         <p className="text-caption text-on-reward-tint">{translate("school.canDoNote")}</p>

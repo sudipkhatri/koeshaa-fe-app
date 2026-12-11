@@ -36,22 +36,22 @@ export function HeaderPanel({
         type="button"
         aria-label={label}
         aria-expanded={open}
-        className="relative inline-flex size-10 cursor-pointer items-center justify-center rounded-lg text-admin-quiet hover:bg-admin-page hover:text-admin-ink"
+        className="relative inline-flex size-11 cursor-pointer items-center justify-center rounded-square bg-admin-surface text-admin-quiet shadow-soft hover:text-admin-ink md:size-10"
         onClick={() => setOpen((current) => !current)}
       >
         <AdminIcon name={icon} className="size-5" />
         {badge ? (
           <span
-            className={`absolute -top-0.5 -right-0.5 inline-flex min-w-4.5 items-center justify-center rounded-full px-1 text-tag font-semibold tabular-nums ${badgeTone === "danger" ? "bg-danger-fill text-on-danger-fill" : "bg-primary text-on-primary"}`}
+            className={`absolute top-1.5 right-1.5 size-2 rounded-full ring-2 ring-admin-surface ${badgeTone === "danger" ? "bg-admin-bad-ink" : "bg-primary"}`}
           >
-            {badge > 99 ? "99+" : badge}
+            <span className="sr-only">{badge > 99 ? "99+" : badge}</span>
           </span>
         ) : null}
       </button>
       {open ? (
         <section
           aria-label={title}
-          className="absolute top-full right-0 z-40 mt-2 flex max-h-160 w-80 sm:w-96 flex-col overflow-hidden rounded-2xl border border-admin-border bg-admin-surface shadow-card"
+          className="absolute top-full right-0 z-40 mt-2 flex max-h-160 w-80 sm:w-96 flex-col overflow-hidden rounded-2xl bg-admin-surface shadow-menu"
         >
           <header className="flex items-center gap-2 border-b border-admin-rule px-4 py-3">
             <h2 className="text-body font-semibold">{title}</h2>

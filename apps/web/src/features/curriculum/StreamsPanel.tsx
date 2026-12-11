@@ -15,7 +15,13 @@ import { StreamForm } from "./StreamForm";
 
 type Stream = components["schemas"]["StreamRead"];
 
-export function StreamsPanel({ includeRetired }: { includeRetired: boolean }) {
+export function StreamsPanel({
+  includeRetired,
+  onIncludeRetiredChange,
+}: {
+  includeRetired: boolean;
+  onIncludeRetiredChange: (next: boolean) => void;
+}) {
   const { translate } = useMessages();
   const streams = useStreams(includeRetired);
   const [adding, setAdding] = useState(false);
@@ -24,11 +30,19 @@ export function StreamsPanel({ includeRetired }: { includeRetired: boolean }) {
   const editing = list.find((stream) => stream.id === editingId);
 
   return (
-    <section className="flex w-full min-w-0 flex-col gap-2.5 sm:w-90">
+    <section className="flex w-full min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="min-w-0 grow text-body font-semibold">{translate("admin.streams")}</h2>
+        <label className="mr-auto inline-flex min-h-12 cursor-pointer items-center gap-2 md:min-h-0">
+          <input
+            type="checkbox"
+            className="size-4 accent-primary"
+            checked={includeRetired}
+            onChange={(event) => onIncludeRetiredChange(event.target.checked)}
+          />
+          <span className="text-caption">{translate("admin.showRetired")}</span>
+        </label>
         <AdminButton
-          tone="quiet"
+          tone="primary"
           aria-expanded={adding}
           onClick={() => {
             setAdding((open) => !open);
@@ -49,7 +63,7 @@ export function StreamsPanel({ includeRetired }: { includeRetired: boolean }) {
         emptyTitle="admin.emptyStreams"
         emptyMessage="admin.emptyStreamsBody"
       >
-        <ul className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
+        <ul className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
           {list.map((stream) => (
             <StreamRow
               key={stream.id}

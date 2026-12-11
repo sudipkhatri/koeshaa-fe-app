@@ -65,7 +65,7 @@ export function ReleasesScreen() {
               aria-label={translate("admin.subject")}
               value={chosen}
               onChange={(event) => setSubjectId(event.target.value)}
-              className="min-h-12 cursor-pointer rounded-lg border border-admin-border bg-admin-surface px-2.5 text-caption text-admin-ink md:h-9 md:min-h-0"
+              className="min-h-12 cursor-pointer rounded-square border border-admin-border bg-admin-subtle px-2.5 text-caption text-admin-ink md:h-9 md:min-h-0"
             >
               {list.map((item) => {
                 const grade = grades.data?.find((entry) => entry.id === item.grade_level_id)?.name;
@@ -112,8 +112,8 @@ export function ReleasesScreen() {
           />
         </QueryGate>
 
-        <section className="flex flex-col gap-2 rounded-xl border border-admin-border bg-admin-surface px-5 py-4">
-          <h2 className="text-micro font-semibold tracking-widest text-admin-soft uppercase">
+        <section className="flex flex-col gap-2 rounded-2xl bg-admin-surface shadow-soft px-5 py-4">
+          <h2 className="text-caption font-semibold text-admin-ink">
             {translate("admin.releasesMissingTitle")}
           </h2>
           <ul className="flex list-disc flex-col gap-1.5 pl-4.5 text-caption text-on-reward-tint">
@@ -224,7 +224,7 @@ function OpenCard({ release, subjectId }: { release: Release; subjectId: string 
       </div>
       <div className="flex flex-wrap gap-6 px-5 py-4">
         <div className="min-w-0 grow basis-70">
-          <p className="mb-2.5 text-micro font-semibold tracking-widest text-admin-soft uppercase">
+          <p className="mb-2.5 text-caption font-semibold text-admin-ink">
             {translate("admin.whatIsInIt")}
           </p>
           <ul className="flex flex-col gap-1.5 text-caption">
@@ -247,7 +247,7 @@ function OpenCard({ release, subjectId }: { release: Release; subjectId: string 
           </div>
         </div>
         <div className="min-w-0 grow basis-70">
-          <p className="mb-2.5 text-micro font-semibold tracking-widest text-admin-soft uppercase">
+          <p className="mb-2.5 text-caption font-semibold text-admin-ink">
             {translate("admin.releaseNotes")}
           </p>
           <p className="mb-3 text-caption">{release.notes?.trim() || "—"}</p>

@@ -26,9 +26,9 @@ export function OrganisationStudents({ organisationId }: { organisationId: strin
   return (
     <section
       id="students"
-      className="flex flex-col gap-3 rounded-xl border border-admin-border bg-admin-surface p-5"
+      className="flex flex-col gap-3 rounded-2xl bg-admin-surface p-5 shadow-soft sm:p-7"
     >
-      <h2 className="text-body font-semibold">{translate("admin.students")}</h2>
+      <h2 className="text-section font-bold">{translate("admin.students")}</h2>
       <p className="text-caption text-admin-soft">{translate("admin.studentsBody")}</p>
       <dl className="flex flex-col gap-2.5">
         <div className="flex justify-between gap-3">

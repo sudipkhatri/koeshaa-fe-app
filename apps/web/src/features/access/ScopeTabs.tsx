@@ -40,7 +40,7 @@ export function ScopeTabs({
             type="button"
             aria-pressed={active}
             title={hint ? translate(hint) : undefined}
-            className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-3 text-caption font-semibold transition-colors md:min-h-8 ${active ? "bg-admin-surface text-admin-ink shadow-card" : "text-admin-soft hover:text-admin-ink"}`}
+            className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-3 text-caption font-semibold transition-colors md:min-h-8 ${active ? "bg-admin-surface text-admin-ink shadow-menu" : "text-admin-soft hover:text-admin-ink"}`}
             onClick={() => onChange(key)}
           >
             {translate(label)}

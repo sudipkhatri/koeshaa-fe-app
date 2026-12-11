@@ -9,5 +9,12 @@ export { RowActions, type RowAction } from "./RowActions";
 export { SelectionBar, type SelectionAction } from "./SelectionBar";
 export { selectColumn } from "./select-column";
 export { TablePager } from "./TablePager";
-export { dataTableFeatures, type DataTableFeatures } from "./table-features";
+export {
+  dataTableFeatures,
+  FILTER_OPERATORS,
+  type ColumnFilterValue,
+  type DataTableFeatures,
+  type FilterOperator,
+} from "./table-features";
 export { ROW_CHOICES, type RowChoice, type TableMinWidth } from "./types";
+export { TableCard } from "./TableCard";

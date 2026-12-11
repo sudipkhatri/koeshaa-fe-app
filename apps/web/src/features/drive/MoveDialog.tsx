@@ -43,7 +43,7 @@ export function MoveDialog({
       onClose={onClose}
     >
       <Breadcrumbs path={path} onPick={setPath} />
-      <ul className="flex max-h-72 min-h-32 flex-col overflow-y-auto rounded-xl border border-admin-border">
+      <ul className="flex max-h-72 min-h-32 flex-col overflow-y-auto rounded-xl bg-admin-subtle">
         {folders.length === 0 ? (
           <li className="px-4 py-6 text-center text-caption text-admin-faint">
             {translate(folder.isPending ? "ui.loading" : "drive.noSubfolders")}
@@ -53,7 +53,7 @@ export function MoveDialog({
             <li key={node.id} className="border-b border-admin-rule last:border-b-0">
               <button
                 type="button"
-                className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-4 text-left text-caption hover:bg-admin-page"
+                className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-4 text-left text-caption hover:bg-admin-subtle"
                 onClick={() => setPath([...path, { id: node.id, name: node.name }])}
               >
                 <AdminIcon name="folder" className="size-4.5 text-reward" />

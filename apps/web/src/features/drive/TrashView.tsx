@@ -22,7 +22,7 @@ export function TrashView() {
   const nextCursor = trash.data?.nextCursor ?? null;
 
   return (
-    <section className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
+    <section className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
       <p className="border-b border-admin-rule px-6 py-3.5 text-caption text-admin-soft">
         {translate("drive.trashNote")}
       </p>

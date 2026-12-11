@@ -53,9 +53,9 @@ export function SitePageScreen() {
       <div className="flex flex-wrap items-start gap-5">
         <section
           aria-label={translate("admin.pages")}
-          className="flex w-full shrink-0 flex-col gap-1.5 self-start rounded-xl border border-admin-border bg-admin-surface p-3.5 sm:w-65"
+          className="flex w-full shrink-0 flex-col gap-1.5 self-start rounded-2xl bg-admin-surface shadow-soft p-3.5 sm:w-65"
         >
-          <h2 className="px-2 pt-1 pb-2 text-micro font-semibold tracking-widest text-admin-soft uppercase">
+          <h2 className="px-2 pt-1 pb-2 text-caption font-semibold text-admin-ink">
             {translate("admin.pages")}
           </h2>
           {SITE_SLUGS.map((item, index) => {

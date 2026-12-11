@@ -10,6 +10,7 @@ import {
   DataTableToolbar,
   SelectionBar,
   dataTableFeatures,
+  TableCard,
 } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
@@ -59,48 +60,52 @@ export function AcademicYears() {
   });
 
   return (
-    <section className="flex flex-col gap-2.5">
-      <DataTableToolbar
-        table={table}
-        exportName="academic-years.csv"
-        onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "curriculum"] })}
-        filters={<h2 className="text-body font-semibold">{translate("admin.academicYears")}</h2>}
-        actions={
-          <>
-            <AdminButton
-              tone="quiet"
-              aria-expanded={adding}
-              onClick={() => {
-                setAdding((open) => !open);
-                setEditingId(null);
-              }}
-            >
-              {translate("admin.addYear")}
-            </AdminButton>
-          </>
-        }
-      />
+    <section className="flex flex-col gap-3">
       {adding ? <YearForm onDone={() => setAdding(false)} /> : null}
       {editing ? (
         <YearForm key={editing.id} year={editing} onDone={() => setEditingId(null)} />
       ) : null}
-      <QueryGate
-        query={years}
-        isEmpty={list.length === 0}
-        emptyTitle="admin.emptyYears"
-        emptyMessage="admin.emptyYearsBody"
-      >
-        <SelectionBar table={table} exportName="academic-years.csv" />
-        <DataTable
+
+      <TableCard>
+        <DataTableToolbar
           table={table}
-          minWidth="min-w-190"
-          fetching={years.isFetching && !years.isLoading}
-          rowClassName={(row) =>
-            yearPlace(row.original, kathmanduDate()) === "current" ? "bg-primary-tint" : undefined
+          exportName="academic-years.csv"
+          onRefresh={() =>
+            void queryClient.invalidateQueries({ queryKey: ["admin", "curriculum"] })
+          }
+          actions={
+            <>
+              <AdminButton
+                tone="primary"
+                aria-expanded={adding}
+                onClick={() => {
+                  setAdding((open) => !open);
+                  setEditingId(null);
+                }}
+              >
+                {translate("admin.addYear")}
+              </AdminButton>
+            </>
           }
         />
-      </QueryGate>
-      <p className="text-caption text-admin-soft">{translate("admin.oneCurrentYear")}</p>
+
+        <QueryGate
+          query={years}
+          isEmpty={list.length === 0}
+          emptyTitle="admin.emptyYears"
+          emptyMessage="admin.emptyYearsBody"
+        >
+          <SelectionBar table={table} exportName="academic-years.csv" />
+          <DataTable
+            table={table}
+            minWidth="min-w-190"
+            fetching={years.isFetching && !years.isLoading}
+            rowClassName={(row) =>
+              yearPlace(row.original, kathmanduDate()) === "current" ? "bg-primary-tint" : undefined
+            }
+          />
+        </QueryGate>
+      </TableCard>
     </section>
   );
 }
