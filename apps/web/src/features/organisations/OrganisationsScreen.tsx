@@ -20,6 +20,7 @@ import { SEARCH_DEBOUNCE_MS } from "@/lib/create-cursor-list-store";
 import { useDebouncedValue } from "@/lib/useDebouncedValue";
 
 import { AdminButton } from "@/components/admin/AdminButton";
+import { AdminIcon } from "@/components/admin/AdminIcon";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { CreateSchoolPanel, ORGANISATION_KINDS } from "./CreateSchoolPanel";
 import { organisationsColumns, type OrganisationRow } from "./organisations-columns";
@@ -45,11 +46,6 @@ export function OrganisationsScreen() {
       icon="schools"
       description={translate("admin.pageInfo.organisations")}
       title={translate("admin.organisations")}
-      actions={
-        <AdminButton onClick={() => setCreating(true)}>
-          {translate("admin.createSchool")}
-        </AdminButton>
-      }
     >
       {creating ? (
         <CreateSchoolPanel
@@ -77,12 +73,12 @@ export function OrganisationsScreen() {
         </p>
       ) : null}
       <SchoolCards />
-      <AllOrganisations />
+      <AllOrganisations onCreate={() => setCreating(true)} />
     </AdminPage>
   );
 }
 
-function AllOrganisations() {
+function AllOrganisations({ onCreate }: { onCreate: () => void }) {
   const queryClient = useQueryClient();
   const { locale, translate } = useMessages();
   const kind = useOrganisationsTableStore((s) => s.kind);
@@ -137,6 +133,12 @@ function AllOrganisations() {
           search={searchDraft}
           onSearch={setSearchDraft}
           searchLabel={translate("admin.searchSchools")}
+          actions={
+            <AdminButton onClick={onCreate} size="toolbar">
+              <AdminIcon name="plus" className="size-3.5" />
+              {translate("admin.createSchool")}
+            </AdminButton>
+          }
           filters={
             <select
               aria-label={translate("admin.kind")}

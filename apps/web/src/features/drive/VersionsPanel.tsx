@@ -2,6 +2,7 @@
 
 import { StatusPill } from "@/components/ui/StatusPill";
 import { AdminButton } from "@/components/admin/AdminButton";
+import { Modal } from "@/components/admin/Modal";
 import { flattenPages } from "@/lib/pagination";
 import { formatDay, formatWhen } from "@/lib/format";
 import { QueryGate } from "@/components/admin/QueryGate";
@@ -18,16 +19,7 @@ export function VersionsPanel({ node, onClose }: { node: DriveNode; onClose: () 
   const title = translate("drive.versionsNamed", { name: node.name });
 
   return (
-    <section
-      aria-label={title}
-      className="flex flex-col gap-3 rounded-2xl bg-admin-surface shadow-soft px-6 py-4"
-    >
-      <div className="flex flex-wrap items-center gap-3">
-        <h2 className="min-w-0 grow font-semibold">{title}</h2>
-        <AdminButton tone="quiet" size="sm" onClick={onClose}>
-          {translate("drive.close")}
-        </AdminButton>
-      </div>
+    <Modal title={title} closeLabel={translate("drive.close")} onClose={onClose}>
       <p className="text-caption text-admin-soft">{translate("drive.versionsNote")}</p>
       <QueryGate
         query={versionsQuery}
@@ -71,6 +63,6 @@ export function VersionsPanel({ node, onClose }: { node: DriveNode; onClose: () 
           </AdminButton>
         ) : null}
       </QueryGate>
-    </section>
+    </Modal>
   );
 }

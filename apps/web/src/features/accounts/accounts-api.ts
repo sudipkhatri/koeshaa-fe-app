@@ -72,12 +72,15 @@ export function useOpenDuplicateCount() {
 export function useCreateAccount() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: AccountCreateValues & { identifier: string; locale: string }) => {
+    mutationFn: async (input: AccountCreateValues) => {
+      const member = input.accountKind === "member";
       const { data } = await api.POST("/api/v1/users", {
         body: {
           account_kind: input.accountKind,
           name: input.name.trim(),
-          identifiers: [{ kind: input.identifierKind, value: input.identifier, verified: false }],
+          default_role: member && input.role !== "none" ? input.role : null,
+          date_of_birth: member && input.dateOfBirth ? input.dateOfBirth : null,
+          identifiers: input.identifiers,
           locale: input.locale,
         },
       });

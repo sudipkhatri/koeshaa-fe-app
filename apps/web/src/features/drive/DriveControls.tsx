@@ -17,7 +17,7 @@ const SORTS: readonly [SortKey, "drive.sortName" | "drive.sortSize" | "drive.sor
 ];
 
 const control =
-  "min-h-10 rounded-square border border-admin-border bg-admin-subtle px-3 text-caption text-admin-ink outline-none focus-visible:relative focus-visible:z-10 focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15";
+  "min-h-10 rounded-square border border-admin-border bg-admin-surface px-3 text-caption text-admin-ink outline-none focus-visible:relative focus-visible:z-10 focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15";
 
 /** Search, type filter, sort and count, then New folder, Upload and the grid/list switch. */
 export function DriveControls({
@@ -58,7 +58,7 @@ export function DriveControls({
         <span className="sr-only">{translate("drive.searchFolder")}</span>
         <AdminIcon
           name="search"
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-admin-faint"
+          className="pointer-events-none absolute top-1/2 left-3 z-20 size-4 -translate-y-1/2 text-admin-faint"
         />
         <input
           type="search"
@@ -115,21 +115,24 @@ export function DriveControls({
       <div className="ml-auto flex flex-wrap items-center gap-2">
         {canAdd ? (
           <>
-            <AdminButton tone="quiet" onClick={onNewFolder}>
+            <AdminButton tone="quiet" size="compact" onClick={onNewFolder}>
               <AdminIcon name="folderPlus" className="size-4" />
               {translate("drive.newFolder")}
             </AdminButton>
             {upload}
           </>
         ) : null}
-        <div role="group" className="inline-flex rounded-square bg-admin-chip p-0.75">
+        <div
+          role="group"
+          className="inline-flex rounded-square border border-admin-border bg-admin-surface p-0.75"
+        >
           {(["grid", "list"] as const).map((item) => (
             <button
               key={item}
               type="button"
               aria-pressed={layout === item}
               aria-label={translate(item === "grid" ? "drive.gridView" : "drive.listView")}
-              className={`inline-flex size-9 cursor-pointer items-center justify-center rounded-md ${layout === item ? "bg-admin-surface text-admin-ink shadow-menu" : "text-admin-soft hover:text-admin-ink"}`}
+              className={`inline-flex size-9 cursor-pointer items-center justify-center rounded-md ${layout === item ? "bg-admin-chip text-admin-ink" : "text-admin-soft hover:text-admin-ink"}`}
               onClick={() => onLayout(item)}
             >
               <AdminIcon name={item} className="size-4" />

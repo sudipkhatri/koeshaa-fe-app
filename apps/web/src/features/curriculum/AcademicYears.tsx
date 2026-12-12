@@ -78,6 +78,7 @@ export function AcademicYears() {
               <AdminButton
                 tone="primary"
                 aria-expanded={adding}
+                size="toolbar"
                 onClick={() => {
                   setAdding((open) => !open);
                   setEditingId(null);

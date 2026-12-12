@@ -114,24 +114,6 @@ export function AccountsScreen() {
       title={translate("admin.accounts")}
       description={translate("admin.accountsSubtitle")}
       gap="gap-4"
-      actions={
-        <>
-          <AdminButtonLink href="/admin/duplicates" tone="quiet">
-            {translate("admin.duplicates")}
-            {duplicateCount && duplicateCount.count > 0 ? (
-              <span className="inline-flex min-h-4.5 min-w-4.5 items-center justify-center rounded-full bg-reward-tint px-1 text-tag font-bold text-on-reward-tint">
-                {duplicateCount.hasMore
-                  ? translate("admin.countMore", { count: duplicateCount.count })
-                  : duplicateCount.count}
-              </span>
-            ) : null}
-          </AdminButtonLink>
-          <AdminButton onClick={() => setCreating(true)}>
-            <AdminIcon name="plus" className="size-4" />
-            {translate("admin.createAccount")}
-          </AdminButton>
-        </>
-      }
     >
       {creating ? (
         <CreateAccountPanel
@@ -202,6 +184,24 @@ export function AccountsScreen() {
         <DataTableToolbar
           table={table}
           exportName="accounts.csv"
+          actions={
+            <>
+              <AdminButtonLink href="/admin/duplicates" tone="quiet" size="toolbar">
+                {translate("admin.duplicates")}
+                {duplicateCount && duplicateCount.count > 0 ? (
+                  <span className="inline-flex min-h-4.5 min-w-4.5 items-center justify-center rounded-full bg-reward-tint px-1 text-tag font-bold text-on-reward-tint">
+                    {duplicateCount.hasMore
+                      ? translate("admin.countMore", { count: duplicateCount.count })
+                      : duplicateCount.count}
+                  </span>
+                ) : null}
+              </AdminButtonLink>
+              <AdminButton size="toolbar" onClick={() => setCreating(true)}>
+                <AdminIcon name="plus" className="size-3.5" />
+                {translate("admin.createAccount")}
+              </AdminButton>
+            </>
+          }
           search={searchDraft}
           onSearch={setSearchDraft}
           searchLabel={translate("admin.searchAccounts")}

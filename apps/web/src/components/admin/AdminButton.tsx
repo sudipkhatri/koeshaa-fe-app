@@ -13,15 +13,19 @@ const buttonTone = {
 
 const buttonSize = {
   sm: "md:h-9 px-3 text-caption",
+  toolbar: "md:h-10 px-3.5 text-caption",
+  compact: "md:h-10 px-3.5 text-caption",
   md: "md:h-10 px-4 text-small",
   lg: "md:h-11 px-5 text-small",
 } as const;
+
+const TOOLBAR_TONE = "bg-admin-chip text-admin-ink hover:bg-admin-border";
 
 type Tone = keyof typeof buttonTone;
 type Size = keyof typeof buttonSize;
 
 function buttonClass(tone: Tone, size: Size, className: string): string {
-  return `inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-square font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-admin-border disabled:text-admin-faint md:min-h-0 ${buttonTone[tone]} ${buttonSize[size]} ${className}`;
+  return `inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-square font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-admin-border disabled:text-admin-faint md:min-h-0 ${size === "toolbar" ? TOOLBAR_TONE : buttonTone[tone]} ${buttonSize[size]} ${className}`;
 }
 
 export function AdminButton({

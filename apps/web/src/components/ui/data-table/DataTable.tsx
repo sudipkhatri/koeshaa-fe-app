@@ -144,7 +144,7 @@ export function DataTable<TData extends RowData>({
         bare={bare}
         fetching={fetching}
       >
-        <thead>
+        <thead className="sticky top-0 z-10">
           {table.getHeaderGroups().map((group) => (
             <tr key={group.id}>
               {group.headers.map((header) => (

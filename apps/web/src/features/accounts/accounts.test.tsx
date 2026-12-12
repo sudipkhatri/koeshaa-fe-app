@@ -152,11 +152,53 @@ describe("admin accounts", () => {
       expect(body).toEqual({
         account_kind: "member",
         name: "Sita Shrestha",
+        default_role: null,
+        date_of_birth: null,
         identifiers: [{ kind: "phone", value: "+9779800000002", verified: false }],
-        locale: "en",
+        locale: "ne",
       }),
     );
     expect(await screen.findByRole("link", { name: "Created Sita Shrestha." })).toBeTruthy();
+  });
+
+  it("creates a student with a date of birth and two sign-ins", async () => {
+    mockLists();
+    let body: unknown;
+    server.use(
+      http.post(LIST, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ success: true, data: user(LEAD_ID, "Sita Shrestha") });
+      }),
+    );
+    renderAdmin(<AccountsScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: "Create an account" }));
+    const form = within(screen.getByRole("dialog", { name: "Create an account" }));
+    fireEvent.change(form.getByLabelText("Name"), { target: { value: "Sita Shrestha" } });
+    fireEvent.click(form.getByRole("button", { name: /Role/ }));
+    fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: "Student" }));
+    fireEvent.change(form.getByLabelText("Phone number"), { target: { value: "9800000002" } });
+    fireEvent.click(form.getByRole("button", { name: "Create an account" }));
+    expect(await form.findByText(/Students need a date of birth/)).toBeTruthy();
+    fireEvent.change(form.getByLabelText(/Date of birth/), { target: { value: "2014-05-01" } });
+    fireEvent.click(form.getByRole("button", { name: "Add another sign-in" }));
+    fireEvent.change(form.getByLabelText("Email"), {
+      target: { value: "sita@example.com" },
+    });
+    fireEvent.click(form.getAllByLabelText("Verified")[1]!);
+    fireEvent.click(form.getByRole("button", { name: "Create an account" }));
+    await waitFor(() =>
+      expect(body).toEqual({
+        account_kind: "member",
+        name: "Sita Shrestha",
+        default_role: "student",
+        date_of_birth: "2014-05-01",
+        identifiers: [
+          { kind: "phone", value: "+9779800000002", verified: false },
+          { kind: "email", value: "sita@example.com", verified: true },
+        ],
+        locale: "ne",
+      }),
+    );
   });
 
   it("keeps the new account when creating fails offline", async () => {

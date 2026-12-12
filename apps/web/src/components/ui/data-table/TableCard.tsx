@@ -13,7 +13,7 @@ export function useInTableCard(): boolean {
 export function TableCard({ children }: { children: ReactNode }) {
   return (
     <InTableCard.Provider value>
-      <section className="min-w-0 overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
+      <section className="flex min-h-80 min-w-0 shrink flex-col overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
         {children}
       </section>
     </InTableCard.Provider>

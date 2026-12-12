@@ -23,15 +23,15 @@ export function DataTableShell({
   return (
     <div
       aria-busy={fetching || undefined}
-      className={bare || inCard ? "" : "overflow-hidden rounded-2xl bg-admin-surface shadow-soft"}
+      className={`flex min-h-0 flex-col ${bare || inCard ? "" : "overflow-hidden rounded-2xl bg-admin-surface shadow-soft"}`}
     >
-      {toolbar ? <div className="px-5 py-4">{toolbar}</div> : null}
+      {toolbar ? <div className="shrink-0 px-5 py-4">{toolbar}</div> : null}
       <div
-        className={`overflow-x-auto motion-safe:transition-opacity motion-safe:duration-150 ${fetching ? "opacity-60" : "opacity-100"}`}
+        className={`min-h-0 overflow-auto motion-safe:transition-opacity motion-safe:duration-150 ${fetching ? "opacity-60" : "opacity-100"}`}
       >
         <table className={`w-full border-collapse text-left ${minWidth}`}>{children}</table>
       </div>
-      {footer}
+      {footer ? <div className="shrink-0">{footer}</div> : null}
     </div>
   );
 }

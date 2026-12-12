@@ -128,12 +128,6 @@ export function SubjectsScreen() {
       description={translate("admin.pageInfo.subjects")}
       title={translate("admin.subjects")}
       back={{ href: "/admin/curriculum", label: translate("admin.curriculum") }}
-      actions={
-        <AdminButton aria-expanded={adding} onClick={() => setAdding((open) => !open)}>
-          <AdminIcon name="plus" className="size-4" />
-          {translate("admin.addSubject")}
-        </AdminButton>
-      }
     >
       {adding && grades.data && streams.data ? (
         <SubjectForm
@@ -166,6 +160,16 @@ export function SubjectsScreen() {
 
       <TableCard>
         <DataTableToolbar
+          actions={
+            <AdminButton
+              aria-expanded={adding}
+              size="toolbar"
+              onClick={() => setAdding((open) => !open)}
+            >
+              <AdminIcon name="plus" className="size-3.5" />
+              {translate("admin.addSubject")}
+            </AdminButton>
+          }
           table={table}
           exportName="subjects.csv"
           onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "subjects"] })}

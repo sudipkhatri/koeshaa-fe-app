@@ -88,6 +88,10 @@ export function GradeLevels({
           }
           actions={
             <>
+              <AdminButton size="toolbar" aria-expanded={adding} onClick={() => setAdding(!adding)}>
+                <AdminIcon name="plus" className="size-3.5" />
+                {translate("admin.addGrade")}
+              </AdminButton>
               <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 md:min-h-0">
                 <input
                   type="checkbox"

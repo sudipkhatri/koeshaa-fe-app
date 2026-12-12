@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import type { components } from "@keoshaa/api-client";
@@ -48,22 +50,6 @@ export function ContentScreen({ adding = false }: { adding?: boolean }) {
       icon="content"
       title={translate("admin.content")}
       description={translate("admin.contentSubtitle")}
-      actions={
-        <>
-          <AdminButtonLink href="/admin/content/changes" tone="quiet" size="sm">
-            {translate("admin.pendingEdits")}
-            {waiting.data !== undefined ? (
-              <span className="rounded-full bg-reward-tint px-1.5 text-tag font-semibold text-on-reward-tint">
-                {waiting.data ?? "—"}
-              </span>
-            ) : null}
-          </AdminButtonLink>
-          <AdminButtonLink href="/admin/content/new" size="sm">
-            <AdminIcon name="plus" className="size-4" />
-            {translate("admin.addContent")}
-          </AdminButtonLink>
-        </>
-      }
     >
       <QueryGate
         query={years}
@@ -73,7 +59,25 @@ export function ContentScreen({ adding = false }: { adding?: boolean }) {
       >
         <OpenReviewsPanel />
         <YearFilter years={years.data ?? []} yearId={yearId} onYear={setYearChoice} />
-        <CourseTable yearId={yearId} />
+        <CourseTable
+          yearId={yearId}
+          actions={
+            <>
+              <AdminButtonLink href="/admin/content/changes" tone="quiet" size="toolbar">
+                {translate("admin.pendingEdits")}
+                {waiting.data !== undefined ? (
+                  <span className="rounded-full bg-reward-tint px-1.5 text-tag font-semibold text-on-reward-tint">
+                    {waiting.data ?? "—"}
+                  </span>
+                ) : null}
+              </AdminButtonLink>
+              <AdminButtonLink href="/admin/content/new" size="toolbar">
+                <AdminIcon name="plus" className="size-3.5" />
+                {translate("admin.addContent")}
+              </AdminButtonLink>
+            </>
+          }
+        />
         <section className="flex flex-col gap-2 rounded-2xl bg-admin-surface shadow-soft px-5 py-4">
           <h2 className="text-caption font-semibold text-admin-ink">
             {translate("admin.contentPagesTitle")}
@@ -117,7 +121,7 @@ function YearFilter({
   );
 }
 
-function CourseTable({ yearId }: { yearId: string }) {
+function CourseTable({ yearId, actions }: { yearId: string; actions: ReactNode }) {
   const queryClient = useQueryClient();
   const { locale, translate } = useMessages();
   const pageSize = useContentTableStore((s) => s.pageSize);
@@ -169,6 +173,7 @@ function CourseTable({ yearId }: { yearId: string }) {
         <DataTableToolbar
           table={table}
           exportName="content.csv"
+          actions={actions}
           onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "content"] })}
         />
 

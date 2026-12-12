@@ -30,6 +30,8 @@ export function AdminNav({ pathname, onClose }: { pathname: string; onClose: () 
   const { menuOpen, collapsed, toggleCollapsed } = useAdminShell();
   const badges = useNavBadges(translate);
   const [peek, setPeek] = useState(false);
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  const expanded = (item: NavItem) => toggled[item.href] ?? isItemCurrent(pathname, item);
   const rail = collapsed && !menuOpen && !peek;
   const width = rail ? "w-62 md:w-18" : "w-62";
   const floating = collapsed && peek && !menuOpen;
@@ -41,6 +43,8 @@ export function AdminNav({ pathname, onClose }: { pathname: string; onClose: () 
       badge={badges(item.href)}
       rail={rail}
       onNavigate={onClose}
+      expanded={item.children ? expanded(item) : undefined}
+      onToggle={() => setToggled((open) => ({ ...open, [item.href]: !expanded(item) }))}
     />
   );
   return (
@@ -99,8 +103,8 @@ export function AdminNav({ pathname, onClose }: { pathname: string; onClose: () 
             {group.items.map((item) => (
               <li key={item.href} className={rail ? "relative" : undefined}>
                 {link(item)}
-                {!rail && item.children && isItemCurrent(pathname, item) ? (
-                  <ul className="mt-0.5 ml-5.5 flex flex-col gap-0.5 border-l border-admin-rule pl-2.5">
+                {!rail && item.children && expanded(item) ? (
+                  <ul className="mt-1 mb-1.5 flex flex-col gap-0.5 rounded-square bg-admin-page p-1">
                     {item.children.map((child) => {
                       const current = isChildCurrent(pathname, item, child.href);
                       return (
@@ -109,7 +113,7 @@ export function AdminNav({ pathname, onClose }: { pathname: string; onClose: () 
                             href={child.href}
                             aria-current={current ? "page" : undefined}
                             onClick={onClose}
-                            className={`flex min-h-11 items-center rounded-lg px-2.5 text-caption whitespace-nowrap md:min-h-8 ${current ? "bg-admin-brand-soft font-semibold text-admin-on-tint" : "text-admin-quiet hover:bg-admin-page hover:text-admin-ink"}`}
+                            className={`flex min-h-11 items-center rounded-lg pr-3 pl-9.5 text-small whitespace-nowrap md:min-h-9 ${current ? "bg-admin-surface font-semibold text-admin-on-tint shadow-soft" : "text-admin-quiet hover:bg-admin-surface hover:text-admin-ink"}`}
                           >
                             {translate(child.label)}
                           </Link>
@@ -151,6 +155,8 @@ function NavLink({
   badge,
   rail,
   onNavigate,
+  expanded,
+  onToggle,
 }: {
   item: NavItem;
   label: string;
@@ -158,6 +164,8 @@ function NavLink({
   badge: NavBadge | undefined;
   rail: boolean;
   onNavigate: () => void;
+  expanded: boolean | undefined;
+  onToggle: () => void;
 }) {
   const state = current
     ? "bg-primary font-semibold text-on-primary"
@@ -185,18 +193,33 @@ function NavLink({
       </>
     );
   }
+  const rowClass = `flex min-h-11 w-full items-center gap-3 rounded-square px-3 text-small font-medium whitespace-nowrap md:min-h-10 ${state}`;
+  if (item.children) {
+    return (
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={onToggle}
+        className={`cursor-pointer ${rowClass}`}
+      >
+        <AdminIcon name={item.icon} className="size-4.5 shrink-0" />
+        {label}
+        <AdminIcon
+          name="chevronRight"
+          className={`ml-auto size-4 opacity-60 motion-safe:transition-transform ${expanded ? "rotate-90" : ""}`}
+        />
+      </button>
+    );
+  }
   return (
     <Link
       href={item.href}
       aria-current={current ? "page" : undefined}
       onClick={onNavigate}
-      className={`flex min-h-11 items-center gap-3 rounded-square px-3 text-small font-medium whitespace-nowrap md:min-h-10 ${state}`}
+      className={rowClass}
     >
       <AdminIcon name={item.icon} className="size-4.5 shrink-0" />
       {label}
-      {item.children && !badge ? (
-        <AdminIcon name="chevronRight" className="ml-auto size-4 opacity-60" />
-      ) : null}
       {badge ? (
         <span
           className={`ml-auto inline-flex h-5 items-center rounded-full px-2 text-tag font-semibold ${badgeTone[badge.tone]}`}

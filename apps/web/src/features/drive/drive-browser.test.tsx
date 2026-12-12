@@ -77,8 +77,8 @@ describe("drive browser", () => {
     const path = screen.getByRole("navigation", { name: "Folder path" });
     expect(within(path).getByText("Physics notes").getAttribute("aria-current")).toBe("page");
 
-    fireEvent.click(screen.getByRole("button", { name: "Deleted files" }));
-    fireEvent.click(screen.getByRole("button", { name: "Deleted files" }));
+    fireEvent.click(screen.getByRole("button", { name: "Trash" }));
+    fireEvent.click(screen.getByRole("button", { name: "Trash" }));
     expect(await screen.findByText("Waves.pdf")).toBeTruthy();
 
     fireEvent.click(
@@ -102,7 +102,7 @@ describe("drive browser", () => {
     serveRoot();
     await openDrive();
 
-    expect(screen.getByText("1 folders")).toBeTruthy();
+    expect(screen.getByText("Folders · 1")).toBeTruthy();
     fireEvent.change(screen.getByPlaceholderText("Search this folder"), {
       target: { value: "chem" },
     });
@@ -197,14 +197,14 @@ describe("drive browser", () => {
     );
     await waitFor(() => expect(calls).toEqual(["delete"]));
 
-    fireEvent.click(screen.getByRole("button", { name: "Deleted files" }));
+    fireEvent.click(screen.getByRole("button", { name: "Trash" }));
     fireEvent.click(
       await screen.findByRole("button", { name: "Restore Chemistry past paper.pdf" }),
     );
     await waitFor(() => expect(calls).toEqual(["delete", "restore"]));
 
     const path = screen.getByRole("navigation", { name: "Folder path" });
-    expect(within(path).getByText("Deleted files").getAttribute("aria-current")).toBe("page");
+    expect(within(path).getByText("Trash").getAttribute("aria-current")).toBe("page");
     fireEvent.click(within(path).getByRole("button", { name: "Home" }));
     expect(await screen.findByRole("button", { name: "Open Physics notes" })).toBeTruthy();
   });
@@ -268,7 +268,7 @@ describe("drive browser", () => {
     fireEvent.click(
       within(menuFor("Chemistry past paper.pdf")).getByRole("menuitem", { name: "Versions" }),
     );
-    const panel = await screen.findByRole("region", {
+    const panel = await screen.findByRole("dialog", {
       name: "Versions of Chemistry past paper.pdf",
     });
     expect(await within(panel).findByText("Current")).toBeTruthy();

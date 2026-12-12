@@ -90,7 +90,7 @@ export function PermissionMatrix({
             <span className="sr-only">{translate("admin.filterPermissions")}</span>
             <AdminIcon
               name="search"
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-admin-faint"
+              className="pointer-events-none absolute top-1/2 left-3 z-20 size-4 -translate-y-1/2 text-admin-faint"
             />
             <input
               type="search"

@@ -50,11 +50,6 @@ export function WebhooksScreen() {
       description={translate("admin.pageInfo.webhooks")}
       title={translate("admin.webhooks")}
       gap="gap-4"
-      actions={
-        <AdminButton onClick={() => document.getElementById(ADD_WEBHOOK_ID)?.scrollIntoView()}>
-          {translate("admin.addWebhook")}
-        </AdminButton>
-      }
     >
       {secret ? (
         <SigningSecret key={secret} secret={secret} onDone={() => setSecret(null)} />
@@ -63,6 +58,14 @@ export function WebhooksScreen() {
 
       <TableCard>
         <DataTableToolbar
+          actions={
+            <AdminButton
+              size="toolbar"
+              onClick={() => document.getElementById(ADD_WEBHOOK_ID)?.scrollIntoView()}
+            >
+              {translate("admin.addWebhook")}
+            </AdminButton>
+          }
           table={table}
           exportName="webhooks.csv"
           onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "webhooks"] })}

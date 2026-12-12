@@ -49,6 +49,7 @@ export function UploadPopover({
         ref={trigger}
         aria-expanded={shown}
         aria-haspopup="dialog"
+        size="compact"
         onClick={() => setOpen((current) => !current)}
       >
         <AdminIcon name="upload" className="size-4" />

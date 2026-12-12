@@ -6,7 +6,7 @@ import { useMessages } from "@/lib/locale";
 
 import type { DriveNode } from "./api";
 
-/** Asks before moving files or folders to Deleted files. */
+/** Asks before moving files or folders to Trash. */
 export function ConfirmDeleteDialog({
   nodes,
   onCancel,
