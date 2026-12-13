@@ -6,10 +6,14 @@ Every merged change adds a line under **Unreleased** in the right section.
 
 ### Changed
 
+- Admin account **Access** picks a school in one search field (`GET /api/v1/organisations?kind=school&q=…`, debounced 300ms). Matches open under the field as you type.
+- Admin and school portals share RBAC matching and self-access fetch (`lib/permissions.ts`, `lib/rbac-self-access.ts`) but keep separate permission catalogues (`ADMIN_PERM` vs `SCHOOL_PERM`). Admin gates nav/deep links/actions by `effective_platform` (staff keep the full nav when self-access is forbidden; school members do not). School gates by org+platform grants with role fallback. See `docs/how-to/admin-on-the-web.md` and `docs/how-to/school-portal-on-the-web.md`.
 - Follow-ups for thin OpenAPI surfaces: checklist in `docs/how-to/openapi-follow-ups.md` (learner `course_id`, practice content pack, document kinds, activity/rest-day ids); Admin Content tools and school progress document show ApiNotes; Home Today notes which practice writes wait on the backend.
 
 ### Fixed
 
+- A school member on the admin console no longer sees staff navigation or overview tools when they lack those platform permissions. Staff who cannot read their own grants still keep the full nav.
+- A forbidden screen shows an access-denied page (heading, explanation, and a way back) instead of repeating "You cannot do this."
 - SOLID pass on the OpenAPI wire-all: split content admin tools (blocks / topic-chapter / item edit / import), shared `useActionError`, narrower content cache invalidation, Content and Search screens split under soft size limits, Search live field unmounted until `course_id` exists, Home Today practice actions for reveal / guess-first / tomorrow idea, and school progress documents require an explicit registered kind (no hard-coded `school_progress`).
 
 ### Added

@@ -234,6 +234,9 @@ export const ne = {
     notFoundTitle: "पेज भेटिएन",
     notFoundMessage: "यो पेज यहाँ छैन, वा लिंक गलत छ।",
     goHome: "गृहपृष्ठमा जानुहोस्",
+    forbiddenTitle: "पहुँच छैन",
+    forbiddenMessage: "यो हेर्ने अनुमति तपाईंको खातासँग छैन। पहुँच चाहिन्छ भने प्रशासकलाई भन्नुहोस्।",
+    backToOverview: "सारांशमा फर्कनुहोस्",
   },
   settings: {
     language: "भाषा",
