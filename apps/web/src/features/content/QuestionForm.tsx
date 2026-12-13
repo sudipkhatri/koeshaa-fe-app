@@ -71,7 +71,7 @@ export function QuestionForm({
     <form
       id={FORM_ID}
       noValidate
-      className="rounded-xl border border-admin-border bg-admin-surface p-5"
+      className="rounded-2xl bg-admin-surface p-5 shadow-soft sm:p-7"
       onSubmit={form.handleSubmit(async (values) => {
         setSaved(false);
         onOffline(false);

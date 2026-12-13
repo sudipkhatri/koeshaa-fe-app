@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { server } from "@/test/server";
 
 import { AccountProfile } from "./AccountProfile";
-import { ME, USER_ID, apiError, me, renderAccount, serveMe } from "@/test/account-test-utils";
+import { ME, apiError, me, renderAccount, serveMe } from "@/test/account-test-utils";
 
 function typeName(value: string) {
   fireEvent.change(screen.getByLabelText("Name"), { target: { value } });
@@ -14,16 +14,15 @@ function typeName(value: string) {
 describe("account profile", () => {
   beforeEach(() => window.localStorage.clear());
 
-  it("shows the profile, sign-in methods and account facts", async () => {
+  it("shows the profile and sign-in methods, without the side fact cards", async () => {
     serveMe();
     renderAccount(<AccountProfile />);
 
     expect(await screen.findByLabelText("Name")).toHaveProperty("value", "Bina Karki");
     expect(screen.getByText("bina@keoshaa.com")).toBeTruthy();
     expect(screen.getByText("Not verified")).toBeTruthy();
-    expect(screen.getByText(USER_ID)).toBeTruthy();
     expect(screen.getByText("Staff accounts hold no date of birth.")).toBeTruthy();
-    expect(screen.getByText("What staff cannot do here")).toBeTruthy();
+    expect(screen.queryByText("What staff cannot do here")).toBeNull();
     expect(screen.queryByText("There is an updated document to agree to")).toBeNull();
   });
 
@@ -104,12 +103,12 @@ describe("account profile", () => {
     expect(screen.getByLabelText("Name")).toHaveProperty("value", "Bina R.");
   });
 
-  it("flags documents still to agree to, with the missing endpoint noted", async () => {
+  it("flags documents still to agree to without developer notes", async () => {
     serveMe(me({ missing_consents: ["privacy_notice"] }));
     renderAccount(<AccountProfile />);
     expect(await screen.findByText("There is an updated document to agree to")).toBeTruthy();
     expect(screen.getByText("Outstanding: privacy_notice.")).toBeTruthy();
-    expect(screen.getByText(/no self-serve route to record that you agreed/)).toBeTruthy();
+    expect(screen.queryByText(/no self-serve route/)).toBeNull();
   });
 
   it("offers a retry when the account cannot load", async () => {

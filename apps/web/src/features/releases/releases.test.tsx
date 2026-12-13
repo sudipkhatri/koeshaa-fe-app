@@ -196,7 +196,7 @@ describe("admin releases", () => {
     expect((screen.getByRole("button", { name: /Start v9/ }) as HTMLButtonElement).disabled).toBe(
       true,
     );
-    expect(screen.getAllByText(/API to be added/).length).toBeGreaterThan(0);
+    expect(screen.queryAllByText(/API to be added/)).toHaveLength(0);
   });
 
   it("lists the items that block a publish", async () => {

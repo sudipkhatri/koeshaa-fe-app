@@ -5,7 +5,6 @@ import { ChoiceField } from "@/components/ui/ChoiceField";
 import { errorMessage, formatRetryTime } from "@/lib/errors";
 import { useMessages } from "@/lib/locale";
 import { AdminButton } from "@/components/admin/AdminButton";
-import { StatusPill } from "@/components/ui/StatusPill";
 import { formatDay } from "@/lib/format";
 import {
   poolChange,
@@ -16,26 +15,17 @@ import {
   useUpdatePoolDraft,
   type PoolVersion,
 } from "./pool-api";
-import {
-  ItemList,
-  PickField,
-  PoolList,
-  PublishDiff,
-  type Subject,
-  type Availability,
-} from "./PoolEditorParts";
+import { ItemGroup, PickField, PublishDiff, StatePill, type Subject } from "./PoolEditorParts";
 
 export function PoolEditor({
   draft,
   live,
   subjects,
-  availability,
   label,
 }: {
   draft: PoolVersion;
   live: PoolVersion | null;
   subjects: Subject[];
-  availability: Availability[];
   label: string;
 }) {
   const { locale, translate } = useMessages();
@@ -52,6 +42,15 @@ export function PoolEditor({
   const taken = new Set(draft.items.map((item) => item.subject_id));
   const spare = subjects.filter((subject) => !taken.has(subject.id));
   const change = poolChange(draft, live);
+  const names = new Map(
+    [...subjects, ...(live?.items ?? []), ...draft.items].map((entry) => [
+      "subject_id" in entry ? entry.subject_id : entry.id,
+      entry.name,
+    ]),
+  );
+  const onKind = (subjectId: string, kind: PoolVersion["items"][number]["kind"]) =>
+    void run(() => put.mutateAsync({ subject_id: subjectId, kind }));
+  const onRemove = (subjectId: string) => void run(() => remove.mutateAsync(subjectId));
 
   async function run(action: () => Promise<unknown>) {
     setFailure(null);
@@ -69,12 +68,12 @@ export function PoolEditor({
   }
 
   return (
-    <section className="rounded-xl border border-primary bg-admin-surface">
+    <section className="rounded-2xl bg-admin-surface shadow-soft">
       <div className="flex flex-wrap items-center gap-3 border-b border-admin-rule px-5 py-4">
         <span className="min-w-0 grow">
           <h2 className="text-button font-semibold">
             {translate("admin.versionLabel", { version: String(draft.version) })}{" "}
-            <StatusPill tone="reward">{translate("admin.draftLabel")}</StatusPill>
+            <StatePill state={draft.state} />
           </h2>
           <span className="mt-1 block text-caption text-admin-soft">
             {translate("admin.draftStarted", { date: formatDay(draft.created_at, locale) })}
@@ -88,7 +87,7 @@ export function PoolEditor({
                 label,
               })}
             </span>
-            <PublishDiff change={change} subjects={subjects} locale={locale} />
+            <PublishDiff change={change} names={names} locale={locale} />
             <span className="flex flex-wrap justify-end gap-2">
               <AdminButton
                 size="sm"
@@ -132,42 +131,28 @@ export function PoolEditor({
           </span>
         )}
       </div>
-      <PoolList
+      <ItemGroup
         title={translate("admin.everyoneTakes")}
-        kind="compulsory"
         items={draft.items.filter((item) => item.kind === "compulsory")}
-        subjects={subjects}
-        availability={availability}
         busy={busy}
-        onKind={(subjectId, kind) =>
-          void run(() => put.mutateAsync({ subject_id: subjectId, kind }))
-        }
-        onRemove={(subjectId) => void run(() => remove.mutateAsync(subjectId))}
+        onKind={onKind}
+        onRemove={onRemove}
       />
-      <div className="border-t border-admin-rule px-5 pt-4.5">
-        <div className="mb-2.5 flex flex-wrap items-center gap-3">
-          <p className="min-w-0 grow text-micro font-semibold tracking-widest text-admin-soft uppercase">
-            {translate("admin.theyChoose")}
-          </p>
+      <ItemGroup
+        title={translate("admin.theyChoose")}
+        aside={
           <PickField
             key={`${draft.id}:${draft.optional_required}`}
             required={draft.optional_required}
             onSave={(pick) => void savePick(pick)}
           />
-        </div>
-        <ItemList
-          kind="optional"
-          items={draft.items.filter((item) => item.kind === "optional")}
-          subjects={subjects}
-          availability={availability}
-          busy={busy}
-          onKind={(subjectId, kind) =>
-            void run(() => put.mutateAsync({ subject_id: subjectId, kind }))
-          }
-          onRemove={(subjectId) => void run(() => remove.mutateAsync(subjectId))}
-        />
-      </div>
-      <div className="relative z-20 flex flex-wrap items-end gap-3 rounded-b-xl border-t border-admin-rule bg-admin-page px-5 py-4">
+        }
+        items={draft.items.filter((item) => item.kind === "optional")}
+        busy={busy}
+        onKind={onKind}
+        onRemove={onRemove}
+      />
+      <div className="relative z-20 flex flex-wrap items-end gap-3 mt-4 rounded-b-2xl border-t border-admin-rule bg-admin-page px-5 py-4">
         <ChoiceField
           label={translate("admin.addToPool")}
           placement="above"

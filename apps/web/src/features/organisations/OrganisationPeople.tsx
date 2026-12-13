@@ -7,7 +7,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { ChoiceField } from "@/components/ui/ChoiceField";
-import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
+import { DataTable, dataTableFeatures, useClientPager } from "@/components/ui/data-table";
 import { recordFormFailure, fieldText } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
 
@@ -18,7 +18,7 @@ import {
   organisationPeopleColumns,
   type OrganisationMemberRow,
 } from "./organisation-people-columns";
-import { LoadMore, QueryGate } from "@/components/admin/QueryGate";
+import { QueryGate } from "@/components/admin/QueryGate";
 import { lookupAccount, useAddMember, useMembers } from "./organisations-api";
 
 const ROLES = ["school_admin", "school_staff"] as const;
@@ -56,12 +56,10 @@ export function OrganisationPeople({ organisationId }: { organisationId: string 
     },
     getRowId: (row) => row.user_id,
   });
+  const pager = useClientPager(table, members);
 
   return (
-    <section
-      id="people"
-      className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface"
-    >
+    <section id="people" className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
       <div className="flex flex-wrap items-center gap-3 border-b border-admin-rule px-6 py-4">
         <h2 className="grow text-body font-semibold">{translate("admin.people")}</h2>
         <AdminButton tone="quiet" aria-expanded={adding} onClick={() => setAdding((open) => !open)}>
@@ -83,12 +81,9 @@ export function OrganisationPeople({ organisationId }: { organisationId: string 
           bare
           roomy
           minWidth="min-w-140"
+          pageWindow={pager.pageWindow}
+          footer={pager.footer}
           fetching={members.isFetching && !members.isLoading}
-        />
-        <LoadMore
-          hasNextPage={members.hasNextPage}
-          pending={members.isFetchingNextPage}
-          onLoad={() => void members.fetchNextPage()}
         />
       </QueryGate>
       <p className="px-6 pt-3 pb-4 text-caption text-admin-soft">{translate("admin.peopleNote")}</p>

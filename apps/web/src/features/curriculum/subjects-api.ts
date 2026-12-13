@@ -46,8 +46,10 @@ function subjectQuery(
   limit: number,
   offset: number,
   includeRetired?: boolean,
+  inPool?: boolean,
 ) {
   return {
+    ...(inPool === undefined ? {} : { in_pool: inPool }),
     limit,
     offset,
     ...(grade !== "all" ? { grade_level_id: grade } : {}),
@@ -72,14 +74,15 @@ export function useSubjects(
   includeRetired: boolean,
   limit: number,
   offset: number,
+  inPool?: boolean,
 ) {
   return useQuery({
-    queryKey: subjectKeys.list(grade, stream, includeRetired, limit, offset),
+    queryKey: [...subjectKeys.list(grade, stream, includeRetired, limit, offset), inPool ?? "all"],
     enabled: grade !== "",
     staleTime: LIST_STALE_MS,
     queryFn: async (): Promise<SubjectPage> => {
       const { data } = await api.GET("/api/v1/curriculum/subjects", {
-        params: { query: subjectQuery(grade, stream, limit, offset, includeRetired) },
+        params: { query: subjectQuery(grade, stream, limit, offset, includeRetired, inPool) },
       });
       return readPage<ListedSubject>(data);
     },

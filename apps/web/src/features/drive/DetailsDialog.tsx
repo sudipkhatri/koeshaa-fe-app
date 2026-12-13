@@ -33,7 +33,7 @@ export function DetailsDialog({ node, onClose }: { node: DriveNode; onClose: () 
   ];
   return (
     <Modal title={node.name} closeLabel={translate("drive.close")} onClose={onClose}>
-      <div className="flex items-center gap-3 rounded-xl bg-admin-page p-4">
+      <div className="flex items-center gap-3 rounded-xl bg-admin-subtle p-4">
         <NodeGlyph node={node} className="size-8" />
         <p className="min-w-0 truncate text-caption font-semibold">{node.name}</p>
       </div>

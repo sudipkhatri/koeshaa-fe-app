@@ -25,7 +25,7 @@ export function DriveGate({
   if (!query.isPending && !query.error && isEmpty) {
     return (
       <div role="status" className="flex flex-col items-center gap-2 px-6 py-14 text-center">
-        <span className="mb-1 flex size-12 items-center justify-center rounded-full bg-primary-tint text-primary">
+        <span className="mb-1 flex size-12 items-center justify-center rounded-full bg-admin-brand-soft text-primary">
           <svg
             aria-hidden="true"
             viewBox="0 0 20 20"

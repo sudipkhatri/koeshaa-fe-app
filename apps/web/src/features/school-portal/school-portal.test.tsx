@@ -116,8 +116,8 @@ describe("school overview", () => {
     expect(screen.getByText("5")).toBeTruthy();
     expect(screen.getByText("Pressure in liquids")).toBeTruthy();
     expect(screen.getByText("13 Apr 2027")).toBeTruthy();
-    expect(screen.getByText(/Signed in and studied this week have no endpoint/i)).toBeTruthy();
-    expect(screen.getAllByText("API to be added").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Signed in and studied this week have no endpoint/i)).toBeNull();
+    expect(screen.queryAllByText("API to be added")).toHaveLength(0);
   });
 
   it("shows no connection when seats fail", async () => {

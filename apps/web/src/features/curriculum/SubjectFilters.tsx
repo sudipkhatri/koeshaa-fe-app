@@ -2,39 +2,46 @@
 
 import type { components } from "@keoshaa/api-client";
 
-import { ChoiceField } from "@/components/ui/ChoiceField";
+import { FilterPills } from "@/components/ui/FilterPills";
 import { useMessages } from "@/lib/locale";
+
+import type { PoolChoice } from "./subjects-table-store";
 
 type Grade = components["schemas"]["GradeLevelRead"];
 type Stream = components["schemas"]["StreamRead"];
 
+const selectClass =
+  "min-h-12 cursor-pointer rounded-lg border border-admin-border bg-admin-page px-2.5 text-caption font-semibold text-admin-ink md:h-9 md:min-h-0";
+
+/** Grade, stream and pool filters, shown in the subjects table toolbar. */
 export function SubjectFilters({
   grades,
   streams,
   gradeId,
   streamId,
   showStream,
-  showRetired,
+  pool,
   onGrade,
   onStream,
-  onShowRetired,
+  onPool,
 }: {
   grades: Grade[];
   streams: Stream[];
   gradeId: string;
   streamId: string;
   showStream: boolean;
-  showRetired: boolean;
+  pool: PoolChoice;
   onGrade: (gradeId: string) => void;
   onStream: (streamId: string) => void;
-  onShowRetired: (next: boolean) => void;
+  onPool: (pool: PoolChoice) => void;
 }) {
   const { translate } = useMessages();
   const ordered = [...grades].sort((left, right) => left.sort_order - right.sort_order);
   return (
-    <div className="flex flex-wrap items-end gap-3.5 rounded-xl border border-admin-border bg-admin-surface px-4.5 py-3.5">
-      <ChoiceField
-        label={translate("admin.grade")}
+    <>
+      <select
+        aria-label={translate("admin.grade")}
+        className={selectClass}
         value={gradeId}
         onChange={(event) => onGrade(event.target.value)}
       >
@@ -44,10 +51,11 @@ export function SubjectFilters({
             {grade.name}
           </option>
         ))}
-      </ChoiceField>
+      </select>
       {showStream ? (
-        <ChoiceField
-          label={translate("admin.stream")}
+        <select
+          aria-label={translate("admin.stream")}
+          className={selectClass}
           value={streamId}
           onChange={(event) => onStream(event.target.value)}
         >
@@ -57,20 +65,18 @@ export function SubjectFilters({
               {stream.name}
             </option>
           ))}
-        </ChoiceField>
+        </select>
       ) : null}
-      <label className="mb-2 inline-flex min-h-12 cursor-pointer items-center gap-2 md:min-h-0">
-        <input
-          type="checkbox"
-          className="size-4 accent-primary"
-          checked={showRetired}
-          onChange={(event) => onShowRetired(event.target.checked)}
-        />
-        <span className="text-caption">{translate("admin.showRetired")}</span>
-      </label>
-      <p className="mb-2 min-w-0 grow basis-70 text-caption text-admin-soft">
-        {translate("admin.subjectFiltersNote")}
-      </p>
-    </div>
+      <FilterPills
+        label={translate("admin.inThePool")}
+        value={pool}
+        onChange={onPool}
+        options={[
+          { value: "all", label: translate("admin.poolFilterAll") },
+          { value: "in", label: translate("admin.inThePool") },
+          { value: "out", label: translate("admin.notInPool") },
+        ]}
+      />
+    </>
   );
 }

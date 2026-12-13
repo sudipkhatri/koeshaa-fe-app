@@ -2,7 +2,7 @@
 
 import { ApiError, normaliseIdentifier } from "@keoshaa/core";
 import type { components } from "@keoshaa/api-client";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { api } from "@/lib/api";
@@ -158,21 +158,23 @@ export function useUpdateOrganisation(organisationId: string, saved: SchoolDetai
   });
 }
 
-export function useMembersPage(organisationId: string, cursor: string | null, enabled: boolean) {
-  return useQuery({
-    queryKey: schoolKeys.members(organisationId, cursor),
+export function useMembers(organisationId: string, enabled: boolean) {
+  return useInfiniteQuery({
+    queryKey: schoolKeys.members(organisationId, null),
     enabled,
+    initialPageParam: null as string | null,
     staleTime: LIST_STALE_MS,
-    queryFn: async () => {
+    queryFn: async ({ pageParam }) => {
       const { data } = await api.GET("/api/v1/organisations/{organisation_id}/members", {
         params: {
           path: { organisation_id: organisationId },
-          query: { limit: 20, ...(cursor ? { cursor } : {}) },
+          query: { limit: 100, ...(pageParam ? { cursor: pageParam } : {}) },
         },
       });
       const page = cursorPage(data);
       return { items: page.items.map(parseMember), nextCursor: page.nextCursor };
     },
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
 }
 

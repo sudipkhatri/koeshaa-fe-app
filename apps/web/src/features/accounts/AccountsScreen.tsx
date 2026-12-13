@@ -1,13 +1,13 @@
 "use client";
 
+import { FilterPills } from "@/components/ui/FilterPills";
+
 import { toast } from "@/lib/toast";
 import type { components } from "@keoshaa/api-client";
-import { normaliseIdentifier, normalisePhone } from "@keoshaa/core";
-import type { MessageKey } from "@keoshaa/i18n";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   DataTable,
@@ -15,11 +15,14 @@ import {
   TablePager,
   dataTableFeatures,
   SelectionBar,
+  TableCard,
 } from "@/components/ui/data-table";
+import { SEARCH_DEBOUNCE_MS } from "@/lib/create-cursor-list-store";
 import { useMessages } from "@/lib/locale";
+import { useDebouncedValue } from "@/lib/useDebouncedValue";
 
-import { FIND_BY, type FindBy } from "./account-schemas";
 import { accountsColumns, type AccountRow } from "./accounts-columns";
+import { parseAccountSearch } from "./account-search";
 import { useAccountsPage, useOpenDuplicateCount } from "./accounts-api";
 import {
   needsConfirmation,
@@ -36,7 +39,6 @@ import { CreateAccountPanel } from "./CreateAccountPanel";
 import { QueryGate } from "@/components/admin/QueryGate";
 
 type User = components["schemas"]["UserRead"];
-type AccountKind = components["schemas"]["AccountKind"];
 
 type ActionRequest = { action: BulkAccountAction; ids: string[]; onSuccess?: () => void };
 
@@ -46,19 +48,6 @@ const SELECTION_ACTIONS: { action: BulkAccountAction; icon: AdminIconName; dange
   { action: "mfaReset", icon: "lock" },
   { action: "endSessions", icon: "close", danger: true },
 ];
-const identifierError: Record<Exclude<FindBy, "name">, MessageKey> = {
-  phone: "admin.invalidPhone",
-  email: "admin.invalidEmail",
-  username: "admin.invalidUsername",
-  google: "admin.identifierRequired",
-};
-
-function normalised(findBy: Exclude<FindBy, "name">, raw: string): string | null {
-  if (findBy === "google") return raw.trim() || null;
-  if (findBy === "phone") return normalisePhone(raw);
-  const parsed = normaliseIdentifier(raw);
-  return parsed?.kind === findBy ? parsed.value : null;
-}
 
 export function AccountsScreen() {
   const { locale, translate } = useMessages();
@@ -67,18 +56,13 @@ export function AccountsScreen() {
   const duplicates = useOpenDuplicateCount();
   const [creating, setCreating] = useState(false);
   const [created, setCreated] = useState<User | null>(null);
-  const [error, setError] = useState<MessageKey | null>(null);
 
-  const findBy = useAccountsTableStore((s) => s.findBy);
   const searchDraft = useAccountsTableStore((s) => s.searchDraft);
-  const kindDraft = useAccountsTableStore((s) => s.kindDraft);
   const applied = useAccountsTableStore((s) => s.applied);
   const pageSize = useAccountsTableStore((s) => s.pageSize);
   const cursors = useAccountsTableStore((s) => s.cursors);
   const sorting = useAccountsTableStore((s) => s.sorting);
-  const setFindBy = useAccountsTableStore((s) => s.setFindBy);
   const setSearchDraft = useAccountsTableStore((s) => s.setSearchDraft);
-  const setKindDraft = useAccountsTableStore((s) => s.setKindDraft);
   const apply = useAccountsTableStore((s) => s.apply);
   const setPageSize = useAccountsTableStore((s) => s.setPageSize);
   const setSorting = useAccountsTableStore((s) => s.setSorting);
@@ -154,30 +138,13 @@ export function AccountsScreen() {
     getRowId: (row) => row.id,
   });
 
-  function onSubmit(event: { preventDefault: () => void }) {
-    event.preventDefault();
-    const trimmed = searchDraft.trim();
-    if (trimmed && findBy !== "name") {
-      const identifier = normalised(findBy, trimmed);
-      if (!identifier) {
-        setError(identifierError[findBy]);
-        return;
-      }
-      setError(null);
-      apply({ kind: kindDraft, name: null, identifierKind: findBy, identifier });
-      return;
-    }
-    setError(null);
+  const debouncedSearch = useDebouncedValue(searchDraft, SEARCH_DEBOUNCE_MS);
+  useEffect(() => {
     apply({
-      kind: kindDraft,
-      name: findBy === "name" && trimmed ? trimmed : null,
-      identifierKind: null,
-      identifier: null,
+      kind: useAccountsTableStore.getState().applied.kind,
+      ...parseAccountSearch(debouncedSearch),
     });
-  }
-
-  const control =
-    "min-h-10 rounded-lg border border-admin-border bg-admin-surface px-3 text-caption text-admin-ink outline-none focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15";
+  }, [apply, debouncedSearch]);
 
   return (
     <AdminPage
@@ -185,24 +152,6 @@ export function AccountsScreen() {
       title={translate("admin.accounts")}
       description={translate("admin.accountsSubtitle")}
       gap="gap-4"
-      actions={
-        <>
-          <AdminButtonLink href="/admin/duplicates" tone="quiet">
-            {translate("admin.duplicates")}
-            {duplicateCount && duplicateCount.count > 0 ? (
-              <span className="inline-flex min-h-4.5 min-w-4.5 items-center justify-center rounded-full bg-reward-tint px-1 text-tag font-bold text-on-reward-tint">
-                {duplicateCount.hasMore
-                  ? translate("admin.countMore", { count: duplicateCount.count })
-                  : duplicateCount.count}
-              </span>
-            ) : null}
-          </AdminButtonLink>
-          <AdminButton onClick={() => setCreating(true)}>
-            <AdminIcon name="plus" className="size-4" />
-            {translate("admin.createAccount")}
-          </AdminButton>
-        </>
-      }
     >
       {creating ? (
         <CreateAccountPanel
@@ -222,87 +171,12 @@ export function AccountsScreen() {
         <p role="status" className="text-caption text-admin-soft">
           <Link
             href={`/admin/accounts/${created.id}`}
-            className="font-semibold text-primary underline hover:text-primary-pressed"
+            className="font-semibold text-primary hover:text-primary-pressed"
           >
             {translate("admin.accountCreated", { name: created.name })}
           </Link>
         </p>
       ) : null}
-      <DataTableToolbar
-        table={table}
-        exportName="accounts.csv"
-        globalSearch={false}
-        refreshing={page.isFetching}
-        onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "accounts"] })}
-        filters={
-          <form
-            role="search"
-            aria-label={translate("admin.search")}
-            className="flex flex-wrap items-start gap-2"
-            onSubmit={onSubmit}
-          >
-            <label>
-              <span className="sr-only">{translate("admin.findBy")}</span>
-              <select
-                value={findBy}
-                className={`${control} cursor-pointer`}
-                onChange={(event) => {
-                  setFindBy(event.target.value as FindBy);
-                  setError(null);
-                }}
-              >
-                {FIND_BY.map((item) => (
-                  <option key={item} value={item}>
-                    {translate(`admin.findByOption.${item}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="flex flex-col gap-1">
-              <label className="relative">
-                <span className="sr-only">
-                  {translate(
-                    findBy === "phone" ? "admin.phoneNumber" : `admin.findByOption.${findBy}`,
-                  )}
-                </span>
-                <AdminIcon
-                  name="search"
-                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-admin-faint"
-                />
-                <input
-                  type="search"
-                  value={searchDraft}
-                  aria-invalid={error ? true : undefined}
-                  placeholder={translate(
-                    findBy === "phone" ? "admin.phoneNumber" : `admin.findByOption.${findBy}`,
-                  )}
-                  className={`${control} w-64 pl-9 placeholder:text-admin-faint ${error ? "border-admin-danger" : ""}`}
-                  onChange={(event) => {
-                    setSearchDraft(event.target.value);
-                    if (error) setError(null);
-                  }}
-                />
-              </label>
-              {error ? <p className="text-micro text-admin-danger">{translate(error)}</p> : null}
-            </div>
-            <label>
-              <span className="sr-only">{translate("admin.accountKind")}</span>
-              <select
-                value={kindDraft}
-                className={`${control} cursor-pointer`}
-                onChange={(event) => setKindDraft(event.target.value as "" | AccountKind)}
-              >
-                <option value="">{translate("admin.anyone")}</option>
-                <option value="member">{translate("admin.userKind.member")}</option>
-                <option value="staff">{translate("admin.userKind.staff")}</option>
-              </select>
-            </label>
-            <AdminButton type="submit" tone="quiet">
-              {translate("admin.search")}
-            </AdminButton>
-          </form>
-        }
-      />
       <SelectionBar
         table={table}
         exportName="accounts.csv"
@@ -330,30 +204,74 @@ export function AccountsScreen() {
           }}
         />
       ) : null}
-      <QueryGate
-        query={page}
-        isEmpty={users.length === 0 && cursors.length === 1}
-        emptyTitle="admin.emptyAccounts"
-        emptyMessage={searching ? "admin.emptyAccountsSearch" : "admin.emptyAccountsBody"}
-      >
-        <DataTable
+
+      <TableCard>
+        <DataTableToolbar
           table={table}
-          minWidth="min-w-205"
-          fetching={page.isFetching && !page.isLoading}
-          footer={
-            <TablePager
-              shown={users.length}
-              pageSize={pageSize}
-              onPageSize={setPageSize}
-              hasPrevious={cursors.length > 1}
-              hasNext={nextCursor !== null}
-              pending={page.isFetching}
-              onPrevious={popCursor}
-              onNext={() => pushCursor(nextCursor)}
+          exportName="accounts.csv"
+          actions={
+            <>
+              <AdminButtonLink href="/admin/duplicates" tone="quiet" size="toolbar">
+                {translate("admin.duplicates")}
+                {duplicateCount && duplicateCount.count > 0 ? (
+                  <span className="inline-flex min-h-4.5 min-w-4.5 items-center justify-center rounded-full bg-reward-tint px-1 text-tag font-bold text-on-reward-tint">
+                    {duplicateCount.hasMore
+                      ? translate("admin.countMore", { count: duplicateCount.count })
+                      : duplicateCount.count}
+                  </span>
+                ) : null}
+              </AdminButtonLink>
+              <AdminButton size="toolbar" onClick={() => setCreating(true)}>
+                <AdminIcon name="plus" className="size-3.5" />
+                {translate("admin.createAccount")}
+              </AdminButton>
+            </>
+          }
+          search={searchDraft}
+          onSearch={setSearchDraft}
+          searchLabel={translate("admin.searchAccounts")}
+          filters={
+            <FilterPills
+              label={translate("admin.kind")}
+              value={applied.kind}
+              onChange={(kind) => apply({ ...applied, kind })}
+              options={[
+                { value: "", label: translate("admin.everyone") },
+                { value: "member", label: translate("admin.userKind.member") },
+                { value: "staff", label: translate("admin.userKind.staff") },
+              ]}
             />
           }
+          refreshing={page.isFetching}
+          onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "accounts"] })}
         />
-      </QueryGate>
+
+        <QueryGate
+          query={page}
+          isEmpty={users.length === 0 && cursors.length === 1}
+          emptyTitle="admin.emptyAccounts"
+          emptyMessage={searching ? "admin.emptyAccountsSearch" : "admin.emptyAccountsBody"}
+        >
+          <DataTable
+            table={table}
+            minWidth="min-w-205"
+            fetching={page.isFetching && !page.isLoading}
+            footer={
+              <TablePager
+                pageIndex={cursors.length - 1}
+                shown={users.length}
+                pageSize={pageSize}
+                onPageSize={setPageSize}
+                hasPrevious={cursors.length > 1}
+                hasNext={nextCursor !== null}
+                pending={page.isFetching}
+                onPrevious={popCursor}
+                onNext={() => pushCursor(nextCursor)}
+              />
+            }
+          />
+        </QueryGate>
+      </TableCard>
     </AdminPage>
   );
 }

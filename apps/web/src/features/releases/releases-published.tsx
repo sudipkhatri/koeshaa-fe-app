@@ -64,8 +64,8 @@ export function PublishedTable({
 
   if (total === 0) {
     return (
-      <section className="rounded-xl border border-admin-border bg-admin-surface px-5 py-8 text-center">
-        <h2 className="text-body font-semibold">{translate("admin.emptyPublished")}</h2>
+      <section className="rounded-2xl bg-admin-surface shadow-soft px-5 py-8 text-center">
+        <h2 className="text-section font-bold">{translate("admin.emptyPublished")}</h2>
         <p className="mt-1 text-caption text-admin-soft">{translate("admin.emptyPublishedBody")}</p>
       </section>
     );

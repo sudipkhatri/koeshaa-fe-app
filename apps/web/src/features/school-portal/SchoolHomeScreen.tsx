@@ -125,7 +125,7 @@ export function SchoolHomeScreen({ organisationId }: { organisationId: string })
             </h2>
             <Link
               href={`/school/${organisationId}/progress`}
-              className="text-caption font-semibold text-primary underline hover:text-primary-pressed"
+              className="text-caption font-semibold text-primary hover:text-primary-pressed"
             >
               {translate("school.allProgress")}
             </Link>
@@ -164,7 +164,7 @@ export function SchoolHomeScreen({ organisationId }: { organisationId: string })
 
         <div className="flex min-w-0 grow basis-full flex-col gap-5 lg:basis-1/3">
           <Panel className="flex flex-col gap-3.5 p-4.5">
-            <h2 className="text-body font-semibold">{translate("school.seats")}</h2>
+            <h2 className="text-section font-bold">{translate("school.seats")}</h2>
             <div className="flex justify-between text-caption text-admin-soft">
               <span>{translate("school.held")}</span>
               <span className="font-bold text-admin-ink tabular-nums">
@@ -225,7 +225,7 @@ export function SchoolHomeScreen({ organisationId }: { organisationId: string })
           </Panel>
 
           <Panel className="flex flex-col gap-3 p-4.5">
-            <h2 className="text-body font-semibold">{translate("school.toDo")}</h2>
+            <h2 className="text-section font-bold">{translate("school.toDo")}</h2>
             <ApiNote what={translate("school.toDoEmpty")} />
           </Panel>
         </div>

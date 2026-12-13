@@ -3,12 +3,33 @@ import { z } from "zod";
 export const FIND_BY = ["phone", "email", "username", "google", "name"] as const;
 export type FindBy = (typeof FIND_BY)[number];
 
-export const accountCreateSchema = z.object({
-  name: z.string().trim().min(1, { error: "admin.nameRequired" }).max(200),
-  accountKind: z.enum(["member", "staff"]),
-  identifierKind: z.enum(["phone", "email", "username"]),
-  identifier: z.string().trim().min(1, { error: "admin.identifierRequired" }),
-});
+export const SIGN_IN_KINDS = ["phone", "email", "username", "google"] as const;
+export const CREATE_ROLES = ["none", "student", "parent"] as const;
+
+export const accountCreateSchema = z
+  .object({
+    name: z.string().trim().min(1, { error: "admin.nameRequired" }).max(200),
+    accountKind: z.enum(["member", "staff"]),
+    role: z.enum(CREATE_ROLES),
+    locale: z.enum(["ne", "en"]),
+    dateOfBirth: z.string().refine((value) => value === "" || /^\d{4}-\d{2}-\d{2}$/.test(value), {
+      error: "admin.invalidDate",
+    }),
+    identifiers: z
+      .array(
+        z.object({
+          kind: z.enum(SIGN_IN_KINDS),
+          value: z.string().trim().min(1, { error: "admin.identifierRequired" }),
+          verified: z.boolean(),
+        }),
+      )
+      .min(1, { error: "admin.signInRequired" }),
+  })
+  .refine(
+    (values) =>
+      values.accountKind !== "member" || values.role !== "student" || values.dateOfBirth !== "",
+    { path: ["dateOfBirth"], error: "admin.dobRequired" },
+  );
 
 export type AccountCreateValues = z.infer<typeof accountCreateSchema>;
 

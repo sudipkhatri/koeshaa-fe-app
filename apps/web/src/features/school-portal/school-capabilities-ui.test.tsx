@@ -22,14 +22,7 @@ describe("school capability UI", () => {
 
   it("shows manage links for school_admin via role fallback", async () => {
     renderSchool(
-      <SchoolNav
-        organisationId={ORG}
-        school={school()}
-        onSignOut={() => undefined}
-        onSignOutEverywhere={async () => undefined}
-        menuOpen
-        onClose={() => undefined}
-      />,
+      <SchoolNav organisationId={ORG} school={school()} menuOpen onClose={() => undefined} />,
     );
     expect(await screen.findByRole("link", { name: "Add students" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Students" })).toBeTruthy();
@@ -42,8 +35,6 @@ describe("school capability UI", () => {
       <SchoolNav
         organisationId={ORG}
         school={{ ...school(), role: "school_staff" }}
-        onSignOut={() => undefined}
-        onSignOutEverywhere={async () => undefined}
         menuOpen
         onClose={() => undefined}
       />,
@@ -93,14 +84,7 @@ describe("school capability UI", () => {
       ),
     );
     renderSchool(
-      <SchoolNav
-        organisationId={ORG}
-        school={school()}
-        onSignOut={() => undefined}
-        onSignOutEverywhere={async () => undefined}
-        menuOpen
-        onClose={() => undefined}
-      />,
+      <SchoolNav organisationId={ORG} school={school()} menuOpen onClose={() => undefined} />,
     );
     expect(await screen.findByRole("link", { name: "Students" })).toBeTruthy();
     await waitFor(() => {

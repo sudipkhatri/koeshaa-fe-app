@@ -67,7 +67,7 @@ export function SitePageForm({
       id={id}
       aria-label={translate("admin.publish")}
       noValidate
-      className="flex flex-col gap-4 rounded-xl border border-admin-border bg-admin-surface px-6 py-5.5"
+      className="flex flex-col gap-4 rounded-2xl bg-admin-surface shadow-soft px-6 py-5.5"
       onSubmit={form.handleSubmit(async (values) => {
         try {
           const saved = await publish.mutateAsync({ ...values, slug, locale: pageLocale });

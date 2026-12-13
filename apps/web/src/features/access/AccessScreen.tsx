@@ -119,10 +119,10 @@ function EffectiveAccess({
   return (
     <section
       aria-label={translate("admin.whatTheyCanDo")}
-      className="flex w-full min-w-0 flex-col gap-4 rounded-xl border border-admin-border bg-admin-surface p-5 sm:w-75"
+      className="flex w-full min-w-0 flex-col gap-4 rounded-2xl bg-admin-surface p-5 shadow-soft sm:p-7 sm:w-75"
     >
       <div>
-        <h2 className="text-body font-semibold">{translate("admin.whatTheyCanDo")}</h2>
+        <h2 className="text-section font-bold">{translate("admin.whatTheyCanDo")}</h2>
         <p className="text-caption text-admin-soft">{translate("admin.whatTheyCanDoHint")}</p>
       </div>
       {empty ? (

@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import type { components } from "@keoshaa/api-client";
@@ -13,6 +15,7 @@ import {
   dataTableFeatures,
   DataTableToolbar,
   SelectionBar,
+  TableCard,
 } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
@@ -52,31 +55,6 @@ export function ContentScreen({ adding = false }: { adding?: boolean }) {
       icon="content"
       title={translate("admin.content")}
       description={translate("admin.contentSubtitle")}
-      actions={
-        <>
-          {canReadContent ? (
-            <AdminButtonLink href="/admin/content/changes" tone="quiet" size="sm">
-              {translate("admin.pendingEdits")}
-              {waiting.data !== undefined ? (
-                <span className="rounded-full bg-reward-tint px-1.5 text-tag font-semibold text-on-reward-tint">
-                  {waiting.data ?? "—"}
-                </span>
-              ) : null}
-            </AdminButtonLink>
-          ) : null}
-          {canReadContent ? (
-            <AdminButtonLink href="/admin/content/demo-sets" tone="quiet" size="sm">
-              {translate("admin.demoSets")}
-            </AdminButtonLink>
-          ) : null}
-          {canManageContent ? (
-            <AdminButtonLink href="/admin/content/new" size="sm">
-              <AdminIcon name="plus" className="size-4" />
-              {translate("admin.addContent")}
-            </AdminButtonLink>
-          ) : null}
-        </>
-      }
     >
       <QueryGate
         query={years}
@@ -86,9 +64,36 @@ export function ContentScreen({ adding = false }: { adding?: boolean }) {
       >
         <OpenReviewsPanel />
         <YearFilter years={years.data ?? []} yearId={yearId} onYear={setYearChoice} />
-        <CourseTable yearId={yearId} />
-        <section className="flex flex-col gap-2 rounded-xl border border-admin-border bg-admin-surface px-5 py-4">
-          <h2 className="text-micro font-semibold tracking-widest text-admin-soft uppercase">
+        <CourseTable
+          yearId={yearId}
+          actions={
+            <>
+              {canReadContent ? (
+                <AdminButtonLink href="/admin/content/changes" tone="quiet" size="toolbar">
+                  {translate("admin.pendingEdits")}
+                  {waiting.data !== undefined ? (
+                    <span className="rounded-full bg-reward-tint px-1.5 text-tag font-semibold text-on-reward-tint">
+                      {waiting.data ?? "—"}
+                    </span>
+                  ) : null}
+                </AdminButtonLink>
+              ) : null}
+              {canReadContent ? (
+                <AdminButtonLink href="/admin/content/demo-sets" tone="quiet" size="toolbar">
+                  {translate("admin.demoSets")}
+                </AdminButtonLink>
+              ) : null}
+              {canManageContent ? (
+                <AdminButtonLink href="/admin/content/new" size="toolbar">
+                  <AdminIcon name="plus" className="size-3.5" />
+                  {translate("admin.addContent")}
+                </AdminButtonLink>
+              ) : null}
+            </>
+          }
+        />
+        <section className="flex flex-col gap-2 rounded-2xl bg-admin-surface shadow-soft px-5 py-4">
+          <h2 className="text-caption font-semibold text-admin-ink">
             {translate("admin.contentPagesTitle")}
           </h2>
           <p>{translate("admin.contentPagesBody")}</p>
@@ -112,7 +117,7 @@ function YearFilter({
 }) {
   const { translate } = useMessages();
   return (
-    <div className="flex flex-wrap items-end gap-3.5 rounded-xl border border-admin-border bg-admin-surface px-4.5 py-3.5">
+    <div className="flex flex-wrap items-end gap-3.5 rounded-2xl bg-admin-surface shadow-soft px-4.5 py-3.5">
       <ChoiceField
         label={translate("admin.contentYear")}
         value={yearId}
@@ -131,7 +136,7 @@ function YearFilter({
   );
 }
 
-function CourseTable({ yearId }: { yearId: string }) {
+function CourseTable({ yearId, actions }: { yearId: string; actions: ReactNode }) {
   const queryClient = useQueryClient();
   const { locale, translate } = useMessages();
   const pageSize = useContentTableStore((s) => s.pageSize);
@@ -177,48 +182,53 @@ function CourseTable({ yearId }: { yearId: string }) {
 
   return (
     <>
-      <DataTableToolbar
-        table={table}
-        exportName="content.csv"
-        onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "content"] })}
-      />
       <SelectionBar table={table} exportName="content.csv" />
-      <QueryGate
-        query={courses}
-        isEmpty={courses.isSuccess && items.length === 0}
-        emptyTitle="admin.emptyContent"
-        emptyMessage="admin.emptyContentBody"
-      >
-        <DataTable
+
+      <TableCard>
+        <DataTableToolbar
           table={table}
-          minWidth="min-w-235"
-          fetching={courses.isFetching && !courses.isLoading}
-          footer={
-            <TablePager
-              shown={items.length}
-              pageSize={pageSize}
-              pending={courses.isFetching}
-              hasPrevious={offset > 0}
-              hasNext={end < total}
-              pageIndex={pageIndex}
-              pageCount={pageCount}
-              onPage={(page) => setOffset(page * pageSize)}
-              onPageSize={setPageSize}
-              onPrevious={() => setOffset(Math.max(0, offset - pageSize))}
-              onNext={() => setOffset(offset + pageSize)}
-              summary={
-                <p className="text-caption text-admin-soft tabular-nums">
-                  {translate("admin.showingRange", {
-                    start: String(start),
-                    end: String(end),
-                    total: String(total),
-                  })}
-                </p>
-              }
-            />
-          }
+          exportName="content.csv"
+          actions={actions}
+          onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "content"] })}
         />
-      </QueryGate>
+
+        <QueryGate
+          query={courses}
+          isEmpty={courses.isSuccess && items.length === 0}
+          emptyTitle="admin.emptyContent"
+          emptyMessage="admin.emptyContentBody"
+        >
+          <DataTable
+            table={table}
+            minWidth="min-w-235"
+            fetching={courses.isFetching && !courses.isLoading}
+            footer={
+              <TablePager
+                shown={items.length}
+                pageSize={pageSize}
+                pending={courses.isFetching}
+                hasPrevious={offset > 0}
+                hasNext={end < total}
+                pageIndex={pageIndex}
+                pageCount={pageCount}
+                onPage={(page) => setOffset(page * pageSize)}
+                onPageSize={setPageSize}
+                onPrevious={() => setOffset(Math.max(0, offset - pageSize))}
+                onNext={() => setOffset(offset + pageSize)}
+                summary={
+                  <p className="text-caption text-admin-soft tabular-nums">
+                    {translate("admin.showingRange", {
+                      start: String(start),
+                      end: String(end),
+                      total: String(total),
+                    })}
+                  </p>
+                }
+              />
+            }
+          />
+        </QueryGate>
+      </TableCard>
     </>
   );
 }

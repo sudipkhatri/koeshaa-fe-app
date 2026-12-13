@@ -1,13 +1,7 @@
 "use client";
 
-import {
-  AccountNotifications,
-  AccountProfile,
-  AccountSecurity,
-  AccountTabs,
-  accountSectionTitle,
-  type AccountSection,
-} from "@/features/account";
+import { Avatar } from "@/components/admin/Avatar";
+import { AccountSettings, useMe, type AccountSection } from "@/features/account";
 import { useSession } from "@/features/session";
 import { useMessages } from "@/lib/locale";
 
@@ -17,28 +11,26 @@ import { clearViewSession } from "@/features/accounts";
 export function AdminAccountScreen({ section }: { section: AccountSection }) {
   const { translate } = useMessages();
   const session = useSession();
+  const name = useMe().data?.user.name;
   return (
     <AdminPage
       icon="user"
+      leading={name ? <Avatar name={name} size="lg" /> : undefined}
       description={translate("admin.pageInfo.myAccount")}
-      title={translate(accountSectionTitle(section))}
-      tabs={<AccountTabs base="/admin/account" current={section} />}
-      gap="gap-5"
+      title={translate("account.myAccount")}
+      gap="gap-6"
     >
-      {section === "profile" ? <AccountProfile /> : null}
-      {section === "security" ? (
-        <AccountSecurity
-          onClosed={() => {
-            clearViewSession();
-            session.endLocally();
-          }}
-          onSignOutEverywhere={async () => {
-            clearViewSession();
-            return session.signOutEverywhere();
-          }}
-        />
-      ) : null}
-      {section === "notifications" ? <AccountNotifications /> : null}
+      <AccountSettings
+        section={section}
+        onClosed={() => {
+          clearViewSession();
+          session.endLocally();
+        }}
+        onSignOutEverywhere={async () => {
+          clearViewSession();
+          return session.signOutEverywhere();
+        }}
+      />
     </AdminPage>
   );
 }

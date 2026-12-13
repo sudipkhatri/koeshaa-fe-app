@@ -87,8 +87,8 @@ export function AccountSupport({ user }: { user: User }) {
           })}
         </p>
       ) : null}
-      <section className="flex flex-col gap-3.5 rounded-xl border border-admin-border bg-admin-surface p-5">
-        <h2 className="text-body font-semibold">{translate("admin.supportActions")}</h2>
+      <section className="flex flex-col gap-3.5 rounded-2xl bg-admin-surface p-5 shadow-soft sm:p-7">
+        <h2 className="text-section font-bold">{translate("admin.supportActions")}</h2>
         <AdminButton
           tone="quiet"
           size="lg"
@@ -146,7 +146,7 @@ export function AccountSupport({ user }: { user: User }) {
       {user.status === "paused" ? <ResumeCard userId={user.id} /> : null}
       {user.status === "closing" ? (
         <section className="flex flex-col gap-3.5 rounded-xl border border-admin-danger-line bg-admin-surface p-5">
-          <h2 className="text-body font-semibold text-admin-danger">
+          <h2 className="text-section font-bold text-admin-bad-ink">
             {translate("admin.closeAccount")}
           </h2>
           <p className="text-caption text-admin-soft">{translate("admin.closeWait")}</p>
@@ -164,13 +164,13 @@ export function AccountSupport({ user }: { user: User }) {
         </section>
       ) : user.status === "closed" ? null : (
         <section className="flex flex-col gap-3.5 rounded-xl border border-admin-danger-line bg-admin-surface p-5">
-          <h2 className="text-body font-semibold text-admin-danger">
+          <h2 className="text-section font-bold text-admin-bad-ink">
             {translate("admin.closeAccount")}
           </h2>
           <p className="text-caption text-admin-soft">{translate("admin.closeWait")}</p>
           <Link
             href="/admin/account-states"
-            className="text-caption font-semibold text-primary underline hover:text-primary-pressed"
+            className="text-caption font-semibold text-primary hover:text-primary-pressed"
           >
             {translate("admin.closeStop")}
           </Link>
@@ -190,12 +190,12 @@ export function AccountSupport({ user }: { user: User }) {
           {failure}
         </p>
       ) : null}
-      <section className="flex flex-col gap-2.5 rounded-xl border border-admin-border bg-admin-surface p-5">
-        <h2 className="text-body font-semibold">{translate("admin.notShownHere")}</h2>
+      <section className="flex flex-col gap-2.5 rounded-2xl bg-admin-surface p-5 shadow-soft sm:p-7">
+        <h2 className="text-section font-bold">{translate("admin.notShownHere")}</h2>
         <p className="text-caption text-admin-soft">
           <Link
             href={`/admin/accounts/${user.id}/access`}
-            className="font-semibold text-primary underline hover:text-primary-pressed"
+            className="font-semibold text-primary hover:text-primary-pressed"
           >
             {translate("admin.accessScreen")}
           </Link>
@@ -235,8 +235,8 @@ function PauseCard({ userId }: { userId: string }) {
   const errors = form.formState.errors;
 
   return (
-    <section className="flex flex-col gap-4 rounded-xl border border-admin-border bg-admin-surface p-5">
-      <h2 className="text-body font-semibold">{translate("admin.pauseAccount")}</h2>
+    <section className="flex flex-col gap-4 rounded-2xl bg-admin-surface p-5 shadow-soft sm:p-7">
+      <h2 className="text-section font-bold">{translate("admin.pauseAccount")}</h2>
       <form
         noValidate
         className="flex flex-col gap-4"
@@ -290,7 +290,7 @@ function ResumeCard({ userId }: { userId: string }) {
   const resume = useResumeUser(userId);
   const [failure, setFailure] = useState<string | null>(null);
   return (
-    <section className="flex flex-col gap-3.5 rounded-xl border border-admin-border bg-admin-surface p-5">
+    <section className="flex flex-col gap-3.5 rounded-2xl bg-admin-surface p-5 shadow-soft sm:p-7">
       <AdminButton
         tone="primary"
         size="lg"

@@ -7,6 +7,27 @@
 @theme {
   --font-sans: var(--font-lexend), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
   --font-console: var(--font-inter), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  /* Side panels open like a gate from the right; the scrim fades in behind them. */
+  --animate-panel-in: panel-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-scrim-in: scrim-in 200ms ease-out;
+
+  @keyframes panel-in {
+    from {
+      transform: translateX(104%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes scrim-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
 
 body {

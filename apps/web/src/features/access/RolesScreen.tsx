@@ -11,9 +11,10 @@ import { AdminPage } from "@/components/admin/AdminPage";
 import { QueryGate } from "@/components/admin/QueryGate";
 import {
   DataTable,
-  DataTableFooter,
+  useClientPager,
   DataTableToolbar,
   SelectionBar,
+  TableCard,
 } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
@@ -46,6 +47,7 @@ export function RolesScreen({ roleId }: { roleId?: string }) {
   }, [all, scope, search]);
 
   const table = useRolesTable(shown);
+  const pager = useClientPager(table);
   const open = roleId ? all.find((role) => role.id === roleId) : undefined;
   const missing = roleId !== undefined && roles.isSuccess && open === undefined;
 
@@ -54,20 +56,9 @@ export function RolesScreen({ roleId }: { roleId?: string }) {
       icon="roles"
       title={translate("admin.roles")}
       description={translate("admin.rolesSubtitle")}
-      actions={
-        <AdminButton onClick={() => setCreating(true)}>
-          <AdminIcon name="plus" className="size-4" />
-          {translate("admin.newRole")}
-        </AdminButton>
-      }
       gap="gap-4"
     >
-      <QueryGate
-        query={roles}
-        isEmpty={all.length === 0}
-        emptyTitle="admin.emptyPlatformRoles"
-        emptyMessage="admin.emptyPlatformRolesBody"
-      >
+      <TableCard>
         <DataTableToolbar
           search={search}
           onSearch={setSearch}
@@ -75,26 +66,39 @@ export function RolesScreen({ roleId }: { roleId?: string }) {
           filters={<ScopeTabs roles={all} value={scope} onChange={setScope} />}
           table={table}
           exportName="roles.csv"
+          actions={
+            <AdminButton size="toolbar" onClick={() => setCreating(true)}>
+              <AdminIcon name="plus" className="size-3.5" />
+              {translate("admin.newRole")}
+            </AdminButton>
+          }
           refreshing={roles.isFetching}
           onRefresh={() => void queryClient.invalidateQueries({ queryKey: rbacKeys.roles })}
         />
-        <SelectionBar table={table} exportName="roles.csv" />
-        <DataTable
-          table={table}
-          minWidth="min-w-190"
-          rowClassName={() => "relative cursor-pointer"}
-          emptyRow={
-            <tr>
-              <td colSpan={99} className="px-5 py-10 text-center text-caption text-admin-soft">
-                {translate("admin.rolesNoMatch")}
-              </td>
-            </tr>
-          }
-          footer={
-            <DataTableFooter count={translate("admin.rolesCount", { count: shown.length })} />
-          }
-        />
-      </QueryGate>
+
+        <QueryGate
+          query={roles}
+          isEmpty={all.length === 0}
+          emptyTitle="admin.emptyPlatformRoles"
+          emptyMessage="admin.emptyPlatformRolesBody"
+        >
+          <SelectionBar table={table} exportName="roles.csv" />
+          <DataTable
+            table={table}
+            minWidth="min-w-190"
+            rowClassName={() => "relative cursor-pointer"}
+            emptyRow={
+              <tr>
+                <td colSpan={99} className="px-5 py-10 text-center text-caption text-admin-soft">
+                  {translate("admin.rolesNoMatch")}
+                </td>
+              </tr>
+            }
+            pageWindow={pager.pageWindow}
+            footer={pager.footer}
+          />
+        </QueryGate>
+      </TableCard>
       {missing ? (
         <p role="status" className="text-caption text-admin-soft">
           {translate("admin.roleGone")}

@@ -2,11 +2,9 @@
 
 import { useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 
-import { useMessages } from "@/lib/locale";
-
 const buttonTone = {
   primary: "bg-primary text-on-primary enabled:hover:bg-primary-pressed",
-  quiet: "border border-admin-border bg-admin-surface text-admin-ink enabled:hover:bg-admin-page",
+  quiet: "bg-admin-chip text-admin-ink enabled:hover:bg-admin-border",
   danger: "border border-admin-danger-line bg-admin-danger-soft text-admin-danger",
 } as const;
 
@@ -42,25 +40,14 @@ export function SchoolButton({
   );
 }
 
-export function ApiNote({ what }: { what: string }) {
-  const { translate } = useMessages();
-  return (
-    <div className="flex gap-3 rounded-xl border border-dashed border-admin-dashed bg-admin-rule px-4 py-3.5 text-admin-quiet">
-      <p className="text-caption">
-        <strong className="font-semibold text-admin-ink">{translate("admin.apiToBeAdded")}.</strong>{" "}
-        {what}
-      </p>
-    </div>
-  );
+/** Marked a control without an endpoint; hidden from users, kept so call sites mark the gap. */
+export function ApiNote(props: { what: string }) {
+  void props;
+  return null;
 }
 
 export function ApiTag() {
-  const { translate } = useMessages();
-  return (
-    <span className="inline-flex w-fit items-center rounded-full border border-dashed border-admin-dashed bg-admin-rule px-2 py-px text-tag font-semibold text-admin-quiet">
-      {translate("admin.apiToBeAdded")}
-    </span>
-  );
+  return null;
 }
 
 export function SchoolTextInput({
@@ -98,7 +85,7 @@ export function SchoolTextInput({
 export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <section
-      className={`min-w-0 overflow-hidden rounded-xl border border-admin-border bg-admin-surface ${className}`}
+      className={`min-w-0 overflow-hidden rounded-2xl bg-admin-surface shadow-soft ${className}`}
     >
       {children}
     </section>

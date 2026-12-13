@@ -9,6 +9,8 @@ import {
   dataTableFeatures,
   DataTableToolbar,
   SelectionBar,
+  TableCard,
+  useClientPager,
 } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
@@ -16,7 +18,7 @@ import { AdminButton } from "@/components/admin/AdminButton";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { flattenPages } from "@/lib/pagination";
 import { useWebhooks } from "./webhooks-api";
-import { LoadMore, QueryGate } from "@/components/admin/QueryGate";
+import { QueryGate } from "@/components/admin/QueryGate";
 import { ADD_WEBHOOK_ID, AddWebhook, SigningSecret } from "./WebhookForm";
 import { webhooksColumns } from "./webhooks-columns";
 import { useWebhooksTableStore } from "./webhooks-table-store";
@@ -42,6 +44,7 @@ export function WebhooksScreen() {
     },
     getRowId: (row) => row.id,
   });
+  const pager = useClientPager(table, webhooks);
 
   return (
     <AdminPage
@@ -49,39 +52,41 @@ export function WebhooksScreen() {
       description={translate("admin.pageInfo.webhooks")}
       title={translate("admin.webhooks")}
       gap="gap-4"
-      actions={
-        <AdminButton onClick={() => document.getElementById(ADD_WEBHOOK_ID)?.scrollIntoView()}>
-          {translate("admin.addWebhook")}
-        </AdminButton>
-      }
     >
       {secret ? (
         <SigningSecret key={secret} secret={secret} onDone={() => setSecret(null)} />
       ) : null}
-      <DataTableToolbar
-        table={table}
-        exportName="webhooks.csv"
-        onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "webhooks"] })}
-      />
       <SelectionBar table={table} exportName="webhooks.csv" />
-      <QueryGate
-        query={webhooks}
-        isEmpty={rows.length === 0}
-        emptyTitle="admin.emptyWebhooks"
-        emptyMessage="admin.emptyWebhooksBody"
-      >
-        <DataTable
-          table={table}
-          fetching={webhooks.isFetching && !webhooks.isLoading}
-          footer={
-            <LoadMore
-              hasNextPage={webhooks.hasNextPage}
-              pending={webhooks.isFetchingNextPage}
-              onLoad={() => void webhooks.fetchNextPage()}
-            />
+
+      <TableCard>
+        <DataTableToolbar
+          actions={
+            <AdminButton
+              size="toolbar"
+              onClick={() => document.getElementById(ADD_WEBHOOK_ID)?.scrollIntoView()}
+            >
+              {translate("admin.addWebhook")}
+            </AdminButton>
           }
+          table={table}
+          exportName="webhooks.csv"
+          onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "webhooks"] })}
         />
-      </QueryGate>
+
+        <QueryGate
+          query={webhooks}
+          isEmpty={rows.length === 0}
+          emptyTitle="admin.emptyWebhooks"
+          emptyMessage="admin.emptyWebhooksBody"
+        >
+          <DataTable
+            table={table}
+            pageWindow={pager.pageWindow}
+            footer={pager.footer}
+            fetching={webhooks.isFetching && !webhooks.isLoading}
+          />
+        </QueryGate>
+      </TableCard>
       <AddWebhook onCreated={setSecret} />
     </AdminPage>
   );

@@ -3,16 +3,14 @@
 import type { MessageKey } from "@keoshaa/i18n";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useEffect } from "react";
 
-import { AccountMenuItems } from "@/features/account";
-import { AccountSignOutMenu, useDismissibleMenu } from "@/features/session";
 import { useMessages } from "@/lib/locale";
 
 import { SchoolIcon, type SchoolIconName } from "./SchoolIcons";
 import type { SchoolNavHref } from "./school-capabilities";
 import { useSchoolCapabilities } from "./use-school-capabilities";
-import { useMe, useMySchools, type MySchool } from "./school-api";
+import { useMySchools, type MySchool } from "./school-api";
 
 const MAIN: readonly { href: SchoolNavHref; label: MessageKey; icon: SchoolIconName }[] = [
   { href: "", label: "school.overview", icon: "overview" },
@@ -27,13 +25,6 @@ const SCHOOL: readonly { href: SchoolNavHref; label: MessageKey; icon: SchoolIco
   { href: "/details", label: "school.details", icon: "details" },
 ];
 
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
-  return `${parts[0]!.charAt(0)}${parts[parts.length - 1]!.charAt(0)}`.toUpperCase();
-}
-
 function isCurrent(pathname: string, base: string, href: SchoolNavHref): boolean {
   const target = `${base}${href}`;
   if (href === "") return pathname === base || pathname === `${base}/`;
@@ -43,15 +34,11 @@ function isCurrent(pathname: string, base: string, href: SchoolNavHref): boolean
 export function SchoolNav({
   organisationId,
   school,
-  onSignOut,
-  onSignOutEverywhere,
   menuOpen,
   onClose,
 }: {
   organisationId: string;
   school: MySchool;
-  onSignOut: () => void;
-  onSignOutEverywhere: () => Promise<unknown>;
   menuOpen: boolean;
   onClose: () => void;
 }) {
@@ -77,7 +64,7 @@ export function SchoolNav({
         href={`${base}${item.href}`}
         onClick={onClose}
         aria-current={current ? "page" : undefined}
-        className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2.25 text-small ${current ? "bg-primary-tint font-semibold text-admin-on-tint" : "text-admin-ink hover:bg-admin-page"}`}
+        className={`flex min-h-12 items-center gap-3 rounded-square px-3 text-small font-medium md:min-h-10 ${current ? "bg-primary font-semibold text-on-primary" : "text-admin-ink hover:bg-admin-page"}`}
       >
         <SchoolIcon name={item.icon} className={`size-4.5 ${current ? "" : "text-admin-soft"}`} />
         <span className="min-w-0 flex-1 truncate">{translate(item.label)}</span>
@@ -89,7 +76,7 @@ export function SchoolNav({
     <nav
       id="school-sidebar"
       aria-label={translate("school.navigation")}
-      className={`${menuOpen ? "flex" : "hidden"} fixed inset-y-0 left-0 z-30 h-dvh w-60 flex-col gap-5.5 border-r border-admin-border bg-admin-surface px-3.5 py-5 text-admin-ink md:flex`}
+      className={`${menuOpen ? "flex" : "hidden"} fixed inset-y-0 left-0 z-30 h-dvh w-62 flex-col gap-1 shadow-soft md:inset-y-3 md:left-3 md:h-auto md:rounded-panel bg-admin-surface px-3 py-4 text-admin-ink md:flex`}
     >
       <div className="flex items-center gap-2.25 px-2">
         <span
@@ -116,69 +103,7 @@ export function SchoolNav({
           <li key={item.href}>{link(item)}</li>
         ))}
       </ul>
-      <AccountFooter base={base} onSignOut={onSignOut} onSignOutEverywhere={onSignOutEverywhere} />
     </nav>
-  );
-}
-
-function AccountFooter({
-  base,
-  onSignOut,
-  onSignOutEverywhere,
-}: {
-  base: string;
-  onSignOut: () => void;
-  onSignOutEverywhere: () => Promise<unknown>;
-}) {
-  const { translate } = useMessages();
-  const me = useMe();
-  const name = me.data?.user.name ?? "";
-  const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
-  const menuId = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const itemRef = useRef<HTMLAnchorElement>(null);
-  useDismissibleMenu(open, close, rootRef, triggerRef);
-  useEffect(() => {
-    if (open) itemRef.current?.focus();
-  }, [open]);
-
-  return (
-    <div ref={rootRef} className="relative mt-auto border-t border-admin-rule pt-4">
-      <button
-        ref={triggerRef}
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={open ? menuId : undefined}
-        onClick={() => setOpen((current) => !current)}
-        className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg p-1 text-left hover:bg-admin-page"
-      >
-        <span
-          aria-hidden="true"
-          className="grid size-8 shrink-0 place-items-center rounded-full bg-reward-tint text-caption font-semibold text-on-reward-tint"
-        >
-          {initials(name)}
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-caption font-semibold">{name}</span>
-          <span className="text-micro text-admin-soft">{translate("school.schoolAdmin")}</span>
-        </span>
-        <span className="sr-only">{translate("school.accountOptions")}</span>
-      </button>
-      {open ? (
-        <div
-          id={menuId}
-          role="menu"
-          aria-label={translate("school.accountOptions")}
-          className="absolute bottom-0 left-full z-40 ml-3 w-64 rounded-xl border border-admin-border bg-admin-surface p-1 shadow-card"
-        >
-          <AccountMenuItems base={`${base}/account`} firstItemRef={itemRef} onNavigate={close} />
-          <AccountSignOutMenu onSignOut={onSignOut} onSignOutEverywhere={onSignOutEverywhere} />
-        </div>
-      ) : null}
-    </div>
   );
 }
 

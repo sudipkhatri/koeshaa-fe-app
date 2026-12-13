@@ -25,9 +25,9 @@ export function AccessGrants({ userId, grants }: { userId: string; grants: Grant
   const catalog = permissions.data;
 
   return (
-    <section className="flex flex-col gap-4 rounded-xl border border-admin-border bg-admin-surface p-5">
+    <section className="flex flex-col gap-4 rounded-2xl bg-admin-surface p-5 shadow-soft sm:p-7">
       <div>
-        <h2 className="text-body font-semibold">{translate("admin.extraPermissions")}</h2>
+        <h2 className="text-section font-bold">{translate("admin.extraPermissions")}</h2>
         <p className="text-caption text-admin-soft">{translate("admin.extraPermissionsHint")}</p>
       </div>
       {grants.length === 0 ? (

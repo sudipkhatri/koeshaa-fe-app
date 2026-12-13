@@ -66,7 +66,7 @@ export function SchoolClassProgressScreen({
       actions={
         <Link
           href={`/school/${organisationId}/progress`}
-          className="text-caption font-semibold text-primary underline"
+          className="text-caption font-semibold text-primary hover:text-primary-pressed"
         >
           {translate("school.progress")}
         </Link>
@@ -97,7 +97,7 @@ export function SchoolClassProgressScreen({
         emptyMessage="school.emptyProgressBody"
       >
         {card ? (
-          <dl className="grid grid-cols-3 gap-3 rounded-xl border border-admin-border bg-admin-surface p-5 text-caption">
+          <dl className="grid grid-cols-3 gap-3 rounded-2xl bg-admin-surface p-5 shadow-soft sm:p-7 text-caption">
             <div>
               <dt className="text-admin-soft">{translate("school.ideasLearnt")}</dt>
               <dd className="m-0 text-title font-bold tabular-nums">{card.figures.ideas_learnt}</dd>
@@ -119,7 +119,7 @@ export function SchoolClassProgressScreen({
 
         <Panel>
           <div className="border-b border-admin-rule px-4.5 py-3">
-            <h2 className="text-body font-semibold">{translate("school.everyoneInClass")}</h2>
+            <h2 className="text-section font-bold">{translate("school.everyoneInClass")}</h2>
           </div>
           <ul className="divide-y divide-admin-rule">
             {(students?.items ?? []).map((row) => (
@@ -129,7 +129,7 @@ export function SchoolClassProgressScreen({
               >
                 <Link
                   href={`/school/${organisationId}/students/${row.student_id}`}
-                  className="font-semibold text-primary underline"
+                  className="font-semibold text-admin-ink hover:text-primary"
                 >
                   {row.name}
                 </Link>
@@ -169,7 +169,7 @@ export function SchoolClassProgressScreen({
         </Panel>
 
         <Panel className="p-5">
-          <h2 className="text-body font-semibold">{translate("school.goneQuiet")}</h2>
+          <h2 className="text-section font-bold">{translate("school.goneQuiet")}</h2>
           <p className="mt-1 text-caption text-admin-soft">{translate("school.goneQuietBody")}</p>
           {inactive.length === 0 ? (
             <p className="mt-3 text-caption text-admin-soft">{translate("school.noQuiet")}</p>
@@ -179,7 +179,7 @@ export function SchoolClassProgressScreen({
                 <li key={row.student_id} className="flex justify-between gap-3 text-caption">
                   <Link
                     href={`/school/${organisationId}/students/${row.student_id}`}
-                    className="font-semibold text-primary underline"
+                    className="font-semibold text-admin-ink hover:text-primary"
                   >
                     {row.name}
                   </Link>

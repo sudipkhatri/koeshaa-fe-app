@@ -68,12 +68,7 @@ function renderNav() {
         toggleCollapsed: () => undefined,
       }}
     >
-      <AdminNav
-        pathname="/admin"
-        onClose={() => undefined}
-        onSignOut={() => undefined}
-        onSignOutEverywhere={async () => undefined}
-      />
+      <AdminNav pathname="/admin" onClose={() => undefined} />
     </AdminShellContext.Provider>,
   );
 }

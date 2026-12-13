@@ -66,7 +66,7 @@ function PreferencesGrid({ kinds }: { kinds: KindPreferences[] }) {
       <div className="overflow-x-auto">
         <table className="w-full min-w-150 text-left">
           <thead>
-            <tr className="border-b border-admin-rule text-micro font-semibold tracking-widest text-admin-soft uppercase">
+            <tr className="border-b border-admin-rule text-caption font-semibold text-admin-ink">
               <th scope="col" className="py-2.5 pr-4">
                 {translate("account.kind")}
               </th>
@@ -125,7 +125,7 @@ function PreferencesGrid({ kinds }: { kinds: KindPreferences[] }) {
                               [key]: event.target.value as Mode,
                             }))
                           }
-                          className="min-h-12 cursor-pointer rounded-lg border border-admin-border bg-admin-surface px-2.5 text-small text-admin-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:h-9 md:min-h-0"
+                          className="min-h-12 cursor-pointer rounded-square border border-admin-border bg-admin-subtle px-2.5 text-small text-admin-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:h-9 md:min-h-0"
                         >
                           {modes.map((choice) => (
                             <option key={choice} value={choice}>

@@ -3,6 +3,7 @@
 import type { components } from "@keoshaa/api-client";
 import type { MessageKey } from "@keoshaa/i18n";
 
+import { FilterPills } from "@/components/ui/FilterPills";
 import { useMessages } from "@/lib/locale";
 
 type Role = components["schemas"]["RoleRead"];
@@ -26,28 +27,16 @@ export function ScopeTabs({
 }) {
   const { translate } = useMessages();
   return (
-    <div
-      role="group"
-      className="inline-flex rounded-lg border border-admin-border bg-admin-page p-1"
-    >
-      {tabs.map(([key, label, hint]) => {
-        const count =
-          key === "all" ? roles.length : roles.filter((r) => r.scope_kind === key).length;
-        const active = value === key;
-        return (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={active}
-            title={hint ? translate(hint) : undefined}
-            className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-3 text-caption font-semibold transition-colors md:min-h-8 ${active ? "bg-admin-surface text-admin-ink shadow-card" : "text-admin-soft hover:text-admin-ink"}`}
-            onClick={() => onChange(key)}
-          >
-            {translate(label)}
-            <span className="text-micro text-admin-faint tabular-nums">{count}</span>
-          </button>
-        );
-      })}
-    </div>
+    <FilterPills
+      label={translate("admin.scope")}
+      value={value}
+      onChange={onChange}
+      options={tabs.map(([key, label, hint]) => ({
+        value: key,
+        label: translate(label),
+        hint: hint ? translate(hint) : undefined,
+        count: key === "all" ? roles.length : roles.filter((r) => r.scope_kind === key).length,
+      }))}
+    />
   );
 }

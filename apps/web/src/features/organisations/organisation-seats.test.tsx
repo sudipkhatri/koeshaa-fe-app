@@ -16,6 +16,10 @@ const YEAR_ID = "01J9Z8Y7X6W5V4T3S2R1Q0P9N9";
 const YEAR_OTHER = "01J9Z8Y7X6W5V4T3S2R1Q0P9NA";
 const USER_ID = "01J9Z8Y7X6W5V4T3S2R1Q0P9NB";
 
+async function openTab(name: string) {
+  fireEvent.click(await screen.findByRole("tab", { name }));
+}
+
 function renderSchools(ui: ReactNode) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -137,11 +141,13 @@ describe("organisation seats and students", () => {
 
   it("shows seats held, price and listed students from the API", async () => {
     renderSchools(<OrganisationScreen organisationId={ORG_ID} />);
+    await openTab("Students");
     expect(await screen.findByText("Sabina Khadka")).toBeTruthy();
-    expect(screen.getByText(/of 50/)).toBeTruthy();
+    expect(screen.getByText("Listed").closest("div")?.textContent).toContain("2");
+    await openTab("Contract and seats");
+    expect(await screen.findByText(/of 50/)).toBeTruthy();
     const contract = screen.getByRole("heading", { name: "Contract and seats" }).closest("section");
     expect(contract?.textContent).toContain("2082");
-    expect(screen.getByText("Listed").closest("div")?.textContent).toContain("2");
   });
 
   it("records a new seat contract from Add seats", async () => {
@@ -176,6 +182,7 @@ describe("organisation seats and students", () => {
       }),
     );
     renderSchools(<OrganisationScreen organisationId={ORG_ID} />);
+    await openTab("Contract and seats");
     fireEvent.click(await screen.findByRole("button", { name: "Add seats" }));
     const form = await screen.findByRole("form", { name: "Add seats" });
     fireEvent.change(screen.getByLabelText("Seats"), { target: { value: "25" } });
@@ -195,6 +202,7 @@ describe("organisation seats and students", () => {
   it("keeps typed seat values when the network fails", async () => {
     server.use(http.post(`${API}/api/v1/organisations/:id/contracts`, () => HttpResponse.error()));
     renderSchools(<OrganisationScreen organisationId={ORG_ID} />);
+    await openTab("Contract and seats");
     fireEvent.click(await screen.findByRole("button", { name: "Add seats" }));
     const form = await screen.findByRole("form", { name: "Add seats" });
     fireEvent.change(screen.getByLabelText("Seats"), { target: { value: "12" } });
@@ -217,6 +225,7 @@ describe("organisation seats and students", () => {
       }),
     );
     renderSchools(<OrganisationScreen organisationId={ORG_ID} />);
+    await openTab("Students");
     await screen.findByText("Sabina Khadka");
     const search = screen.getByLabelText("Search students");
     fireEvent.change(search, { target: { value: "Sa" } });
@@ -231,6 +240,7 @@ describe("organisation seats and students", () => {
   it("shows empty search when no student matches", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     renderSchools(<OrganisationScreen organisationId={ORG_ID} />);
+    await openTab("Students");
     await screen.findByText("Sabina Khadka");
     fireEvent.change(screen.getByLabelText("Search students"), {
       target: { value: "zzzz" },

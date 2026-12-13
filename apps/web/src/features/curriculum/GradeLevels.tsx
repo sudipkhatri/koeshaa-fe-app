@@ -10,6 +10,8 @@ import {
   DataTableToolbar,
   SelectionBar,
   dataTableFeatures,
+  TableCard,
+  useClientPager,
 } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
@@ -26,14 +28,17 @@ const emptyGrades: GradeRow[] = [];
 export function GradeLevels({
   includeRetired,
   onIncludeRetiredChange,
+  adding,
+  onAddingChange: setAdding,
 }: {
   includeRetired: boolean;
   onIncludeRetiredChange: (next: boolean) => void;
+  adding: boolean;
+  onAddingChange: (next: boolean) => void;
 }) {
   const { locale, translate } = useMessages();
   const queryClient = useQueryClient();
   const grades = useGradeLevels(includeRetired);
-  const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const sorting = useGradesTableStore((s) => s.sorting);
   const setSorting = useGradesTableStore((s) => s.setSorting);
@@ -67,57 +72,57 @@ export function GradeLevels({
     },
     getRowId: (row) => row.id,
   });
+  const pager = useClientPager(table);
 
   return (
-    <section className="flex min-w-0 grow basis-110 flex-col gap-2.5">
-      <DataTableToolbar
-        table={table}
-        exportName="grades.csv"
-        onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "curriculum"] })}
-        filters={<h2 className="text-body font-semibold">{translate("admin.gradeLevels")}</h2>}
-        actions={
-          <>
-            <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 md:min-h-0">
-              <input
-                type="checkbox"
-                className="size-4 accent-primary"
-                checked={includeRetired}
-                onChange={(event) => onIncludeRetiredChange(event.target.checked)}
-              />
-              <span className="text-caption">{translate("admin.showRetired")}</span>
-            </label>
-            <AdminButton
-              tone="quiet"
-              aria-expanded={adding}
-              onClick={() => {
-                setAdding((open) => !open);
-                setEditingId(null);
-              }}
-            >
-              <AdminIcon name="plus" className="size-4" />
-              {translate("admin.addGrade")}
-            </AdminButton>
-          </>
-        }
-      />
+    <section className="flex min-h-0 min-w-0 flex-col gap-4">
       {adding ? <GradeForm onDone={() => setAdding(false)} /> : null}
       {editing ? (
         <GradeForm key={editing.id} grade={editing} onDone={() => setEditingId(null)} />
       ) : null}
-      <QueryGate
-        query={grades}
-        isEmpty={list.length === 0}
-        emptyTitle="admin.emptyGrades"
-        emptyMessage="admin.emptyGradesBody"
-      >
-        <SelectionBar table={table} exportName="grades.csv" />
-        <DataTable
+
+      <TableCard>
+        <DataTableToolbar
           table={table}
-          minWidth="min-w-150"
-          fetching={grades.isFetching && !grades.isLoading}
+          exportName="grades.csv"
+          onRefresh={() =>
+            void queryClient.invalidateQueries({ queryKey: ["admin", "curriculum"] })
+          }
+          actions={
+            <>
+              <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 md:min-h-0">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  checked={includeRetired}
+                  onChange={(event) => onIncludeRetiredChange(event.target.checked)}
+                />
+                <span className="text-caption">{translate("admin.showRetired")}</span>
+              </label>
+              <AdminButton size="toolbar" aria-expanded={adding} onClick={() => setAdding(!adding)}>
+                <AdminIcon name="plus" className="size-3.5" />
+                {translate("admin.addGrade")}
+              </AdminButton>
+            </>
+          }
         />
-      </QueryGate>
-      <p className="text-caption text-admin-soft">{translate("admin.retireNotDeleteNote")}</p>
+
+        <QueryGate
+          query={grades}
+          isEmpty={list.length === 0}
+          emptyTitle="admin.emptyGrades"
+          emptyMessage="admin.emptyGradesBody"
+        >
+          <SelectionBar table={table} exportName="grades.csv" />
+          <DataTable
+            table={table}
+            pageWindow={pager.pageWindow}
+            footer={pager.footer}
+            minWidth="min-w-150"
+            fetching={grades.isFetching && !grades.isLoading}
+          />
+        </QueryGate>
+      </TableCard>
     </section>
   );
 }

@@ -29,8 +29,8 @@ export function ProfileForm({ user }: { user: User }) {
   const staff = user.account_kind === "staff";
 
   return (
-    <section className="flex flex-col gap-4.5 rounded-xl border border-admin-border bg-admin-surface px-6 py-5.5">
-      <h2 className="text-body font-semibold">{translate("account.profileTitle")}</h2>
+    <section className="flex flex-col gap-4.5 rounded-2xl bg-admin-surface shadow-soft px-6 py-5.5">
+      <h2 className="text-section font-bold">{translate("account.profileTitle")}</h2>
       <form
         noValidate
         className="flex flex-col gap-4.5"

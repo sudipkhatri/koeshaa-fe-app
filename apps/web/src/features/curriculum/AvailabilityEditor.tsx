@@ -46,9 +46,9 @@ export function AvailabilityEditor({
   );
 
   return (
-    <section className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
+    <section className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
       <div className="border-b border-admin-rule px-5 py-4">
-        <h2 className="text-body font-semibold">
+        <h2 className="text-section font-bold">
           {translate("admin.availabilityTitle", { name: subject.name })}
         </h2>
         <p className="mt-1 text-caption text-admin-soft">{translate("admin.availabilityHelp")}</p>

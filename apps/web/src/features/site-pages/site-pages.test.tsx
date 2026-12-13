@@ -45,7 +45,7 @@ describe("admin site pages", () => {
       .find((button) => button.hasAttribute("disabled"));
     expect(headerPreview).toBeTruthy();
     expect(screen.getByRole("button", { name: "Save draft" })).toHaveProperty("disabled", true);
-    expect(screen.getAllByText("API to be added").length).toBeGreaterThan(0);
+    expect(screen.queryAllByText("API to be added")).toHaveLength(0);
   });
 
   it("does not treat an English fallback as the Nepali page", async () => {

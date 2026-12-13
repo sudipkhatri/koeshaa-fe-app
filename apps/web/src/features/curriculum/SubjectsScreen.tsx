@@ -11,6 +11,7 @@ import {
   dataTableFeatures,
   DataTableToolbar,
   SelectionBar,
+  TableCard,
 } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
@@ -69,6 +70,8 @@ export function SubjectsScreen() {
   const setPageSize = useSubjectsTableStore((s) => s.setPageSize);
   const setOffset = useSubjectsTableStore((s) => s.setOffset);
   const setSorting = useSubjectsTableStore((s) => s.setSorting);
+  const poolChoice = useSubjectsTableStore((s) => s.poolChoice);
+  const setPoolChoice = useSubjectsTableStore((s) => s.setPoolChoice);
 
   const [adding, setAdding] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -76,7 +79,14 @@ export function SubjectsScreen() {
 
   const gradeId = gradeChoice ?? preferredGrade(grades.data);
   const streamId = streamChoice ?? preferredStream(gradeId, grades.data, streams.data);
-  const subjects = useSubjects(gradeId, streamId, showRetired, pageSize, offset);
+  const subjects = useSubjects(
+    gradeId,
+    streamId,
+    showRetired,
+    pageSize,
+    offset,
+    poolChoice === "all" ? undefined : poolChoice === "in",
+  );
   const availability = useAvailability(gradeId);
   const grade = grades.data?.find((item) => item.id === gradeId);
   const showStream = gradeId === "all" || Boolean(grade?.has_streams);
@@ -127,14 +137,8 @@ export function SubjectsScreen() {
       description={translate("admin.pageInfo.subjects")}
       title={translate("admin.subjects")}
       back={{ href: "/admin/curriculum", label: translate("admin.curriculum") }}
-      actions={
-        <AdminButton aria-expanded={adding} onClick={() => setAdding((open) => !open)}>
-          <AdminIcon name="plus" className="size-4" />
-          {translate("admin.addSubject")}
-        </AdminButton>
-      }
+      gap="gap-4"
     >
-      <p className="text-caption text-admin-soft">{translate("admin.subjectEditable")}</p>
       {adding && grades.data && streams.data ? (
         <SubjectForm
           grades={[...grades.data].sort((left, right) => left.sort_order - right.sort_order)}
@@ -147,70 +151,93 @@ export function SubjectsScreen() {
       {editing ? (
         <SubjectEditForm key={editing.id} subject={editing} onDone={() => setEditingId(null)} />
       ) : null}
-      <SubjectFilters
-        grades={grades.data ?? []}
-        streams={streams.data ?? []}
-        gradeId={gradeId}
-        streamId={streamId}
-        showStream={showStream}
-        showRetired={showRetired}
-        onGrade={(next) => {
-          setGradeChoice(next);
-          setSelectedId(null);
-          setEditingId(null);
-        }}
-        onStream={setStreamChoice}
-        onShowRetired={setShowRetired}
-      />
-      <DataTableToolbar
-        table={table}
-        exportName="subjects.csv"
-        onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "subjects"] })}
-      />
-      <SelectionBar table={table} exportName="subjects.csv" />
-      <QueryGate
-        query={subjects}
-        isEmpty={subjects.isSuccess && items.length === 0}
-        emptyTitle="admin.emptySubjects"
-        emptyMessage="admin.emptySubjectsBody"
-      >
-        <DataTable
-          table={table}
-          minWidth="min-w-205"
-          fetching={subjects.isFetching && !subjects.isLoading}
-          footer={
-            <TablePager
-              shown={items.length}
-              pageSize={pageSize}
-              pending={subjects.isFetching}
-              hasPrevious={offset > 0}
-              hasNext={end < total}
-              onPageSize={setPageSize}
-              onPrevious={() => setOffset(Math.max(0, offset - pageSize))}
-              onNext={() => setOffset(offset + pageSize)}
-              summary={
-                <p className="text-caption text-admin-soft tabular-nums">
-                  {translate("admin.showingRange", {
-                    start: String(start),
-                    end: String(end),
-                    total: String(total),
-                  })}
-                </p>
-              }
+      <TableCard>
+        <DataTableToolbar
+          filters={
+            <SubjectFilters
+              grades={grades.data ?? []}
+              streams={streams.data ?? []}
+              gradeId={gradeId}
+              streamId={streamId}
+              showStream={showStream}
+              pool={poolChoice}
+              onGrade={(next) => {
+                setGradeChoice(next);
+                setSelectedId(null);
+                setEditingId(null);
+              }}
+              onStream={setStreamChoice}
+              onPool={setPoolChoice}
             />
           }
+          actions={
+            <>
+              <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 md:min-h-0">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  checked={showRetired}
+                  onChange={(event) => setShowRetired(event.target.checked)}
+                />
+                <span className="text-caption">{translate("admin.showRetired")}</span>
+              </label>
+              <AdminButton
+                aria-expanded={adding}
+                size="toolbar"
+                onClick={() => setAdding((open) => !open)}
+              >
+                <AdminIcon name="plus" className="size-3.5" />
+                {translate("admin.addSubject")}
+              </AdminButton>
+            </>
+          }
+          table={table}
+          exportName="subjects.csv"
+          onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "subjects"] })}
         />
-      </QueryGate>
+
+        <QueryGate
+          query={subjects}
+          isEmpty={subjects.isSuccess && items.length === 0}
+          emptyTitle="admin.emptySubjects"
+          emptyMessage="admin.emptySubjectsBody"
+        >
+          <SelectionBar table={table} exportName="subjects.csv" />
+          <DataTable
+            table={table}
+            minWidth="min-w-205"
+            fetching={subjects.isFetching && !subjects.isLoading}
+            footer={
+              <TablePager
+                shown={items.length}
+                pageSize={pageSize}
+                pending={subjects.isFetching}
+                hasPrevious={offset > 0}
+                hasNext={end < total}
+                onPageSize={setPageSize}
+                onPrevious={() => setOffset(Math.max(0, offset - pageSize))}
+                onNext={() => setOffset(offset + pageSize)}
+                summary={
+                  <p className="text-caption text-admin-soft tabular-nums">
+                    {translate("admin.showingRange", {
+                      start: String(start),
+                      end: String(end),
+                      total: String(total),
+                    })}
+                  </p>
+                }
+              />
+            }
+          />
+        </QueryGate>
+      </TableCard>
       {selected ? (
         <AvailabilityEditor
           key={`${selected.id}:${availability.data?.find((item) => item.subject_id === selected.id)?.status ?? ""}:${availability.data?.find((item) => item.subject_id === selected.id)?.expected_on ?? ""}`}
           subject={selected}
           availability={availability.data?.find((item) => item.subject_id === selected.id) ?? null}
         />
-      ) : (
-        <p className="text-caption text-admin-soft">{translate("admin.chooseReadiness")}</p>
-      )}
-      <p className="text-caption text-admin-soft">{translate("admin.subjectListNote")}</p>
+      ) : null}
     </AdminPage>
   );
 }

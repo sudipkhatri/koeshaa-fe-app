@@ -15,16 +15,20 @@ import {
 import { AccessDenied } from "@/components/ui/AccessDenied";
 import { AdminSkeleton } from "@/components/ui/Skeleton";
 import { PageState } from "@/components/ui/PageState";
-import { SessionProvider, useSession, SignInScreen } from "@/features/session";
+import { RedirectToLogin, SessionProvider, SignInScreen, useSession } from "@/features/session";
 import { LocaleProvider, useMessages } from "@/lib/locale";
 import { QueryProvider } from "@/lib/query";
 
 import { SchoolNav, useMembership } from "./SchoolNav";
 import { useMySchools } from "./school-api";
 
-const SchoolShellContext = createContext<{ menuOpen: boolean; toggleMenu: () => void } | null>(
-  null,
-);
+interface SchoolShell {
+  menuOpen: boolean;
+  toggleMenu: () => void;
+  signOut?: { once: () => void; everywhere: () => Promise<unknown> };
+}
+
+const SchoolShellContext = createContext<SchoolShell | null>(null);
 
 export function useSchoolShell() {
   const value = useContext(SchoolShellContext);
@@ -68,7 +72,8 @@ function SchoolFrame({ children }: { children: ReactNode }) {
   }, [menuOpen]);
 
   if (session.status !== "signedIn") {
-    if (session.status === "signedOut" || session.status === "offline") {
+    if (session.status === "signedOut") return <RedirectToLogin />;
+    if (session.status === "offline") {
       return <SignInScreen onSignedIn={session.markSignedIn} />;
     }
     if (session.status === "restoring") {
@@ -86,7 +91,16 @@ function SchoolFrame({ children }: { children: ReactNode }) {
   }
 
   return (
-    <SchoolShellContext.Provider value={{ menuOpen, toggleMenu: () => setMenuOpen((o) => !o) }}>
+    <SchoolShellContext.Provider
+      value={{
+        menuOpen,
+        toggleMenu: () => setMenuOpen((o) => !o),
+        signOut: {
+          once: () => void session.signOut(),
+          everywhere: () => session.signOutEverywhere(),
+        },
+      }}
+    >
       <div className="min-h-dvh bg-admin-page font-console text-small text-admin-ink antialiased">
         <Toaster />
         {menuOpen ? (
@@ -98,11 +112,7 @@ function SchoolFrame({ children }: { children: ReactNode }) {
           />
         ) : null}
         <Suspense fallback={null}>
-          <SchoolChrome
-            onClose={closeMenu}
-            onSignOut={() => void session.signOut()}
-            onSignOutEverywhere={() => session.signOutEverywhere()}
-          />
+          <SchoolChrome onClose={closeMenu} />
         </Suspense>
         <Suspense fallback={<SchoolContent withSidebar>{children}</SchoolContent>}>
           <SchoolContentForRoute>{children}</SchoolContentForRoute>
@@ -130,21 +140,11 @@ function SchoolContentForRoute({ children }: { children: ReactNode }) {
 
 function SchoolContent({ withSidebar, children }: { withSidebar: boolean; children: ReactNode }) {
   return (
-    <div className={`flex min-h-dvh min-w-0 flex-col ${withSidebar ? "md:pl-60" : ""}`}>
-      {children}
-    </div>
+    <div className={`flex h-dvh min-w-0 flex-col ${withSidebar ? "md:pl-68" : ""}`}>{children}</div>
   );
 }
 
-function SchoolChrome({
-  onClose,
-  onSignOut,
-  onSignOutEverywhere,
-}: {
-  onClose: () => void;
-  onSignOut: () => void;
-  onSignOutEverywhere: () => Promise<unknown>;
-}) {
+function SchoolChrome({ onClose }: { onClose: () => void }) {
   const { organisationId, school } = useCurrentSchool();
   const { menuOpen } = useSchoolShell();
   if (!organisationId || !school) return null;
@@ -152,8 +152,6 @@ function SchoolChrome({
     <SchoolNav
       organisationId={organisationId}
       school={school}
-      onSignOut={onSignOut}
-      onSignOutEverywhere={onSignOutEverywhere}
       menuOpen={menuOpen}
       onClose={onClose}
     />

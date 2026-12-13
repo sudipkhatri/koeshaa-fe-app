@@ -72,8 +72,9 @@ export function DuplicatesScreen() {
               onReview={() => setOpenId(duplicate.id)}
             />
           ))}
-          <div className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
+          <div className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
             <TablePager
+              pageIndex={cursors.length - 1}
               shown={items.length}
               pageSize={pageSize}
               pending={page.isFetching}
@@ -98,8 +99,8 @@ export function DuplicatesScreen() {
 
       <p className="text-caption text-admin-soft">{translate("admin.duplicatesMatchNote")}</p>
 
-      <section className="flex flex-col gap-2 rounded-xl border border-admin-border bg-admin-surface px-5 py-4">
-        <h2 className="text-micro font-semibold tracking-widest text-admin-soft uppercase">
+      <section className="flex flex-col gap-2 rounded-2xl bg-admin-surface shadow-soft px-5 py-4">
+        <h2 className="text-caption font-semibold text-admin-ink">
           {translate("admin.duplicatesMissingTitle")}
         </h2>
         <ul className="flex list-disc flex-col gap-1.5 pl-4.5 text-caption text-on-reward-tint">

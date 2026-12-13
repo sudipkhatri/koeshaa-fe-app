@@ -1,6 +1,24 @@
 /** Strings for the staff account pages on the web: profile, security and notifications. */
 export const enAccount = {
   account: {
+    tabs: {
+      password: "Change password",
+      authenticator: "Authenticator",
+      devices: "Devices and sessions",
+      notificationSettings: "Notification settings",
+      inbox: "Notifications inbox",
+      close: "Close account",
+      on: "On",
+      off: "Off",
+    },
+    memberSince: "Member since {date}",
+    overview: {
+      mfaOn: "On — your account has a second step",
+      mfaOff: "Off — turn it on to protect your account",
+      methods: "Sign-in methods",
+      methodCount: "{count} ways to sign in",
+      passwordHint: "Change it any time",
+    },
     myAccount: "My account",
     sections: "Account sections",
     profile: "Profile",

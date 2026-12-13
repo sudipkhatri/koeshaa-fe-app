@@ -68,7 +68,7 @@ describe("admin deliveries", () => {
       "descending",
     );
     expect(screen.getByRole("button", { name: "Export CSV" })).toHaveProperty("disabled", true);
-    expect(screen.getAllByText("API to be added").length).toBeGreaterThan(0);
+    expect(screen.queryAllByText("API to be added")).toHaveLength(0);
     expect(screen.getByText(/masked here/)).toBeTruthy();
   });
 

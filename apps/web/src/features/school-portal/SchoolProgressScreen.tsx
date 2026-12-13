@@ -46,7 +46,7 @@ export function SchoolProgressScreen({ organisationId }: { organisationId: strin
             <Panel key={`${card.grade_level_id}:${card.section ?? ""}`} className="p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-body font-semibold">
+                  <h2 className="text-section font-bold">
                     {card.grade_name}
                     {card.section ? ` · ${card.section}` : ""}
                   </h2>
@@ -56,7 +56,7 @@ export function SchoolProgressScreen({ organisationId }: { organisationId: strin
                 </div>
                 <Link
                   href={`/school/${organisationId}/progress/${card.grade_level_id}${card.section ? `?section=${encodeURIComponent(card.section)}` : ""}`}
-                  className="text-caption font-semibold text-primary underline hover:text-primary-pressed"
+                  className="text-caption font-semibold text-primary hover:text-primary-pressed"
                 >
                   {translate("school.openClass")}
                 </Link>

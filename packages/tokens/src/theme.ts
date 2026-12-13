@@ -1,5 +1,14 @@
 /** Builds the generated theme files from the tokens. Pure; `scripts/generate.ts` writes them. */
-import { color, fontFamily, fontSize, minTouchTarget, radius, shadow, size } from "./index.ts";
+import {
+  color,
+  consoleShadow,
+  fontFamily,
+  fontSize,
+  minTouchTarget,
+  radius,
+  shadow,
+  size,
+} from "./index.ts";
 import type { ColorScheme, Palette } from "./index.ts";
 
 const HEADER = "Generated from @keoshaa/tokens by `npm run tokens:generate`. Do not edit.";
@@ -30,8 +39,11 @@ export function buildWebTheme(): string {
     .join("\n");
   const shared =
     `  --radius-card: ${radius.card}px;\n  --radius-sheet: ${radius.sheet}px;\n` +
-    `  --radius-square: ${radius.square}px;\n${text}\n` +
-    `  --shadow-card: ${shadow.light};`;
+    `  --radius-square: ${radius.square}px;\n  --radius-panel: ${radius.xl}px;\n  --radius-tile: ${radius.tile}px;\n${text}\n` +
+    `  --shadow-card: ${shadow.light};\n` +
+    Object.entries(consoleShadow)
+      .map(([name, value]) => `  --shadow-${name}: ${value};`)
+      .join("\n");
   return [`/* ${HEADER} */`, `@theme {\n${vars("light", "color", "  ")}\n${shared}\n}`, ""].join(
     "\n\n",
   );

@@ -71,7 +71,7 @@ describe("admin setting detail", () => {
     expect(screen.getByText("Platform")).toBeTruthy();
     expect(await screen.findByText("Bina Karki")).toBeTruthy();
     expect(screen.getByText("System")).toBeTruthy();
-    expect(screen.getByText(/what this setting changes/)).toBeTruthy();
+    expect(screen.queryByText(/what this setting changes/)).toBeNull();
   });
 
   it("saves a new value", async () => {

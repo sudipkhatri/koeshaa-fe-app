@@ -27060,6 +27060,18 @@
             "type": "string",
             "format": "date-time",
             "title": "Expires At"
+          },
+          "dev_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dev Code",
+            "description": "Development only (AUTH_DEV_SHOW_CODES): the authenticator code to enter"
           }
         },
         "type": "object",

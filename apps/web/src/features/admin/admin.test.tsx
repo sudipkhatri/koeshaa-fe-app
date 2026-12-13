@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { setAccessToken } from "@/lib/session";
 import { API, server } from "@/test/server";
@@ -13,6 +13,12 @@ import { SettingsScreen } from "@/features/settings";
 import { SitePageScreen } from "@/features/site-pages";
 
 import { LEAD_ID, page, renderAdmin } from "@/test/admin-test-utils";
+
+const replace = vi.fn();
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace, push: vi.fn() }),
+  usePathname: () => "/admin",
+}));
 
 describe("admin session", () => {
   it("shows sign-in when the session check has no connection", async () => {
@@ -104,7 +110,6 @@ describe("admin session", () => {
     expect(await screen.findByRole("link", { name: /Change requests/ })).toBeTruthy();
     expect(await screen.findByText("9")).toBeTruthy();
     expect(await screen.findByText("Super admin")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Unpin the menu" }));
     fireEvent.mouseLeave(nav);
     expect(screen.getByRole("button", { name: "Pin the menu open" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Overview" }).getAttribute("title")).toBe("Overview");
@@ -118,7 +123,9 @@ describe("admin session", () => {
     fireEvent.click(screen.getByRole("button", { name: /Account options/ }));
     expect(await screen.findByRole("menuitem", { name: "Sign out of all devices" })).toBeTruthy();
     fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out" }));
-    expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeTruthy();
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith(expect.stringMatching(/^\/login\?next=/)),
+    );
   });
 
   it("signs out of every device from the account menu", async () => {
@@ -190,7 +197,9 @@ describe("admin session", () => {
     );
     fireEvent.click(await screen.findByRole("button", { name: /Account options/ }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out of all devices" }));
-    expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeTruthy();
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith(expect.stringMatching(/^\/login\?next=/)),
+    );
     expect(everywhere).toBe(1);
   });
 });
@@ -223,17 +232,157 @@ describe("admin overview", () => {
   });
   afterEach(() => setAccessToken(null));
 
-  it("keeps the overview labels while the lists are still loading", () => {
+  it("keeps the overview labels while the lists are still loading", async () => {
     server.use(
       http.get(`${API}/api/v1/admin/school-leads`, () => new Promise(() => undefined)),
       http.get(`${API}/api/v1/organisations`, () => new Promise(() => undefined)),
       http.get(`${API}/api/v1/notifications/admin/deliveries`, () => new Promise(() => undefined)),
     );
     renderAdmin(<AdminHomeScreen />);
+    expect(await screen.findByText("Schools")).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Loading" })).toBeNull();
-    expect(screen.getByText("Schools")).toBeTruthy();
     expect(screen.getByText("Open leads")).toBeTruthy();
     expect(screen.getByRole("status", { name: "Loading" })).toBeTruthy();
+  });
+
+  it("hides a widget and saves the layout to the account", async () => {
+    const saved: unknown[] = [];
+    server.use(
+      http.get(`${API}/api/v1/me/dashboard-layout`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            dashboard: "admin_overview",
+            version: 3,
+            updated_at: "2026-12-01T00:00:00Z",
+            widgets: [{ id: "needs_a_look", x: 8, y: 2, w: 4, h: 6, hidden: true }],
+          },
+          meta: {},
+        }),
+      ),
+      http.put(`${API}/api/v1/me/dashboard-layout`, async ({ request }) => {
+        saved.push(await request.json());
+        return HttpResponse.json({ success: true, data: null, meta: {} });
+      }),
+      http.get(`${API}/api/v1/admin/*`, () => new Promise<never>(() => undefined)),
+      http.get(`${API}/api/v1/organisations`, () => new Promise<never>(() => undefined)),
+      http.get(`${API}/api/v1/notifications/*`, () => new Promise<never>(() => undefined)),
+    );
+    renderAdmin(<AdminHomeScreen />);
+    expect(await screen.findByRole("heading", { name: "Leads to call" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Needs a look" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Manage widgets" }));
+    const menu = screen.getByRole("dialog", { name: "Manage widgets" });
+    expect(within(menu).getByRole("button", { name: "Needs a look, Disabled" })).toBeTruthy();
+    fireEvent.click(within(menu).getByRole("button", { name: "Leads to call, Enabled" }));
+    const detail = within(menu).getByRole("region", { name: "Leads to call" });
+    expect(
+      within(detail).getByText("Open school enquiries to call, with their phone numbers."),
+    ).toBeTruthy();
+    fireEvent.click(within(detail).getByRole("button", { name: "Disable widget" }));
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole("list", { name: "Dashboard widgets" })).queryByRole("heading", {
+          name: "Leads to call",
+        }),
+      ).toBeNull(),
+    );
+    await waitFor(() => expect(saved).toHaveLength(1));
+    const body = saved[0] as { version: number; widgets: { id: string; hidden: boolean }[] };
+    expect(body.version).toBe(3);
+    expect(body.widgets).toHaveLength(6);
+    expect(body.widgets.filter((item) => item.hidden).map((item) => item.id)).toEqual([
+      "leads_to_call",
+      "needs_a_look",
+    ]);
+  });
+
+  it("resets a saved layout back to the default", async () => {
+    let deleted = false;
+    server.use(
+      http.get(`${API}/api/v1/me/dashboard-layout`, () =>
+        HttpResponse.json({
+          success: true,
+          data: deleted
+            ? null
+            : {
+                dashboard: "admin_overview",
+                version: 3,
+                updated_at: "2026-12-01T00:00:00Z",
+                widgets: [{ id: "needs_a_look", x: 8, y: 2, w: 4, h: 6, hidden: true }],
+              },
+          meta: {},
+        }),
+      ),
+      http.delete(`${API}/api/v1/me/dashboard-layout`, () => {
+        deleted = true;
+        return new HttpResponse(null, { status: 204 });
+      }),
+      http.get(`${API}/api/v1/admin/*`, () => new Promise<never>(() => undefined)),
+      http.get(`${API}/api/v1/organisations`, () => new Promise<never>(() => undefined)),
+      http.get(`${API}/api/v1/notifications/*`, () => new Promise<never>(() => undefined)),
+    );
+    renderAdmin(<AdminHomeScreen />);
+    await screen.findByRole("heading", { name: "Leads to call" });
+    expect(screen.queryByRole("heading", { name: "Needs a look" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Manage widgets" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset layout" }));
+    expect(await screen.findByRole("heading", { name: "Needs a look" })).toBeTruthy();
+    expect(deleted).toBe(true);
+  });
+
+  it("brings a hidden widget back from the widgets pop-up", async () => {
+    const saved: { widgets: { id: string; hidden: boolean }[] }[] = [];
+    server.use(
+      http.get(`${API}/api/v1/me/dashboard-layout`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            dashboard: "admin_overview",
+            version: 3,
+            updated_at: "2026-12-01T00:00:00Z",
+            widgets: [{ id: "needs_a_look", x: 8, y: 2, w: 4, h: 6, hidden: true }],
+          },
+          meta: {},
+        }),
+      ),
+      http.put(`${API}/api/v1/me/dashboard-layout`, async ({ request }) => {
+        saved.push((await request.json()) as (typeof saved)[number]);
+        return HttpResponse.json({ success: true, data: null, meta: {} });
+      }),
+      http.get(`${API}/api/v1/admin/*`, () => new Promise<never>(() => undefined)),
+    );
+    renderAdmin(<AdminHomeScreen />);
+    await screen.findByRole("heading", { name: "Leads to call" });
+    fireEvent.click(screen.getByRole("button", { name: "Manage widgets" }));
+    fireEvent.click(screen.getByRole("button", { name: "Needs a look, Disabled" }));
+    fireEvent.click(screen.getByRole("button", { name: "Enable widget" }));
+    expect(await screen.findByRole("heading", { name: "Needs a look" })).toBeTruthy();
+    await waitFor(() => expect(saved).toHaveLength(1));
+    expect(saved[0]?.widgets.some((item) => item.hidden)).toBe(false);
+  });
+
+  it("hides a widget from its own close button", async () => {
+    server.use(
+      http.get(`${API}/api/v1/admin/*`, () => new Promise<never>(() => undefined)),
+      http.put(`${API}/api/v1/me/dashboard-layout`, () =>
+        HttpResponse.json({ success: true, data: null, meta: {} }),
+      ),
+    );
+    renderAdmin(<AdminHomeScreen />);
+    await screen.findByRole("heading", { name: "Needs a look" });
+    fireEvent.click(screen.getByRole("button", { name: "Hide Needs a look" }));
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Needs a look" })).toBeNull());
+    fireEvent.click(screen.getByRole("button", { name: "Manage widgets" }));
+    expect(await screen.findByRole("button", { name: "Needs a look, Disabled" })).toBeTruthy();
+  });
+
+  it("offers no reset while the default layout is in use", async () => {
+    server.use(http.get(`${API}/api/v1/admin/*`, () => new Promise<never>(() => undefined)));
+    renderAdmin(<AdminHomeScreen />);
+    await screen.findByRole("heading", { name: "Needs a look" });
+    fireEvent.click(screen.getByRole("button", { name: "Manage widgets" }));
+    expect(screen.queryByRole("button", { name: "Reset layout" })).toBeNull();
   });
 
   it("keeps an empty call list in the same inset as a lead row", async () => {
@@ -286,7 +435,7 @@ describe("admin overview", () => {
     expect(screen.getByText("2 days")).toBeTruthy();
     expect(screen.queryByRole("link", { name: /deliveries failed|delivery failed/ })).toBeNull();
     expect(screen.getByText("Seats held")).toBeTruthy();
-    expect(screen.getAllByText("API to be added").length).toBeGreaterThanOrEqual(3);
+    expect(screen.queryAllByText("API to be added")).toHaveLength(0);
   });
 
   it("hides overview tools for a school account without platform grants", async () => {

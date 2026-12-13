@@ -2,9 +2,9 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
 
-import { server } from "@/test/server";
+import { API, server } from "@/test/server";
 
-import { AccountSecurity } from "./AccountSecurity";
+import { AccountSettings } from "./AccountSettings";
 import { ME, apiError, me, phone, renderAccount, serveMe } from "@/test/account-test-utils";
 
 const username = {
@@ -47,11 +47,16 @@ function renderSecurity(
   handlers: { onClosed?: () => void; onSignOutEverywhere?: () => Promise<unknown> } = {},
 ) {
   renderAccount(
-    <AccountSecurity
+    <AccountSettings
+      section="security"
       onClosed={handlers.onClosed ?? vi.fn()}
       onSignOutEverywhere={handlers.onSignOutEverywhere ?? vi.fn(async () => true)}
     />,
   );
+}
+
+async function openTab(name: string) {
+  fireEvent.click(await screen.findByRole("tab", { name: new RegExp(`^${name}`) }));
 }
 
 function card(title: string): HTMLElement {
@@ -61,6 +66,20 @@ function card(title: string): HTMLElement {
 }
 
 describe("account security", () => {
+  it("splits notification settings from the inbox and shows the unread count", async () => {
+    serveMe();
+    server.use(
+      http.get(`${API}/api/v1/notifications/unread-count`, () =>
+        HttpResponse.json({ success: true, data: { unread: 3 } }),
+      ),
+    );
+    renderSecurity();
+    expect(await screen.findByRole("tab", { name: "Notification settings" })).toBeTruthy();
+    const inbox = await screen.findByRole("tab", { name: /^Notifications inbox/ });
+    await waitFor(() => expect(within(inbox).getByText("3")).toBeTruthy());
+    expect(screen.getByRole("tab", { name: "Devices and sessions" })).toBeTruthy();
+  });
+
   it("changes the password with the current one", async () => {
     let body: unknown;
     serveMe();
@@ -133,6 +152,7 @@ describe("account security", () => {
       }),
     );
     renderSecurity();
+    await openTab("Devices");
     expect(await screen.findByText("Chrome on Windows")).toBeTruthy();
     expect(screen.getByText("This device")).toBeTruthy();
     expect(screen.getByText("Use Sign out")).toBeTruthy();
@@ -144,6 +164,7 @@ describe("account security", () => {
     serveMe();
     server.use(http.get(DEVICES, () => apiError("HTTP_500", 500)));
     renderSecurity();
+    await openTab("Devices");
     expect(await screen.findByRole("button", { name: "Try again" })).toBeTruthy();
   });
 
@@ -152,6 +173,7 @@ describe("account security", () => {
     serveMe();
     serveDevices();
     renderSecurity({ onSignOutEverywhere });
+    await openTab("Devices");
     fireEvent.click(await screen.findByRole("button", { name: "Sign out everywhere" }));
     expect(onSignOutEverywhere).not.toHaveBeenCalled();
     const dialog = screen.getByRole("alertdialog", { name: "Sign out everywhere?" });
@@ -171,6 +193,7 @@ describe("account security", () => {
       }),
     );
     renderSecurity({ onClosed });
+    await openTab("Close account");
     await screen.findByRole("heading", { name: "Close my account" });
     const form = card("Close my account");
     fireEvent.click(within(form).getByRole("button", { name: "Close my account" }));
@@ -201,6 +224,7 @@ describe("account security", () => {
       }),
     );
     renderSecurity();
+    await openTab("Close account");
     await screen.findByRole("heading", { name: "Close my account" });
     const form = card("Close my account");
     fireEvent.click(
@@ -218,6 +242,7 @@ describe("account security", () => {
     serveMe(me({}, [phone]));
     serveDevices();
     renderSecurity();
+    await openTab("Close account");
     await screen.findByRole("heading", { name: "Close my account" });
     expect(
       screen.getByRole("button", { name: "Have a code sent to your email or phone instead" }),
@@ -228,6 +253,7 @@ describe("account security", () => {
     serveMe(me({}, [username]));
     serveDevices();
     renderSecurity();
+    await openTab("Close account");
     await screen.findByRole("heading", { name: "Close my account" });
     expect(
       screen.queryByRole("button", { name: "Have a code sent to your email or phone instead" }),
@@ -245,6 +271,7 @@ describe("account security", () => {
       }),
     );
     renderSecurity();
+    await openTab("Authenticator");
     fireEvent.click(await screen.findByRole("button", { name: "Generate new codes" }));
     const form = card("Recovery codes");
     fireEvent.change(within(form).getByLabelText("Code from your authenticator app"), {
@@ -261,6 +288,7 @@ describe("account security", () => {
     serveDevices();
     server.use(http.post(`${ME}/mfa/recovery-codes`, () => apiError("FORBIDDEN", 403)));
     renderSecurity();
+    await openTab("Authenticator");
     fireEvent.click(await screen.findByRole("button", { name: "Generate new codes" }));
     const form = card("Recovery codes");
     fireEvent.change(within(form).getByLabelText("Code from your authenticator app"), {
@@ -278,6 +306,7 @@ describe("account security", () => {
     serveMe(me({ mfa_enabled: false }));
     serveDevices();
     renderSecurity();
+    await openTab("Authenticator");
     expect(await screen.findByText("Authenticator is off")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Generate new codes" })).toBeNull();
   });
@@ -304,6 +333,7 @@ describe("account security", () => {
       }),
     );
     renderSecurity();
+    await openTab("Authenticator");
     const setup = await screen.findByRole("heading", { name: "Authenticator is off" });
     const cardEl = setup.closest("section")!;
     fireEvent.change(within(cardEl).getByLabelText("Current password"), {
@@ -324,6 +354,7 @@ describe("account security", () => {
     serveMe(me({ mfa_enabled: true, account_type: "staff" }));
     serveDevices();
     renderSecurity();
+    await openTab("Authenticator");
     expect(await screen.findByText(/cannot be turned off/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Turn off" })).toBeNull();
   });

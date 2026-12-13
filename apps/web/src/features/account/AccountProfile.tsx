@@ -1,10 +1,8 @@
 "use client";
 
-import { ApiNote } from "@/components/admin/ApiNote";
 import { QueryGate } from "@/components/admin/QueryGate";
 import { useMessages } from "@/lib/locale";
 
-import { AccountFacts } from "./AccountFacts";
 import { useMe } from "./api";
 import { ProfileForm } from "./ProfileForm";
 import { SignInMethods } from "./SignInMethods";
@@ -37,18 +35,10 @@ export function AccountProfile() {
                   })}
                 </p>
               </div>
-              <ApiNote what={translate("account.consentApiNote")} />
             </div>
           ) : null}
-          <div className="flex flex-wrap items-start gap-5">
-            <div className="flex min-w-0 grow-2 basis-110 flex-col gap-5">
-              <ProfileForm key={data.user.id} user={data.user} />
-              <SignInMethods user={data.user} />
-            </div>
-            <div className="min-w-0 grow basis-70">
-              <AccountFacts me={data} />
-            </div>
-          </div>
+          <ProfileForm key={data.user.id} user={data.user} />
+          <SignInMethods user={data.user} />
         </div>
       ) : null}
     </QueryGate>

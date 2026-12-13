@@ -1,16 +1,19 @@
 "use client";
 
 import { Toaster } from "@/components/admin/Toast";
+import { usePathname } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { AdminSkeleton } from "@/components/ui/Skeleton";
 import { PageState } from "@/components/ui/PageState";
-import { SessionProvider, useSession, SignInScreen } from "@/features/session";
+import { RedirectToLogin, SessionProvider, SignInScreen, useSession } from "@/features/session";
 import { LocaleProvider, useMessages } from "@/lib/locale";
 import { QueryProvider } from "@/lib/query";
 
+import { AdminAccount } from "./AdminAccount";
 import { AdminCapabilityGate } from "./AdminCapabilityGate";
 import { AdminNav, CurrentAdminNav } from "./AdminNav";
+import { navGroupFor } from "./nav-items";
 import { AdminShellContext } from "@/components/admin/admin-shell";
 import { TasksPanel } from "@/components/admin/TasksPanel";
 import { NotificationsPanel } from "@/features/account";
@@ -33,7 +36,7 @@ export function AdminApp({ children }: { children: ReactNode }) {
 function readCollapsed(): boolean {
   if (typeof window === "undefined") return false;
   try {
-    return window.localStorage.getItem(COLLAPSED_KEY) === "collapsed";
+    return window.localStorage.getItem(COLLAPSED_KEY) !== "open";
   } catch {
     return false;
   }
@@ -53,12 +56,25 @@ function AdminFrame({ children }: { children: ReactNode }) {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [menuOpen]);
+  const section = navGroupFor(usePathname());
+  const sectionLabel = section ? translate(section) : undefined;
   const shell = useMemo(
     () => ({
+      section: sectionLabel,
       topBar: (
         <>
           <TasksPanel />
           <NotificationsPanel />
+          <AdminAccount
+            onSignOut={() => {
+              clearViewSession();
+              void session.signOut();
+            }}
+            onSignOutEverywhere={async () => {
+              clearViewSession();
+              return session.signOutEverywhere();
+            }}
+          />
         </>
       ),
       menuOpen,
@@ -74,7 +90,7 @@ function AdminFrame({ children }: { children: ReactNode }) {
           return !current;
         }),
     }),
-    [menuOpen, collapsed],
+    [menuOpen, collapsed, session, sectionLabel],
   );
 
   if (session.status !== "signedIn") {
@@ -100,29 +116,10 @@ function AdminFrame({ children }: { children: ReactNode }) {
             onClick={closeMenu}
           />
         ) : null}
-        <Suspense
-          fallback={
-            <AdminNav
-              pathname=""
-              onClose={closeMenu}
-              onSignOut={() => undefined}
-              onSignOutEverywhere={async () => undefined}
-            />
-          }
-        >
-          <CurrentAdminNav
-            onClose={closeMenu}
-            onSignOut={() => {
-              clearViewSession();
-              void session.signOut();
-            }}
-            onSignOutEverywhere={async () => {
-              clearViewSession();
-              return session.signOutEverywhere();
-            }}
-          />
+        <Suspense fallback={<AdminNav pathname="" onClose={closeMenu} />}>
+          <CurrentAdminNav onClose={closeMenu} />
         </Suspense>
-        <div className={`flex min-h-dvh min-w-0 flex-col ${collapsed ? "md:pl-16" : "md:pl-60"}`}>
+        <div className={`flex h-dvh min-w-0 flex-col ${collapsed ? "md:pl-24" : "md:pl-68"}`}>
           <ViewSessionBanner />
           <AdminCapabilityGate>{children}</AdminCapabilityGate>
         </div>
@@ -142,8 +139,8 @@ function SessionHold({
   onRetry: () => void;
   onSignedIn: () => void;
 }) {
-  if (status === "signedOut" || status === "offline")
-    return <SignInScreen onSignedIn={onSignedIn} />;
+  if (status === "signedOut") return <RedirectToLogin />;
+  if (status === "offline") return <SignInScreen onSignedIn={onSignedIn} />;
   if (status === "restoring") return <AdminSkeleton label={translate("ui.loading")} />;
   return (
     <PageState

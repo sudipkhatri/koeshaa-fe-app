@@ -47,10 +47,10 @@ export function SignInMethods({ user }: { user: User }) {
   const close = () => setEditing(null);
 
   return (
-    <section className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
+    <section className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
       <div className="flex flex-wrap items-center gap-3 border-b border-admin-rule px-6 py-4">
         <div className="flex min-w-0 grow flex-col gap-0.5">
-          <h2 className="text-body font-semibold">{translate("account.methodsTitle")}</h2>
+          <h2 className="text-section font-bold">{translate("account.methodsTitle")}</h2>
           <p className="text-caption text-admin-soft">{translate("account.methodsBody")}</p>
         </div>
         <AdminButton

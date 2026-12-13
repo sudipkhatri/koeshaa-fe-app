@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { AdminIcon, type AdminIconName } from "@/components/admin/AdminIcon";
+import { useAnchoredMenu } from "@/components/admin/useAnchoredMenu";
 import { useDismissibleMenu } from "@/features/session";
 import { useMessages } from "@/lib/locale";
 
@@ -33,6 +35,7 @@ export function ItemMenu({
   const trigger = useRef<HTMLButtonElement>(null);
   const close = useCallback(() => setOpen(false), []);
   useDismissibleMenu(open, close, root, trigger);
+  const placement = useAnchoredMenu(open, trigger);
   const isFile = node.kind === "file";
   const groups: MenuItem[][] = [
     [
@@ -113,7 +116,7 @@ export function ItemMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={translate("drive.moreActions", { name: node.name })}
-        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-admin-soft hover:bg-admin-page hover:text-admin-ink"
+        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-admin-soft hover:bg-admin-subtle hover:text-admin-ink"
         onClick={(event) => {
           event.stopPropagation();
           setOpen((current) => !current);
@@ -121,47 +124,52 @@ export function ItemMenu({
       >
         <AdminIcon name="more" className="size-4.5" />
       </button>
-      {open ? (
-        <div
-          role="menu"
-          aria-label={node.name}
-          className="absolute top-full right-0 z-30 mt-1 flex w-60 flex-col rounded-xl border border-admin-border bg-admin-surface p-1 shadow-card"
-        >
-          <p className="flex items-center gap-2 px-3 py-2 text-caption font-semibold">
-            <NodeGlyph node={node} className="size-4.5" />
-            <span className="truncate">{node.name}</span>
-          </p>
-          {shownGroups.map((group, index) => (
-            <div key={index} role="none" className="border-t border-admin-rule py-1">
-              {group.map((item) => (
-                <button
-                  key={item.action}
-                  type="button"
-                  role="menuitem"
-                  aria-keyshortcuts={item.keys}
-                  className={`flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-caption hover:bg-admin-page ${item.danger ? "text-admin-danger" : "text-admin-ink"}`}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    setOpen(false);
-                    onAction(item.action, node);
-                  }}
-                >
-                  <AdminIcon name={item.icon} className="size-4 shrink-0 opacity-70" />
-                  <span className="grow">{item.label}</span>
-                  {item.hint ? (
-                    <kbd
-                      aria-hidden="true"
-                      className="rounded border border-admin-border px-1.5 font-sans text-micro text-admin-faint"
+      {open
+        ? createPortal(
+            <div
+              role="menu"
+              onMouseDown={(event) => event.stopPropagation()}
+              aria-label={node.name}
+              style={placement}
+              className="z-50 flex w-60 flex-col rounded-2xl bg-admin-surface shadow-soft p-1 shadow-menu"
+            >
+              <p className="flex items-center gap-2 px-3 py-2 text-caption font-semibold">
+                <NodeGlyph node={node} className="size-4.5" />
+                <span className="truncate">{node.name}</span>
+              </p>
+              {shownGroups.map((group, index) => (
+                <div key={index} role="none" className="border-t border-admin-rule py-1">
+                  {group.map((item) => (
+                    <button
+                      key={item.action}
+                      type="button"
+                      role="menuitem"
+                      aria-keyshortcuts={item.keys}
+                      className={`flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-caption hover:bg-admin-subtle ${item.danger ? "text-admin-danger" : "text-admin-ink"}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setOpen(false);
+                        onAction(item.action, node);
+                      }}
                     >
-                      {item.hint}
-                    </kbd>
-                  ) : null}
-                </button>
+                      <AdminIcon name={item.icon} className="size-4 shrink-0 opacity-70" />
+                      <span className="grow">{item.label}</span>
+                      {item.hint ? (
+                        <kbd
+                          aria-hidden="true"
+                          className="rounded border border-admin-border px-1.5 font-sans text-micro text-admin-faint"
+                        >
+                          {item.hint}
+                        </kbd>
+                      ) : null}
+                    </button>
+                  ))}
+                </div>
               ))}
-            </div>
-          ))}
-        </div>
-      ) : null}
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

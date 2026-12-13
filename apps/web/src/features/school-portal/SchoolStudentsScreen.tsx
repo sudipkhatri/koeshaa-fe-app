@@ -1,5 +1,7 @@
 "use client";
 
+import { Avatar } from "@/components/admin/Avatar";
+
 import type { components } from "@keoshaa/api-client";
 import Link from "next/link";
 import { useState } from "react";
@@ -131,9 +133,10 @@ export function SchoolStudentsScreen({ organisationId }: { organisationId: strin
               <li key={student.user_id}>
                 <Link
                   href={`/school/${organisationId}/students/${student.user_id}`}
-                  className="flex flex-wrap items-center justify-between gap-2 px-4.5 py-3.5 hover:bg-admin-page"
+                  className="flex flex-wrap items-center gap-3 px-5 py-3 hover:bg-admin-subtle"
                 >
-                  <span className="min-w-0">
+                  <Avatar name={student.name} />
+                  <span className="min-w-0 grow">
                     <span className="block font-semibold">{student.name}</span>
                     <span className="text-caption text-admin-soft">
                       {student.grade_level}
@@ -147,7 +150,7 @@ export function SchoolStudentsScreen({ organisationId }: { organisationId: strin
               </li>
             ))}
           </ul>
-          <div className="border-t border-admin-rule px-4.5 py-3">
+          <div className="border-t border-admin-rule px-5 py-3">
             <LoadMore
               hasNextPage={Boolean(students.hasNextPage)}
               pending={students.isFetchingNextPage}

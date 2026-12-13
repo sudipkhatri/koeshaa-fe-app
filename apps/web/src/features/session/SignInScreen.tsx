@@ -47,7 +47,6 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
   const step: SignInStep = forgot ? "forgot" : (challenge?.step ?? "password");
 
   function completeSignIn(result: components["schemas"]["SignInRead"]) {
-    // Recovery codes are no longer on TokensRead; they come from POST /me/mfa/enable once wired.
     if (result.tokens?.access_token) {
       acceptTokens(result.tokens);
       setChallenge(null);
@@ -83,14 +82,14 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
   const aside = asideCopy(step);
 
   return (
-    <main className="flex min-h-dvh flex-wrap bg-canvas text-text">
-      <section className="flex min-w-0 flex-1 basis-80 flex-col justify-between gap-10 border-line bg-canvas px-6 py-10 text-text sm:px-10 sm:py-14 lg:basis-96">
+    <main className="flex min-h-dvh flex-wrap content-center items-stretch justify-center gap-6 bg-admin-page p-4 text-text sm:p-6">
+      <section className="flex max-w-xl min-w-0 flex-1 basis-80 flex-col justify-between gap-10 rounded-3xl bg-admin-surface px-6 py-10 text-text shadow-soft sm:px-10 lg:order-2 lg:basis-96">
         <p className="flex items-center gap-2 text-lg font-bold">
           <Mark />
           {translate("app.name")}
         </p>
         <div className="flex max-w-xs flex-col gap-4">
-          <h1 className="text-4xl font-semibold tracking-tight text-primary">
+          <h1 className="text-headline font-bold tracking-tight text-admin-ink">
             {translate(aside.title)}
           </h1>
           <p className="text-base text-text-muted">{translate(aside.body)}</p>
@@ -104,7 +103,7 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
           <p className="text-sm text-text-muted">{translate(aside.note)}</p>
         )}
       </section>
-      <section className="flex min-w-0 flex-1 basis-80 flex-col items-center justify-center gap-6 bg-mist px-4 py-10 sm:px-6 sm:py-14 lg:basis-96">
+      <section className="flex max-w-xl min-w-0 flex-1 basis-80 flex-col items-center justify-center gap-6 lg:basis-96">
         {step === "password" || step === "forgot" ? (
           <div className="flex w-full max-w-md justify-end">
             <LocaleSwitch variant="panel" />
@@ -131,9 +130,11 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
             }}
           />
         ) : (
-          <div className="flex w-full max-w-md flex-col gap-5 rounded-2xl border border-line bg-canvas p-5 shadow-card sm:p-8">
+          <div className="flex w-full max-w-md flex-col gap-5 rounded-3xl bg-admin-surface p-6 shadow-soft sm:p-10">
             <div className="flex flex-col gap-1">
-              <h2 className="text-2xl font-semibold">{translate(cardTitle(step))}</h2>
+              <h2 className="text-headline font-bold tracking-tight">
+                {translate(cardTitle(step))}
+              </h2>
               {step === "code" && !challenge?.sent_to ? null : (
                 <p className="text-ink-soft">
                   {translate(cardBody(step), cardBodyValues(challenge))}
@@ -142,6 +143,28 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
             </div>
             {challenge ? (
               <form className="flex flex-col gap-4" onSubmit={codeForm.handleSubmit(submitCode)}>
+                {challenge.dev_code ? (
+                  <div
+                    role="note"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed border-reward bg-reward-tint px-3 py-2 text-sm text-on-reward-tint"
+                  >
+                    <span>
+                      {translate("auth.devCode")}{" "}
+                      <strong className="font-mono tracking-widest">{challenge.dev_code}</strong>
+                    </span>
+                    <button
+                      type="button"
+                      className="cursor-pointer font-semibold underline"
+                      onClick={() =>
+                        codeForm.setValue("code", challenge.dev_code ?? "", {
+                          shouldValidate: true,
+                        })
+                      }
+                    >
+                      {translate("auth.useDevCode")}
+                    </button>
+                  </div>
+                ) : null}
                 <TextField
                   label={translate("admin.codeLabel")}
                   autoComplete="one-time-code"

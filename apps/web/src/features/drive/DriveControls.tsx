@@ -8,7 +8,9 @@ import { useMessages } from "@/lib/locale";
 
 import { FILE_TYPES, type FileType, type SortDirection, type SortKey } from "./drive-filter";
 
-export type Layout = "grid" | "list";
+import { LayoutSwitch, type Layout } from "./LayoutSwitch";
+
+export type { Layout };
 
 const SORTS: readonly [SortKey, "drive.sortName" | "drive.sortSize" | "drive.sortUpdated"][] = [
   ["name", "drive.sortName"],
@@ -17,7 +19,7 @@ const SORTS: readonly [SortKey, "drive.sortName" | "drive.sortSize" | "drive.sor
 ];
 
 const control =
-  "min-h-10 rounded-lg border border-admin-border bg-admin-surface px-3 text-caption text-admin-ink outline-none focus-visible:relative focus-visible:z-10 focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15";
+  "min-h-10 rounded-square border border-admin-border bg-admin-surface px-3 text-caption text-admin-ink outline-none focus-visible:relative focus-visible:z-10 focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15";
 
 /** Search, type filter, sort and count, then New folder, Upload and the grid/list switch. */
 export function DriveControls({
@@ -53,12 +55,12 @@ export function DriveControls({
 }) {
   const { translate } = useMessages();
   return (
-    <div className="flex flex-wrap items-center gap-2.5 border-b border-admin-border pb-4">
+    <div className="flex flex-wrap items-center gap-2.5 border-b border-admin-rule pb-4">
       <label className="relative w-full sm:w-64">
         <span className="sr-only">{translate("drive.searchFolder")}</span>
         <AdminIcon
           name="search"
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-admin-faint"
+          className="pointer-events-none absolute top-1/2 left-3 z-20 size-4 -translate-y-1/2 text-admin-faint"
         />
         <input
           type="search"
@@ -115,30 +117,14 @@ export function DriveControls({
       <div className="ml-auto flex flex-wrap items-center gap-2">
         {canAdd ? (
           <>
-            <AdminButton tone="quiet" onClick={onNewFolder}>
+            <AdminButton tone="quiet" size="compact" onClick={onNewFolder}>
               <AdminIcon name="folderPlus" className="size-4" />
               {translate("drive.newFolder")}
             </AdminButton>
             {upload}
           </>
         ) : null}
-        <div
-          role="group"
-          className="inline-flex rounded-lg border border-admin-border bg-admin-page p-0.5"
-        >
-          {(["grid", "list"] as const).map((item) => (
-            <button
-              key={item}
-              type="button"
-              aria-pressed={layout === item}
-              aria-label={translate(item === "grid" ? "drive.gridView" : "drive.listView")}
-              className={`inline-flex size-9 cursor-pointer items-center justify-center rounded-md ${layout === item ? "bg-admin-surface text-admin-ink shadow-card" : "text-admin-soft hover:text-admin-ink"}`}
-              onClick={() => onLayout(item)}
-            >
-              <AdminIcon name={item} className="size-4" />
-            </button>
-          ))}
-        </div>
+        <LayoutSwitch layout={layout} onLayout={onLayout} />
       </div>
     </div>
   );

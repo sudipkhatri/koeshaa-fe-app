@@ -25,14 +25,14 @@ export function CountCard({
   return (
     <article
       aria-busy={pending || undefined}
-      className="flex flex-col gap-1 rounded-xl border border-admin-border bg-admin-surface px-4.5 py-4"
+      className="flex flex-col gap-1 rounded-2xl bg-admin-surface p-5.5 shadow-soft"
     >
-      <p className="text-micro font-semibold tracking-wider text-admin-soft uppercase">{label}</p>
+      <p className="text-caption text-admin-soft">{label}</p>
       {pending ? (
         <SkeletonBlock className="my-1 h-8 w-16 bg-admin-rule" />
       ) : (
         <p
-          className={`text-headline font-bold tabular-nums ${danger ? "text-admin-danger" : "text-admin-ink"}`}
+          className={`mt-1 text-timer font-bold tabular-nums ${danger ? "text-admin-bad-ink" : "text-admin-ink"}`}
         >
           {query?.isError ? "—" : value}
         </p>

@@ -19,6 +19,7 @@ export function usePaging() {
     pageSize,
     cursor: cursors[cursors.length - 1] ?? null,
     onFirstPage: cursors.length === 1,
+    pageIndex: cursors.length - 1,
     reset,
     setPageSize,
     previous,

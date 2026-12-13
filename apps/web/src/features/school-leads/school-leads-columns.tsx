@@ -46,7 +46,7 @@ export function schoolLeadsColumns(opts: {
       cell: (info) => (
         <Link
           href={`/admin/school-leads/${info.row.original.id}`}
-          className="font-medium text-primary underline hover:text-primary-pressed"
+          className="font-semibold text-admin-ink hover:text-primary"
         >
           {info.getValue()}
         </Link>

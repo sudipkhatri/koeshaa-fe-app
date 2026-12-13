@@ -12,7 +12,7 @@ export type UploadItem = {
   file: File;
   parentId: string | null;
   sent: number;
-  state: "uploading" | "conflict" | "failed";
+  state: "uploading" | "conflict" | "failed" | "done";
   error: unknown;
   /** Set once the server has opened the upload; a retry resumes it. */
   session: UploadSession | null;
@@ -24,6 +24,9 @@ const EXPIRED_UPLOAD_CODES = ["DRIVE_UPLOAD_NOT_FOUND", "DRIVE_UPLOAD_NOT_PENDIN
 let nextId = 0;
 
 /** Uploads files one by one per pick, keeping conflicts and failures until the user acts. */
+/** How one upload ended: stored, waiting for a same-name choice, or failed. */
+export type UploadOutcome = "done" | "conflict" | "failed";
+
 export function useUploads() {
   const queryClient = useQueryClient();
   const [items, setItems] = useState<UploadItem[]>([]);
@@ -36,7 +39,11 @@ export function useUploads() {
   }, []);
 
   const run = useCallback(
-    async (item: UploadItem, onConflict?: ConflictChoice, resume?: UploadSession) => {
+    async (
+      item: UploadItem,
+      onConflict?: ConflictChoice,
+      resume?: UploadSession,
+    ): Promise<UploadOutcome> => {
       let session = resume ?? null;
       patch(item.id, { state: "uploading", sent: 0, error: null });
       try {
@@ -50,18 +57,20 @@ export function useUploads() {
           },
           onProgress: (sent) => patch(item.id, { sent }),
         });
-        drop(item.id);
+        patch(item.id, { state: "done", sent: item.file.size, session: null });
         void refreshDrive(queryClient);
+        return "done";
       } catch (error) {
         if (!onConflict && !resume && isApiError(error, "DRIVE_NAME_CONFLICT")) {
           patch(item.id, { state: "conflict", session: null });
-          return;
+          return "conflict";
         }
         const uploadExpired = EXPIRED_UPLOAD_CODES.some((code) => isApiError(error, code));
         patch(item.id, { state: "failed", error, session: uploadExpired ? null : session });
+        return "failed";
       }
     },
-    [drop, patch, queryClient],
+    [patch, queryClient],
   );
 
   const start = useCallback(
@@ -76,7 +85,9 @@ export function useUploads() {
         session: null,
       }));
       setItems((current) => [...current, ...added]);
-      for (const item of added) await run(item);
+      const outcomes: UploadOutcome[] = [];
+      for (const item of added) outcomes.push(await run(item));
+      return outcomes;
     },
     [run],
   );
@@ -96,5 +107,9 @@ export function useUploads() {
     [run],
   );
 
-  return { items, start, resolve, retry, dismiss: drop };
+  const clearFinished = useCallback(() => {
+    setItems((current) => current.filter((item) => item.state !== "done"));
+  }, []);
+
+  return { items, start, resolve, retry, dismiss: drop, clearFinished };
 }

@@ -64,14 +64,17 @@ export function TablePager({
 }) {
   const { translate } = useMessages();
   const pageSizeId = useId();
-  const [before, after] = translate("admin.showing", { count: "\u0000" }).split("\u0000");
+  const start = shown === 0 ? 0 : pageIndex * pageSize + 1;
+  const end = pageIndex * pageSize + shown;
   return (
-    <div className="flex flex-wrap items-center gap-3 border-t border-admin-rule px-3.5 py-2">
+    <div className="flex flex-wrap items-center gap-3 border-t border-admin-rule px-5 py-3">
       {summary ?? (
         <p className="text-caption text-admin-soft tabular-nums">
-          {before}
-          <strong className="font-semibold text-admin-ink">{shown}</strong>
-          {after}
+          {translate("admin.showingRange", {
+            start: String(start),
+            end: String(end),
+            total: hasNext ? translate("admin.countMore", { count: end }) : String(end),
+          })}
         </p>
       )}
       {tools}
@@ -82,7 +85,7 @@ export function TablePager({
           aria-label={translate("admin.rowsPerPage")}
           value={pageSize}
           onChange={(event) => onPageSize(Number(event.target.value) as RowChoice)}
-          className="h-8 cursor-pointer rounded-md border border-admin-border bg-admin-surface px-2 text-caption text-admin-ink"
+          className="h-9 cursor-pointer rounded-lg bg-admin-chip px-2 text-caption text-admin-ink"
         >
           {ROW_CHOICES.map((choice) => (
             <option key={choice} value={choice}>
@@ -126,7 +129,7 @@ function PagerButton({
   return (
     <button
       type="button"
-      className={`inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-md border px-2 text-caption tabular-nums disabled:cursor-not-allowed disabled:opacity-40 ${active ? "border-primary bg-primary text-on-primary" : "border-admin-border bg-admin-surface text-admin-ink hover:bg-admin-page"}`}
+      className={`inline-flex size-9 cursor-pointer items-center justify-center rounded-square px-2 text-caption tabular-nums disabled:cursor-not-allowed disabled:opacity-40 ${active ? "bg-primary text-on-primary" : "bg-admin-chip text-admin-ink hover:bg-admin-border"}`}
       {...props}
     >
       {children}

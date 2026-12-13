@@ -159,8 +159,7 @@ describe("admin content", () => {
     const change = screen.getAllByRole("link", { name: "Change version" })[0];
     expect(change?.getAttribute("href")).toBe("/admin/releases");
     expect(change?.className).not.toContain("underline");
-    // Content list note + content tools follow-up note
-    expect(screen.getAllByText(/API to be added/).length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByText(/API to be added/)).toBeNull();
   });
 
   it("shows reviews waiting for a decision above the courses", async () => {

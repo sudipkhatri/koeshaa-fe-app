@@ -27,7 +27,7 @@ export function MarkdownEditor({
   const { translate } = useMessages();
   const area = useRef<HTMLTextAreaElement>(null);
   const pending = useRef<{ start: number; end: number } | null>(null);
-  const [mode, setMode] = useState<"write" | "preview">("write");
+  const [mode, setMode] = useState<"write" | "split" | "preview">("split");
   const samples: Record<FormatName, string> = {
     bold: translate("admin.boldSample"),
     italic: translate("admin.italicSample"),
@@ -62,7 +62,7 @@ export function MarkdownEditor({
     const end = field?.selectionEnd ?? value.length;
     const next = applyFormat(value, start, end, kind, samples[kind]);
     pending.current = { start: next.selectionStart, end: next.selectionEnd };
-    setMode("write");
+    setMode((current) => (current === "preview" ? "write" : current));
     onChange(next.value);
   }
 
@@ -79,9 +79,9 @@ export function MarkdownEditor({
     <div className="flex flex-col gap-1.5">
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <div
-        className={`overflow-hidden rounded-square border bg-admin-surface ${error ? "border-admin-danger" : "border-admin-border"}`}
+        className={`overflow-hidden rounded-xl border bg-admin-surface ${error ? "border-admin-bad-ink" : "border-admin-border"}`}
       >
-        <div className="flex flex-wrap items-center gap-1 border-b border-admin-rule bg-admin-page p-1.5">
+        <div className="flex flex-wrap items-center gap-1 border-b border-admin-rule bg-admin-subtle p-1.5">
           <div
             role="toolbar"
             aria-label={translate("admin.formatting")}
@@ -91,7 +91,7 @@ export function MarkdownEditor({
               <button
                 key={kind}
                 type="button"
-                className="inline-flex min-h-11 cursor-pointer items-center rounded-md px-2.5 text-caption font-semibold text-admin-ink hover:bg-admin-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="inline-flex min-h-11 cursor-pointer items-center rounded-md px-2.5 text-caption font-semibold text-admin-ink hover:bg-admin-chip focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => format(kind)}
               >
@@ -102,44 +102,61 @@ export function MarkdownEditor({
           <div
             role="group"
             aria-label={translate("admin.editorMode")}
-            className="ms-auto flex gap-0.5 rounded-lg bg-admin-subtle p-0.5"
+            className="ms-auto flex gap-0.5 rounded-full bg-admin-chip p-1"
           >
-            {(["write", "preview"] as const).map((item) => (
+            {(["write", "split", "preview"] as const).map((item) => (
               <button
                 key={item}
                 type="button"
                 aria-pressed={mode === item}
-                className={`min-h-11 cursor-pointer rounded-md px-3 text-caption font-semibold ${mode === item ? "bg-admin-surface text-admin-ink" : "text-admin-soft"}`}
+                className={`min-h-11 cursor-pointer rounded-full px-3 text-caption font-semibold md:min-h-8 ${mode === item ? "bg-admin-surface text-admin-ink shadow-soft" : "text-admin-soft"}`}
                 onClick={() => setMode(item)}
               >
-                {translate(item === "write" ? "admin.write" : "admin.preview")}
+                {translate(
+                  item === "write"
+                    ? "admin.write"
+                    : item === "split"
+                      ? "admin.sideBySide"
+                      : "admin.preview",
+                )}
               </button>
             ))}
           </div>
         </div>
-        {mode === "write" ? (
-          <textarea
-            ref={area}
-            id={id}
-            rows={16}
-            value={value}
-            aria-invalid={error ? true : undefined}
-            placeholder={translate("admin.bodyPlaceholder")}
-            className="min-h-80 w-full resize-y bg-admin-surface px-4 py-4 text-body leading-relaxed text-admin-ink placeholder:text-admin-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            onChange={(event) => onChange(event.target.value)}
-            onBlur={onBlur}
-            onKeyDown={onKeyDown}
-          />
-        ) : (
-          <MarkdownView id={id} source={value} empty={translate("admin.nothingToPreview")} />
-        )}
+        <div className={mode === "split" ? "grid lg:grid-cols-2" : ""}>
+          {mode !== "preview" ? (
+            <textarea
+              ref={area}
+              id={id}
+              rows={16}
+              value={value}
+              aria-invalid={error ? true : undefined}
+              placeholder={translate("admin.bodyPlaceholder")}
+              className="min-h-80 w-full resize-y bg-admin-surface px-4 py-4 text-body leading-relaxed text-admin-ink placeholder:text-admin-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              onChange={(event) => onChange(event.target.value)}
+              onBlur={onBlur}
+              onKeyDown={onKeyDown}
+            />
+          ) : null}
+          {mode === "preview" ? (
+            <MarkdownView id={id} source={value} empty={translate("admin.nothingToPreview")} />
+          ) : null}
+          {mode === "split" ? (
+            <div className="border-t border-admin-rule bg-admin-subtle lg:border-t-0 lg:border-l">
+              <p className="px-4 pt-4 text-tag font-semibold tracking-wider text-admin-faint uppercase">
+                {translate("admin.preview")}
+              </p>
+              <MarkdownView source={value} empty={translate("admin.nothingToPreview")} />
+            </div>
+          ) : null}
+        </div>
       </div>
       {error ? <p className="text-micro text-admin-danger">{error}</p> : null}
     </div>
   );
 }
 
-function MarkdownView({ id, source, empty }: { id: string; source: string; empty: string }) {
+function MarkdownView({ id, source, empty }: { id?: string; source: string; empty: string }) {
   const blocks = parseMarkdown(source);
   if (blocks.length === 0) {
     return (
@@ -203,7 +220,7 @@ function InlineText({ nodes }: { nodes: Inline[] }) {
     if (node.type === "italic") return <em key={index}>{node.text}</em>;
     if (node.type === "code") {
       return (
-        <code key={index} className="rounded-square bg-admin-page px-1 text-caption">
+        <code key={index} className="rounded-md bg-admin-chip px-1 text-caption">
           {node.text}
         </code>
       );

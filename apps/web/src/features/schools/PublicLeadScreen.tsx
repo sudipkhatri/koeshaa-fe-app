@@ -71,7 +71,7 @@ export function PublicLeadScreen() {
           </div>
           <div className="flex min-w-0 flex-1 basis-80 flex-col gap-5">
             <form
-              className="flex flex-col gap-4 rounded-2xl border border-line bg-canvas p-5 shadow-card sm:p-7"
+              className="flex flex-col gap-4 rounded-2xl border border-line bg-canvas p-5 shadow-menu sm:p-7"
               onSubmit={form.handleSubmit(async (values) => {
                 setFailure(null);
                 if (values.website.trim() !== "") {

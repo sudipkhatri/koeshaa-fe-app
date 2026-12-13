@@ -58,7 +58,6 @@ describe("admin settings list", () => {
     );
     expect(names()).toEqual(["auth.device_limit", "sparks.daily_cap"]);
     expect(screen.getByText(/^16 Jul/)).toBeTruthy();
-    expect(screen.getByText(/no pagination/)).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText("Search"), { target: { value: "spark" } });
     expect(names()).toEqual(["sparks.daily_cap"]);
@@ -72,7 +71,7 @@ describe("admin settings list", () => {
     expect(names()).toEqual(["sparks.daily_cap", "auth.device_limit"]);
   });
 
-  it("says grade-level settings are not in the API", async () => {
+  it("hides the grade-level settings gap from users", async () => {
     server.use(
       http.get(`${API}/api/v1/admin/settings`, () =>
         HttpResponse.json({
@@ -83,12 +82,13 @@ describe("admin settings list", () => {
     );
     renderAdmin(<SettingsScreen />);
     await screen.findByRole("link", { name: "auth.device_limit" });
-    fireEvent.click(screen.getByLabelText("Scope"));
     fireEvent.click(
-      within(screen.getByRole("listbox")).getByRole("option", { name: "Grade level" }),
+      within(screen.getByRole("group", { name: "Scope" })).getByRole("button", {
+        name: "Grade level",
+      }),
     );
     expect(await screen.findByRole("heading", { name: "No settings match" })).toBeTruthy();
-    expect(screen.getByText(/grade-level settings/)).toBeTruthy();
+    expect(screen.queryByText(/grade-level settings/)).toBeNull();
     expect(screen.queryByRole("link", { name: "auth.device_limit" })).toBeNull();
   });
 });

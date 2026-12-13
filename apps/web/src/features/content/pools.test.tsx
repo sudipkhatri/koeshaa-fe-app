@@ -61,7 +61,18 @@ const draft = {
   published_at: null,
   published_by: null,
   created_at: "2026-10-23T04:15:00Z",
-  items: [{ subject_id: PHY, kind: "compulsory" }],
+  state: "draft",
+  items: [
+    {
+      subject_id: PHY,
+      kind: "compulsory",
+      code: "PHY11",
+      name: "Physics",
+      availability: "available",
+      expected_on: null,
+      retired: false,
+    },
+  ],
 };
 
 const live = {
@@ -73,7 +84,18 @@ const live = {
   published_at: "2026-07-16T04:15:00Z",
   published_by: null,
   created_at: "2026-07-01T04:15:00Z",
-  items: [{ subject_id: PHY, kind: "compulsory" }],
+  state: "live",
+  items: [
+    {
+      subject_id: PHY,
+      kind: "compulsory",
+      code: "PHY11",
+      name: "Physics",
+      availability: "available",
+      expected_on: null,
+      retired: false,
+    },
+  ],
 };
 
 function mockPools(versions: unknown[] = [draft, live]) {
@@ -96,12 +118,26 @@ describe("admin subject pools", () => {
     renderAdmin(<PoolScreen />);
     expect(await screen.findByRole("heading", { name: /Subject pool/ })).toBeTruthy();
     expect(await screen.findByRole("heading", { name: /v3/ })).toBeTruthy();
-    expect(screen.getByText("Draft")).toBeTruthy();
+    expect(screen.getAllByText("Draft").length).toBeGreaterThan(0);
     expect(screen.getByText("Live")).toBeTruthy();
     expect(screen.getByText("Physics")).toBeTruthy();
     expect(screen.getByText("PHY11")).toBeTruthy();
-    expect(screen.getByText(/1 compulsory, 0 optional, pick 1/)).toBeTruthy();
-    expect(screen.getByText(/API to be added/)).toBeTruthy();
+    expect(screen.getAllByText(/1 compulsory, 0 optional, pick 1/).length).toBe(2);
+    expect(screen.queryByText(/looked up/)).toBeNull();
+  });
+
+  it("shows a published version read only when picked from the versions list", async () => {
+    mockPools([
+      draft,
+      { ...live, items: [{ ...live.items[0], retired: true, availability: "partial" }] },
+    ]);
+    renderAdmin(<PoolScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: /v2/ }));
+    expect(await screen.findByRole("heading", { name: /v2/ })).toBeTruthy();
+    expect(screen.getByText("Retired")).toBeTruthy();
+    expect(screen.getByText("Partly ready")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Make optional" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Start a version/ })).toBeNull();
   });
 
   it("does not publish until the confirmation", async () => {

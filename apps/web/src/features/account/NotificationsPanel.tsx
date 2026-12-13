@@ -41,7 +41,7 @@ export function NotificationsPanel() {
           <button
             type="button"
             disabled={markAll.isPending}
-            className="cursor-pointer text-caption font-semibold text-primary hover:underline disabled:opacity-50"
+            className="cursor-pointer text-caption font-semibold text-primary disabled:opacity-50"
             onClick={() => markAll.mutate()}
           >
             {translate("admin.notificationsPanel.markAll")}

@@ -13,7 +13,7 @@ import { useMessages } from "@/lib/locale";
 
 import { SchoolPage } from "./SchoolPage";
 import { SCHOOL_PERM } from "./school-capabilities";
-import { useMembersPage } from "./school-api";
+import { useMembers } from "./school-api";
 import { useSchoolStudent } from "./school-students-api";
 import { useSchoolCapabilities } from "./use-school-capabilities";
 
@@ -22,8 +22,10 @@ function schoolRequestCard(organisationId: string, canDecide: boolean) {
   return function SchoolChangeRequestCard(props: QueueCardProps) {
     const { student_id: studentId, decided_by: deciderId } = props.request;
     const student = useSchoolStudent(organisationId, studentId, true);
-    const members = useMembersPage(organisationId, null, Boolean(deciderId));
-    const decider = members.data?.items.find((member) => member.user_id === deciderId);
+    const members = useMembers(organisationId, Boolean(deciderId));
+    const decider = members.data?.pages
+      .flatMap((page) => page.items)
+      .find((member) => member.user_id === deciderId);
     return (
       <ChangeRequestCard
         {...props}

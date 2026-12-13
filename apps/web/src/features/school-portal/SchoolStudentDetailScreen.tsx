@@ -95,7 +95,7 @@ export function SchoolStudentDetailScreen({
           <form
             noValidate
             aria-label={translate("school.whatSchoolCanChange")}
-            className="flex min-w-0 grow basis-full flex-col gap-4 rounded-xl border border-admin-border bg-admin-surface p-5 lg:basis-1/2"
+            className="flex min-w-0 grow basis-full flex-col gap-4 rounded-2xl bg-admin-surface p-5 shadow-soft sm:p-7 lg:basis-1/2"
             onSubmit={form.handleSubmit(async (values) => {
               if (!canManageStudents) return;
               try {
@@ -114,7 +114,7 @@ export function SchoolStudentDetailScreen({
             })}
           >
             <fieldset disabled={!canManageStudents} className="contents">
-              <h2 className="text-body font-semibold">{translate("school.whatSchoolCanChange")}</h2>
+              <h2 className="text-section font-bold">{translate("school.whatSchoolCanChange")}</h2>
               <SchoolTextInput
                 label={translate("school.name")}
                 error={fieldText(errors.name?.message, translate)}
@@ -186,7 +186,7 @@ export function SchoolStudentDetailScreen({
 
           <div className="flex min-w-0 grow basis-full flex-col gap-5 lg:basis-1/2">
             <Panel className="flex flex-col gap-3 p-5">
-              <h2 className="text-body font-semibold">{translate("school.howSheIsDoing")}</h2>
+              <h2 className="text-section font-bold">{translate("school.howSheIsDoing")}</h2>
               <QueryGate
                 query={progress}
                 isEmpty={false}
@@ -227,7 +227,7 @@ export function SchoolStudentDetailScreen({
             </Panel>
 
             <Panel className="flex flex-col gap-3 p-5">
-              <h2 className="text-body font-semibold">{translate("school.herAccount")}</h2>
+              <h2 className="text-section font-bold">{translate("school.herAccount")}</h2>
               <p className="text-caption">
                 {translate("school.addedOn", {
                   date: student.data ? formatDay(student.data.added_at, locale) : "—",
@@ -243,7 +243,7 @@ export function SchoolStudentDetailScreen({
 
             {canManageStudents ? (
               <Panel className="flex flex-col gap-3 p-5">
-                <h2 className="text-body font-semibold">{translate("school.removeFromSchool")}</h2>
+                <h2 className="text-section font-bold">{translate("school.removeFromSchool")}</h2>
                 <p className="text-caption text-admin-soft">{translate("school.removeBody")}</p>
                 <ApiNote what={translate("school.removeSeatNote")} />
                 {confirmRemove ? (

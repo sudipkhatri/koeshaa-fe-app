@@ -35,10 +35,10 @@ export function AccountFamily({ userId }: { userId: string }) {
   });
 
   return (
-    <section className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
+    <section className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
       <div className="flex flex-wrap items-center gap-3 border-b border-admin-rule px-6 py-4">
         <span className="min-w-0 grow">
-          <h2 className="text-body font-semibold">{translate("admin.family")}</h2>
+          <h2 className="text-section font-bold">{translate("admin.family")}</h2>
           <p className="text-caption text-admin-soft">{translate("admin.familyNote")}</p>
         </span>
         {linking ? null : (

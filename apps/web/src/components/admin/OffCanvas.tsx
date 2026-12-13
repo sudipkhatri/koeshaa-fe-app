@@ -8,7 +8,7 @@ import { AdminButton } from "./AdminButton";
 import { AdminIcon } from "./AdminIcon";
 
 const MIN_WIDTH = 480;
-const DEFAULT_WIDTH = 720;
+const DEFAULT_WIDTH = 532;
 const STEP = 48;
 
 function maxWidth(): number {
@@ -93,7 +93,10 @@ export function OffCanvas({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-overlay" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-overlay motion-safe:animate-scrim-in"
+      onClick={onClose}
+    >
       <div
         ref={panel}
         role="dialog"
@@ -101,14 +104,14 @@ export function OffCanvas({
         aria-labelledby={titleId}
         tabIndex={-1}
         style={{ width }}
-        className="relative flex h-full max-w-full bg-admin-page text-admin-ink shadow-card outline-none"
+        className="relative flex h-full max-w-full overflow-hidden bg-admin-surface text-admin-ink shadow-panel outline-none motion-safe:animate-panel-in sm:my-3 sm:mr-3 sm:h-auto sm:rounded-panel"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex w-12 shrink-0 flex-col items-center gap-3 border-r border-admin-border bg-admin-surface py-4">
+        <div className="flex w-13 shrink-0 flex-col items-center gap-2 border-r border-admin-rule bg-admin-subtle py-4">
           <button
             type="button"
             aria-label={translate("admin.closePanel")}
-            className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-admin-rule text-admin-quiet hover:bg-admin-border hover:text-admin-ink"
+            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-admin-surface text-admin-quiet shadow-soft hover:bg-admin-border hover:text-admin-ink"
             onClick={onClose}
           >
             <AdminIcon name="close" className="size-4" />
@@ -132,26 +135,21 @@ export function OffCanvas({
           </div>
         </div>
         <div className="flex min-w-0 grow flex-col">
-          <header className="flex flex-wrap items-center gap-2.5 px-6 pt-5 pb-3">
-            <h2
-              id={titleId}
-              className="truncate rounded-lg bg-admin-surface px-3 py-1.5 text-body font-semibold shadow-card"
-            >
+          <header className="flex flex-wrap items-center gap-2.5 px-6 pt-5.5 pb-2">
+            <h2 id={titleId} className="truncate text-heading font-bold">
               {title}
             </h2>
             {subtitle}
           </header>
-          <div className="flex min-h-0 grow flex-col gap-5 overflow-y-auto px-6 pt-2 pb-28">
+          <div className="flex min-h-0 grow flex-col gap-5 overflow-y-auto px-6 pt-2 pb-6">
             {children}
           </div>
           {readOnly ? null : (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-end gap-3 px-6 pb-5">
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-admin-rule bg-admin-surface px-6 py-4">
               {footerNote ? (
-                <div className="pointer-events-auto mr-auto ml-12 rounded-lg bg-admin-surface px-3 py-2 text-caption text-admin-soft shadow-card">
-                  {footerNote}
-                </div>
+                <div className="mr-auto text-caption text-admin-soft">{footerNote}</div>
               ) : null}
-              <div className="pointer-events-auto flex gap-2.5 rounded-xl bg-admin-surface/90 p-1.5 shadow-card backdrop-blur">
+              <div className="flex gap-2">
                 <AdminButton tone="quiet" onClick={onClose}>
                   <AdminIcon name="close" className="size-4" />
                   {translate("admin.cancel")}
@@ -193,7 +191,7 @@ export function OffCanvasSection({
   return (
     <section
       aria-labelledby={headingId}
-      className={`flex min-w-0 flex-col gap-4 rounded-2xl border border-dashed border-admin-dashed bg-admin-surface p-5 ${className}`}
+      className={`flex min-w-0 flex-col gap-4 rounded-2xl bg-admin-subtle p-5 ${className}`}
     >
       <div className="col-span-full flex items-start justify-between gap-3">
         <div className="min-w-0">

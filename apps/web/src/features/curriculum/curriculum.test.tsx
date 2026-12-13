@@ -6,6 +6,8 @@ import { API, server } from "@/test/server";
 
 import { renderAdmin } from "@/test/admin-test-utils";
 import { CurriculumScreen } from "./CurriculumScreen";
+import { GradesScreen } from "./GradesScreen";
+import { StreamsScreen } from "./StreamsScreen";
 import { useGradesTableStore } from "./grades-table-store";
 import { useYearsTableStore } from "./years-table-store";
 
@@ -99,33 +101,46 @@ describe("admin curriculum", () => {
   it("shows the current year first and works out next and past from the dates", async () => {
     mockCurriculum();
     renderAdmin(<CurriculumScreen />);
-    expect(await screen.findByRole("heading", { name: "Curriculum" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Academic years" })).toBeTruthy();
     expect(await screen.findByText("Current")).toBeTruthy();
-    expect(screen.getByText("Next")).toBeTruthy();
+    expect(within(screen.getByRole("table")).getByText("Next")).toBeTruthy();
     expect(screen.getByText("Past")).toBeTruthy();
     const text = document.body.textContent ?? "";
     expect(text.indexOf("2083")).toBeLessThan(text.indexOf("2084"));
     expect(text.indexOf("2084")).toBeLessThan(text.indexOf("2082"));
+  });
+
+  it("lists grades in order with their streams and final exams", async () => {
+    mockCurriculum();
+    renderAdmin(<GradesScreen />);
+    expect(await screen.findByRole("heading", { name: "Grade levels" })).toBeTruthy();
+    expect(await screen.findByText("Class 8")).toBeTruthy();
+    const text = document.body.textContent ?? "";
     expect(text.indexOf("Class 8")).toBeLessThan(text.indexOf("Class 11"));
     expect(screen.getByText("Yes")).toBeTruthy();
     expect(screen.getByText("No")).toBeTruthy();
     expect(screen.getByText("BLE")).toBeTruthy();
     expect(screen.getByText("—")).toBeTruthy();
-    expect(screen.getByText("Science")).toBeTruthy();
+    expect(screen.queryByText(/Retire stamps retired_at/)).toBeNull();
+  });
+
+  it("lists streams on their own page", async () => {
+    mockCurriculum();
+    renderAdmin(<StreamsScreen />);
+    expect(await screen.findByRole("heading", { name: "Streams" })).toBeTruthy();
+    expect(await screen.findByText("Science")).toBeTruthy();
     expect(screen.getByText("sci")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Subjects" }).getAttribute("href")).toBe(
-      "/admin/subjects",
-    );
-    expect(screen.getByRole("link", { name: "Subject pools" }).getAttribute("href")).toBe(
-      "/admin/pools",
-    );
-    expect(screen.queryByText(/cannot be added from here/)).toBeNull();
-    expect(screen.getByText(/Retire stamps retired_at/)).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: /Stream/ })).toBeTruthy();
+    const toolbar = screen.getByRole("button", { name: "Add a stream" }).parentElement!;
+    const buttons = within(toolbar)
+      .getAllByRole("button")
+      .map((button) => button.textContent);
+    expect(buttons.indexOf("Add a stream")).toBe(buttons.indexOf("Export") - 1);
   });
 
   it("hides retired grades until Show retired is checked", async () => {
     mockCurriculum();
-    renderAdmin(<CurriculumScreen />);
+    renderAdmin(<GradesScreen />);
     expect(await screen.findByText("Class 8")).toBeTruthy();
     expect(screen.queryByText("Class 13 (bridge)")).toBeNull();
     fireEvent.click(screen.getByRole("checkbox", { name: "Show retired" }));
@@ -150,7 +165,7 @@ describe("admin curriculum", () => {
         });
       }),
     );
-    renderAdmin(<CurriculumScreen />);
+    renderAdmin(<GradesScreen />);
     fireEvent.click(await screen.findByRole("button", { name: "Add a grade" }));
     const form = screen.getByRole("dialog", { name: "Add a grade" });
     fireEvent.change(within(form).getByLabelText("Name"), { target: { value: "Class 9" } });
@@ -181,7 +196,7 @@ describe("admin curriculum", () => {
         return ok({ ...activeGrades[1], retired_at: "2026-11-01T04:00:00Z" });
       }),
     );
-    renderAdmin(<CurriculumScreen />);
+    renderAdmin(<GradesScreen />);
     const retire = await screen.findAllByRole("button", { name: "Retire" });
     const first = retire[0];
     if (!first) throw new Error("missing retire");
@@ -198,7 +213,7 @@ describe("admin curriculum", () => {
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    renderAdmin(<CurriculumScreen />);
+    renderAdmin(<GradesScreen />);
     const edit = await screen.findAllByRole("button", { name: "Edit" });
     const gradeEdit = edit.find((button) => button.closest("tr")?.textContent?.includes("Class 8"));
     if (!gradeEdit) throw new Error("missing Class 8 edit");

@@ -5,6 +5,8 @@ export const enAuth = {
     invalid: "That does not look like a phone, email or username.",
   },
   auth: {
+    devCode: "Development code:",
+    useDevCode: "Use this code",
     logo: "Keoshaa logo",
     chooseLanguage: "Choose your language",
     chooseLanguageAlt: "भाषा छान्नुहोस्",

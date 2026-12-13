@@ -87,6 +87,7 @@ const paths = {
       <path d="M14.5 5.5v9" strokeLinecap="round" />
     </>
   ),
+  sidebar: <path d="M3.5 4.5h13v11h-13zM8 4.5v11" strokeLinejoin="round" />,
   expand: (
     <>
       <path d="M8.5 5 13.5 10l-5 5" strokeLinecap="round" strokeLinejoin="round" />
@@ -162,6 +163,13 @@ const paths = {
   refresh: (
     <path
       d="M15.5 9.5a5.5 5.5 0 1 1-1.6-3.9M15.5 4v3.5H12"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+  restore: (
+    <path
+      d="M4.5 10a5.5 5.5 0 1 0 1.6-3.9M4.5 4v3.5H8M10 7.5V10l2 1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
@@ -256,11 +264,25 @@ const paths = {
       strokeLinejoin="round"
     />
   ),
+  filter: <path d="M4 5h12l-4.5 5.5V15l-3 1.5v-6Z" strokeLinejoin="round" />,
+  logout: (
+    <path
+      d="M8 4.5H5.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1H8M12 13.5l3.5-3.5L12 6.5M15.5 10h-8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
   close: <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" strokeLinecap="round" />,
   search: (
     <>
       <circle cx="9" cy="9" r="5" />
       <path d="m16 16-3.4-3.4" strokeLinecap="round" />
+    </>
+  ),
+  device: (
+    <>
+      <rect x="2.5" y="4" width="15" height="10" rx="1.5" />
+      <path d="M7 17h6M10 14v3" strokeLinecap="round" />
     </>
   ),
   lock: (

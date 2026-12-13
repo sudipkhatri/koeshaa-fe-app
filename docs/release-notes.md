@@ -6,6 +6,18 @@ Every merged change adds a line under **Unreleased** in the right section.
 
 ### Changed
 
+- Web admin Overview: widgets can be dragged and resized on a 12-column grid (Gridstack, loaded only on wide screens; phones get one stacked column). The layout and hidden widgets are saved to the account through `/me/dashboard-layout` instead of this device, and "Reset layout" in Manage widgets returns to the default.
+- Sign-in (web and mobile) follows the backend's self-service authenticator: no forced authenticator setup, development code or recovery codes during sign-in. Authenticator setup lives in My account.
+- Web admin: every full-page table now has the same pager (rows per page, range, page buttons), including Grade levels, Academic years, Settings and Webhooks; filter toggles share one look (Roles' scope tabs); toasts restyled; Drive Trash reuses the Drive grid and list (following the layout chosen in Drive) with a Restore icon button.
+- My account: notification settings and the notifications inbox are separate sections, and the inbox shows the unread count in red; "Devices" is now "Devices and sessions".
+
+- **Console redesign** (admin and school portal), following the approved design canvas: warm grey page, white cards separated by soft shadows instead of borders, Forest green only as the accent. Floating sidebar card (pinned or rail), top bar with language, tasks, notifications and a profile pill, page header card with a green-tint icon, and a footer on every page. The top bar, page header and footer stay in place; only the content scrolls. Buttons, inputs, status pills (with a dot), avatars, tables (grey header row, chip toolbar buttons, dark bulk bar), side panels (inset rounded panel, fixed Cancel/Save bar), dialogs and toasts restyled. Every table action works as before.
+- Console redesign, second pass: sidebar starts as a 72px rail that expands on hover (the collapse button pins it open), top bar breadcrumb ("People / Accounts", "Curriculum / Grade levels") and dot badges, profile menu and My account page (avatar header, section list) per the design; page header tabs sit inside the header card; Accounts has Everyone / Member / Staff filter pills (`FilterPills`); the question editor opens side by side (write and preview) with Write and Preview still available; school placeholder pages show a "Coming soon" empty state.
+- "API to be added" notes are no longer shown to users; the call sites stay in code to mark the missing endpoints.
+
+### Added
+
+- Table toolbars have a **Search this table** box that matches text in any column of the rows shown (Accounts keeps its exact server search).
 - Admin account **Access** picks a school in one search field (`GET /api/v1/organisations?kind=school&q=…`, debounced 300ms). Matches open under the field as you type.
 - Admin and school portals share RBAC matching and self-access fetch (`lib/permissions.ts`, `lib/rbac-self-access.ts`) but keep separate permission catalogues (`ADMIN_PERM` vs `SCHOOL_PERM`). Admin gates nav/deep links/actions by `effective_platform` (staff keep the full nav when self-access is forbidden; school members do not). School gates by org+platform grants with role fallback. See `docs/how-to/admin-on-the-web.md` and `docs/how-to/school-portal-on-the-web.md`.
 - Follow-ups for thin OpenAPI surfaces: checklist in `docs/how-to/openapi-follow-ups.md` (learner `course_id`, practice content pack, document kinds, activity/rest-day ids); Admin Content tools and school progress document show ApiNotes; Home Today notes which practice writes wait on the backend.

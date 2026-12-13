@@ -48,7 +48,7 @@ export function AddStudentForm({
   if (created) {
     return (
       <Panel className="flex flex-col gap-3 p-5">
-        <h2 className="text-body font-semibold">{translate("school.studentCreatedTitle")}</h2>
+        <h2 className="text-section font-bold">{translate("school.studentCreatedTitle")}</h2>
         <p className="text-caption text-admin-soft">{translate("school.studentCreatedBody")}</p>
         <dl className="flex flex-col gap-2 text-caption">
           <div className="flex justify-between gap-3">
@@ -69,7 +69,7 @@ export function AddStudentForm({
     <form
       noValidate
       aria-label={translate("school.addAStudent")}
-      className="flex flex-col gap-4 rounded-xl border border-admin-border bg-admin-surface p-5"
+      className="flex flex-col gap-4 rounded-2xl bg-admin-surface p-5 shadow-soft sm:p-7"
       onSubmit={form.handleSubmit(async (values) => {
         try {
           const result = await create.mutateAsync({

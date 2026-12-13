@@ -52,18 +52,27 @@
   --color-subject-text-nepali: #BE123C;
   --color-subject-text-social: #0369A1;
   --color-subject-text-health: #6D28D9;
-  --color-admin-page: #F7F7F4;
+  --color-admin-page: #F4F3EF;
   --color-admin-surface: #FFFFFF;
-  --color-admin-subtle: #FAFAF8;
-  --color-admin-border: #E2E2DE;
-  --color-admin-rule: #EEEEEA;
-  --color-admin-ink: #1A1D1B;
-  --color-admin-soft: #5C625E;
-  --color-admin-faint: #868C88;
-  --color-admin-hint: #A6AAA7;
-  --color-admin-quiet: #474C49;
+  --color-admin-subtle: #F7F6F2;
+  --color-admin-border: #E4E1D9;
+  --color-admin-rule: #ECEAE4;
+  --color-admin-ink: #1C1F1D;
+  --color-admin-soft: #5B615D;
+  --color-admin-faint: #6A706C;
+  --color-admin-hint: #9AA09C;
+  --color-admin-quiet: #3D433F;
   --color-admin-on-tint: #11532D;
-  --color-admin-danger: #BE123C;
+  --color-admin-danger: #B4233F;
+  --color-admin-chip: #F1EFEA;
+  --color-admin-brand-soft: #E7F0EA;
+  --color-admin-ok-tint: #E6F4EA;
+  --color-admin-ok-ink: #1D6B3C;
+  --color-admin-warn-tint: #FDF1DC;
+  --color-admin-warn-ink: #8A5300;
+  --color-admin-bad-tint: #FCE8EC;
+  --color-admin-bad-ink: #B4233F;
+  --color-admin-ink-bar: #1C1F1D;
   --color-admin-note: #FFF8EC;
   --color-admin-note-line: #F0DFC0;
   --color-admin-dashed: #CDD0CC;
@@ -72,6 +81,8 @@
   --radius-card: 24px;
   --radius-sheet: 28px;
   --radius-square: 10px;
+  --radius-panel: 20px;
+  --radius-tile: 14px;
   --text-badge: 10px;
   --text-tag: 11px;
   --text-micro: 12px;
@@ -90,5 +101,8 @@
   --text-timer: 32px;
   --text-display: 44px;
   --shadow-card: 0 2px 0 rgba(2, 51, 48, 0.06), 0 8px 24px rgba(2, 51, 48, 0.08);
+  --shadow-soft: 0 1px 2px rgba(28, 31, 29, 0.04), 0 4px 16px rgba(28, 31, 29, 0.05);
+  --shadow-menu: 0 8px 28px rgba(28, 31, 29, 0.12);
+  --shadow-panel: 0 24px 64px rgba(28, 31, 29, 0.2);
 }
 

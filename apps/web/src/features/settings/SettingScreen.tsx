@@ -6,7 +6,7 @@ import { useTable, type SortingState, type Updater } from "@tanstack/react-table
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
+import { DataTable, dataTableFeatures, useClientPager } from "@/components/ui/data-table";
 import { StateView } from "@/components/ui/StateView";
 import { recordFormFailure, fieldText } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
@@ -17,7 +17,7 @@ import { ApiNote } from "@/components/admin/ApiNote";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { flattenPages } from "@/lib/pagination";
 import { useSettingHistory, useSettings, useUpdateSetting } from "./settings-api";
-import { QueryGate, LoadMore } from "@/components/admin/QueryGate";
+import { QueryGate } from "@/components/admin/QueryGate";
 import { settingKeySchema, settingValueSchema } from "./setting-schemas";
 import { settingHistoryColumns, type SettingChangeRow } from "./setting-history-columns";
 
@@ -83,9 +83,9 @@ function SettingDetail({ setting }: { setting: Setting }) {
   return (
     <div className="flex flex-wrap gap-5">
       <div className="flex min-w-0 grow-2 basis-110 flex-col gap-5">
-        <section className="flex flex-col gap-4.5 rounded-xl border border-admin-border bg-admin-surface px-6 py-5.5">
+        <section className="flex flex-col gap-4.5 rounded-2xl bg-admin-surface shadow-soft px-6 py-5.5">
           <div className="flex flex-col gap-1.5">
-            <h2 className="text-body font-semibold">{translate("admin.whatItDoes")}</h2>
+            <h2 className="text-section font-bold">{translate("admin.whatItDoes")}</h2>
             <p className="max-w-prose text-admin-soft">{setting.description}</p>
           </div>
           <form
@@ -149,8 +149,8 @@ function SettingDetail({ setting }: { setting: Setting }) {
         </section>
         <SettingHistory settingKey={setting.key} />
       </div>
-      <section className="flex min-w-0 grow basis-70 flex-col gap-3 self-start rounded-xl border border-admin-border bg-admin-surface p-5">
-        <h2 className="text-body font-semibold">{translate("admin.touches")}</h2>
+      <section className="flex min-w-0 grow basis-70 flex-col gap-3 self-start rounded-2xl bg-admin-surface p-5 shadow-soft sm:p-7">
+        <h2 className="text-section font-bold">{translate("admin.touches")}</h2>
         <ApiNote what={translate("admin.touchesWhat")} />
       </section>
     </div>
@@ -160,9 +160,7 @@ function SettingDetail({ setting }: { setting: Setting }) {
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-1 pb-5.5">
-      <span className="text-micro font-semibold tracking-widest text-admin-soft uppercase">
-        {label}
-      </span>
+      <span className="text-caption font-semibold text-admin-ink">{label}</span>
       <span className="tabular-nums">{value}</span>
     </div>
   );
@@ -186,11 +184,16 @@ function SettingHistory({ settingKey }: { settingKey: string }) {
     },
     getRowId: (row) => `${row.changed_at}-${row.new_value}-${row.old_value}`,
   });
+  const pager = useClientPager(table, {
+    hasNextPage: Boolean(history.hasNextPage),
+    isFetchingNextPage: history.isFetchingNextPage,
+    fetchNextPage: history.fetchNextPage,
+  });
 
   return (
-    <section className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
+    <section className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
       <div className="border-b border-admin-rule px-6 py-4">
-        <h2 className="text-body font-semibold">{translate("admin.history")}</h2>
+        <h2 className="text-section font-bold">{translate("admin.history")}</h2>
       </div>
       <QueryGate
         query={history}
@@ -204,12 +207,9 @@ function SettingHistory({ settingKey }: { settingKey: string }) {
           bare
           roomy
           minWidth="min-w-140"
+          pageWindow={pager.pageWindow}
+          footer={pager.footer}
           fetching={history.isFetching && !history.isLoading}
-        />
-        <LoadMore
-          hasNextPage={history.hasNextPage}
-          pending={history.isFetchingNextPage}
-          onLoad={() => void history.fetchNextPage()}
         />
       </QueryGate>
     </section>

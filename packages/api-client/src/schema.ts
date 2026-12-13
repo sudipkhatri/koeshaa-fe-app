@@ -6279,6 +6279,11 @@ export interface components {
              * Format: date-time
              */
             expires_at: string;
+            /**
+             * Dev Code
+             * @description Development only (AUTH_DEV_SHOW_CODES): the authenticator code to enter
+             */
+            dev_code?: string | null;
         };
         /**
          * ChallengeStep

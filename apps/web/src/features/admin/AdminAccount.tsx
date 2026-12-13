@@ -11,11 +11,9 @@ import { initials } from "@/lib/format";
 import { roleLabel, usePrimaryRole } from "./shell-api";
 
 export function AdminAccount({
-  compact,
   onSignOut,
   onSignOutEverywhere,
 }: {
-  compact: boolean;
   onSignOut: () => void;
   onSignOutEverywhere: () => Promise<unknown>;
 }) {
@@ -39,34 +37,30 @@ export function AdminAccount({
   const avatar = (
     <span
       aria-hidden="true"
-      className={`grid shrink-0 place-items-center rounded-full bg-primary-tint text-caption font-semibold text-admin-on-tint ${compact ? "size-8.5" : "size-8"}`}
+      className={`grid shrink-0 place-items-center size-9 rounded-full bg-admin-brand-soft text-caption font-bold text-admin-on-tint`}
     >
       {initials(name)}
     </span>
   );
 
   return (
-    <div
-      ref={rootRef}
-      className={`relative ${compact ? "mt-auto" : "mt-auto border-t border-admin-rule pt-4"}`}
-    >
+    <div ref={rootRef} className="relative">
       <button
         ref={triggerRef}
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        title={compact && roleText ? `${name} · ${roleText}` : undefined}
         onClick={() => setOpen((current) => !current)}
-        className={`flex cursor-pointer items-center gap-2.5 rounded-lg text-left hover:bg-admin-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${compact ? "" : "-mx-1 w-full p-1"}`}
+        className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full bg-admin-surface p-1 text-left shadow-soft hover:bg-admin-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:pr-3`}
       >
         {avatar}
-        {compact ? null : (
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-caption font-semibold">{name}</span>
-            {roleText ? <span className="text-micro text-admin-soft">{roleText}</span> : null}
-          </span>
-        )}
+        <span className="hidden max-w-40 min-w-0 flex-col md:flex">
+          <span className="truncate text-caption leading-tight font-semibold">{name}</span>
+          {roleText ? (
+            <span className="truncate text-micro leading-tight text-admin-soft">{roleText}</span>
+          ) : null}
+        </span>
         <span className="sr-only">{translate("admin.accountOptions")}</span>
       </button>
       {open ? (
@@ -74,7 +68,7 @@ export function AdminAccount({
           id={menuId}
           role="menu"
           aria-label={translate("admin.accountOptions")}
-          className="absolute bottom-0 left-full z-40 ml-3 w-64 rounded-xl border border-admin-border bg-admin-surface p-1 shadow-card"
+          className="absolute top-full right-0 z-40 mt-2 w-65 rounded-2xl bg-admin-surface p-2 shadow-menu"
         >
           <AccountMenuItems base="/admin/account" firstItemRef={itemRef} onNavigate={close} />
           <AccountSignOutMenu onSignOut={onSignOut} onSignOutEverywhere={onSignOutEverywhere} />

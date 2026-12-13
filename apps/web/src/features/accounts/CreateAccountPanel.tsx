@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { components } from "@keoshaa/api-client";
-import { normaliseIdentifier, normalisePhone } from "@keoshaa/core";
 import { useId } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
@@ -10,7 +9,8 @@ import { ChoiceField } from "@/components/ui/ChoiceField";
 import { recordFormFailure, fieldText } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
 
-import { accountCreateSchema, type AccountCreateValues } from "./account-schemas";
+import { accountCreateSchema, CREATE_ROLES, type AccountCreateValues } from "./account-schemas";
+import { normaliseSignIn, signInError, SignInFields } from "./SignInFields";
 import { useCreateAccount } from "./accounts-api";
 import { OffCanvas, OffCanvasSection } from "@/components/admin/OffCanvas";
 import { AdminTextInput } from "@/components/admin/AdminTextInput";
@@ -18,19 +18,7 @@ import { AdminTextInput } from "@/components/admin/AdminTextInput";
 type User = components["schemas"]["UserRead"];
 
 const KINDS = ["member", "staff"] as const;
-const IDENTIFIERS = ["phone", "email", "username"] as const;
-
-const identifierError = {
-  phone: "admin.invalidPhone",
-  email: "admin.invalidEmail",
-  username: "admin.invalidUsername",
-} as const;
-
-function normalised(kind: AccountCreateValues["identifierKind"], raw: string): string | null {
-  if (kind === "phone") return normalisePhone(raw);
-  const parsed = normaliseIdentifier(raw);
-  return parsed?.kind === kind ? parsed.value : null;
-}
+const LOCALES = ["ne", "en"] as const;
 
 /** "Create account" in the side panel; Save in the panel footer submits the form. */
 export function CreateAccountPanel({
@@ -44,16 +32,27 @@ export function CreateAccountPanel({
   const create = useCreateAccount();
   const form = useForm<AccountCreateValues>({
     resolver: zodResolver(accountCreateSchema),
-    defaultValues: { name: "", accountKind: "member", identifierKind: "phone", identifier: "" },
+    defaultValues: {
+      name: "",
+      accountKind: "member",
+      role: "none",
+      locale: "ne",
+      dateOfBirth: "",
+      identifiers: [{ kind: "phone", value: "", verified: false }],
+    },
   });
-  const accountKind = useWatch({ control: form.control, name: "accountKind" });
-  const identifierKind = useWatch({ control: form.control, name: "identifierKind" });
+  const [accountKind, role, newLocale] = useWatch({
+    control: form.control,
+    name: ["accountKind", "role", "locale"],
+  });
+  const member = accountKind === "member";
   const errors = form.formState.errors;
   const formId = useId();
 
   return (
     <OffCanvas
       title={translate("admin.createAccount")}
+      defaultWidth={760}
       onClose={onCancel}
       formId={formId}
       saveLabel={translate("admin.createAccount")}
@@ -70,16 +69,22 @@ export function CreateAccountPanel({
     >
       <form
         id={formId}
+        className="flex flex-col gap-4"
         noValidate
         aria-label={translate("admin.createAccount")}
         onSubmit={form.handleSubmit(async (values) => {
-          const identifier = normalised(values.identifierKind, values.identifier);
-          if (!identifier) {
-            form.setError("identifier", { message: identifierError[values.identifierKind] });
-            return;
-          }
+          let valid = true;
+          const identifiers = values.identifiers.map((item, index) => {
+            const value = normaliseSignIn(item.kind, item.value);
+            if (!value) {
+              valid = false;
+              form.setError(`identifiers.${index}.value`, { message: signInError[item.kind] });
+            }
+            return { ...item, value: value ?? item.value };
+          });
+          if (!valid) return;
           try {
-            onCreated(await create.mutateAsync({ ...values, identifier, locale }));
+            onCreated(await create.mutateAsync({ ...values, identifiers }));
           } catch (error) {
             recordFormFailure(error, form.setError, translate, locale);
           }
@@ -107,28 +112,51 @@ export function CreateAccountPanel({
               </option>
             ))}
           </ChoiceField>
+          {member ? (
+            <ChoiceField
+              label={translate("admin.newAccountRole")}
+              {...form.register("role")}
+              value={role}
+            >
+              {CREATE_ROLES.map((item) => (
+                <option key={item} value={item}>
+                  {translate(
+                    item === "none"
+                      ? "admin.createRoleNone"
+                      : item === "student"
+                        ? "admin.createRoleStudent"
+                        : "admin.createRoleParent",
+                  )}
+                </option>
+              ))}
+            </ChoiceField>
+          ) : null}
+          {member ? (
+            <AdminTextInput
+              label={translate("admin.dateOfBirth")}
+              type="date"
+              required={role === "student"}
+              error={fieldText(errors.dateOfBirth?.message, translate)}
+              {...form.register("dateOfBirth")}
+            />
+          ) : null}
           <ChoiceField
-            label={translate("admin.signsInWith")}
-            {...form.register("identifierKind")}
-            value={identifierKind}
+            label={translate("admin.language")}
+            {...form.register("locale")}
+            value={newLocale}
           >
-            {IDENTIFIERS.map((item) => (
+            {LOCALES.map((item) => (
               <option key={item} value={item}>
-                {translate(`admin.findByOption.${item}`)}
+                {translate(item === "ne" ? "auth.nepali" : "auth.english")}
               </option>
             ))}
           </ChoiceField>
-          <AdminTextInput
-            label={translate(
-              identifierKind === "phone"
-                ? "admin.phoneNumber"
-                : identifierKind === "email"
-                  ? "admin.emailAddress"
-                  : "admin.username",
-            )}
-            error={fieldText(errors.identifier?.message, translate)}
-            {...form.register("identifier")}
-          />
+        </OffCanvasSection>
+        <OffCanvasSection
+          title={translate("admin.signInsSection")}
+          description={translate("admin.signInsHint")}
+        >
+          <SignInFields form={form} />
         </OffCanvasSection>
       </form>
     </OffCanvas>

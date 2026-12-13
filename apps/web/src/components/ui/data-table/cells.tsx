@@ -22,16 +22,22 @@ export function IconTextCell({ icon, value }: { icon: AdminIconName; value: stri
 }
 
 const badgeTone = {
-  primary: "border-primary/30 bg-primary-tint text-on-primary-tint",
-  reward: "border-reward/40 bg-reward-tint text-on-reward-tint",
-  success: "border-success/40 bg-success-tint text-on-success-tint",
-  danger: "border-danger/40 bg-danger-tint text-on-danger-tint",
-  quiet: "border-admin-border bg-admin-subtle text-admin-quiet",
+  primary: "bg-admin-brand-soft text-admin-on-tint",
+  reward: "bg-admin-warn-tint text-admin-warn-ink",
+  success: "bg-admin-ok-tint text-admin-ok-ink",
+  danger: "bg-admin-bad-tint text-admin-bad-ink",
+  quiet: "bg-admin-chip text-admin-soft",
 } as const;
+
+const badgeDot: Partial<Record<keyof typeof badgeTone, string>> = {
+  reward: "bg-admin-warn-ink",
+  success: "bg-admin-ok-ink",
+  danger: "bg-admin-bad-ink",
+};
 
 export type BadgeTone = keyof typeof badgeTone;
 
-/** A small outlined badge, optionally with an icon (roles, kinds, statuses). */
+/** A rounded status pill, with a dot for status tones or an optional icon (roles, kinds, statuses). */
 export function Badge({
   tone = "quiet",
   icon,
@@ -43,9 +49,13 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-micro font-medium whitespace-nowrap ${badgeTone[tone]}`}
+      className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-micro font-semibold whitespace-nowrap ${badgeTone[tone]}`}
     >
-      {icon ? <AdminIcon name={icon} className="size-3" /> : null}
+      {icon ? (
+        <AdminIcon name={icon} className="size-3" />
+      ) : badgeDot[tone] ? (
+        <span aria-hidden="true" className={`size-1.5 rounded-full ${badgeDot[tone]}`} />
+      ) : null}
       {children}
     </span>
   );

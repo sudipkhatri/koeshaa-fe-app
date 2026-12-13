@@ -34,6 +34,8 @@ export const neSchool: Widen<typeof enSchool> = {
     forbiddenBody: "यो विद्यालय तपाईंको सूचीमा छैन, वा तपाईंलाई अनुमति छैन।",
     notFoundTitle: "विद्यालय भेटिएन",
     notFoundBody: "त्यो विद्यालय यहाँ छैन, वा लिङ्क गलत छ।",
+    comingSoonTitle: "छिट्टै आउँदैछ",
+    comingSoonBody: "विद्यालय पोर्टलको यो भाग तयार हुँदैछ।",
     buildingImport:
       "अहिले पनि बल्क अपलोड, जाँच वा पुष्टि बाटो छैन। धेरै विद्यार्थी भएका विद्यालयले अहिले विद्यार्थीबाट एक-एक थप्छन्।",
     importIntro:

@@ -106,7 +106,7 @@ describe("admin duplicates", () => {
       `/admin/accounts/${USER_A}`,
     );
     expect(screen.getByRole("button", { name: "Review" })).toBeTruthy();
-    expect(screen.getAllByText(/API to be added/).length).toBeGreaterThan(0);
+    expect(screen.queryAllByText(/API to be added/)).toHaveLength(0);
 
     fireEvent.click(screen.getByRole("button", { name: "Same person" }));
     await waitFor(() => expect(decisions).toEqual([{ status: "same_person" }]));

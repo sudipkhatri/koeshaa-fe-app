@@ -34,7 +34,7 @@ export function RoleDetails({
           rows={4}
           value={description}
           disabled={readOnly}
-          className="min-h-24 rounded-square border border-admin-border bg-admin-surface px-3 py-2 text-admin-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-admin-subtle"
+          className="min-h-24 rounded-square border border-admin-border bg-admin-subtle px-3 py-2 text-admin-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-admin-subtle"
           onChange={(event) => onDescription(event.target.value)}
         />
         <p className="text-micro text-admin-soft">{translate("admin.roleDescriptionHint")}</p>

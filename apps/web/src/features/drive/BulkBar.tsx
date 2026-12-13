@@ -20,7 +20,7 @@ function BarButton({
     <button
       type="button"
       disabled={disabled}
-      className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-caption font-semibold hover:bg-admin-page disabled:cursor-not-allowed disabled:opacity-40 ${danger ? "text-admin-danger" : "text-admin-ink"}`}
+      className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-caption font-semibold hover:bg-admin-subtle disabled:cursor-not-allowed disabled:opacity-40 ${danger ? "text-admin-danger" : "text-admin-ink"}`}
       onClick={onClick}
     >
       <AdminIcon name={icon} className="size-4" />
@@ -50,7 +50,7 @@ export function BulkBar({
     <div
       role="toolbar"
       aria-label={translate("drive.selection")}
-      className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-2xl border border-admin-border bg-admin-surface p-1.5 shadow-card"
+      className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-2xl bg-admin-surface shadow-soft p-1.5 shadow-menu"
     >
       <p className="inline-flex items-center gap-1.5 px-2.5 text-caption">
         <AdminIcon name="check" className="size-4 text-primary" />
@@ -71,7 +71,7 @@ export function BulkBar({
       <button
         type="button"
         aria-label={translate("drive.clearSelection")}
-        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-admin-soft hover:bg-admin-page hover:text-admin-ink"
+        className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-admin-soft hover:bg-admin-subtle hover:text-admin-ink"
         onClick={onClear}
       >
         <AdminIcon name="close" className="size-4" />

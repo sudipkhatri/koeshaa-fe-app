@@ -83,20 +83,21 @@ describe("admin account", () => {
     mockAccount();
     renderAdmin(<AccountScreen userId={LEAD_ID} />);
     expect(await screen.findByRole("heading", { name: "Asha Shrestha" })).toBeTruthy();
-    expect(screen.getByText(/under 13: no/)).toBeTruthy();
-    expect(screen.getByText("API to be added")).toBeTruthy();
+    const summary = within(screen.getByRole("region", { name: "Account at a glance" }));
+    expect(summary.getByText("Under 13")).toBeTruthy();
+    expect(summary.getByText("Sign-in names")).toBeTruthy();
+    expect(screen.queryByText("API to be added")).toBeNull();
     expect(screen.getByText(/Source: parent/)).toBeTruthy();
     expect(screen.getByText("asha2069")).toBeTruthy();
     expect(screen.getByText("+977 9800000002")).toBeTruthy();
     const parent = await screen.findByRole("link", { name: "Sita Shrestha" });
-    expect(parent.className).toContain("underline");
+    expect(parent.className).not.toContain("underline");
     expect(screen.getByText("Sita Shrestha (guardian)")).toBeTruthy();
     expect(screen.getByText("Current")).toBeTruthy();
     const access = screen.getByRole("link", {
       name: "Roles and permissions live on the access screen.",
     });
     expect(access.getAttribute("href")).toBe(`/admin/accounts/${LEAD_ID}/access`);
-    expect(access.className).toContain("underline");
   });
 
   it("opens and closes the link-a-parent form from Family", async () => {

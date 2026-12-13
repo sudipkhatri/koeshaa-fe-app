@@ -164,7 +164,7 @@ describe("admin change requests", () => {
     expect(screen.getByText("Wrong stream")).toBeTruthy();
     expect(screen.getByText(/I picked Management/)).toBeTruthy();
     expect(screen.getByText(/Class 11 · Science/)).toBeTruthy();
-    expect(screen.getAllByText(/API to be added/).length).toBeGreaterThan(0);
+    expect(screen.queryAllByText(/API to be added/)).toHaveLength(0);
     expect(screen.getByRole("button", { name: "Open" })).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText("Note"), {

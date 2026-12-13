@@ -44,7 +44,7 @@ export function AccountConsents({ userId }: { userId: string }) {
   });
 
   return (
-    <section className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
+    <section className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
       <div className="flex flex-wrap items-center gap-3 border-b border-admin-rule px-6 py-4">
         <h2 className="min-w-0 grow text-body font-semibold">{translate("admin.consents")}</h2>
         <AdminButton tone="quiet" onClick={() => setRecording((open) => !open)}>

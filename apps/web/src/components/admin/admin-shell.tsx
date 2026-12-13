@@ -9,6 +9,8 @@ export interface AdminShell {
   toggleCollapsed: () => void;
   /** Buttons for the right of the top bar (background tasks, notifications). */
   topBar?: ReactNode;
+  /** Translated name of the sidebar group the current page sits in, for the breadcrumb. */
+  section?: string;
 }
 
 export const AdminShellContext = createContext<AdminShell>({

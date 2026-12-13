@@ -43,6 +43,10 @@ function member() {
   };
 }
 
+async function openTab(name: string) {
+  fireEvent.click(await screen.findByRole("tab", { name }));
+}
+
 describe("admin school detail", () => {
   beforeEach(() => setAccessToken("access-1"));
   afterEach(() => setAccessToken(null));
@@ -65,16 +69,19 @@ describe("admin school detail", () => {
       "checked",
       true,
     );
+    await openTab("People");
     const row = (await screen.findByText("Hari Adhikari")).closest("tr");
     expect(row && within(row).getByText("School admin")).toBeTruthy();
     expect(row && within(row).getByText("Principal")).toBeTruthy();
     expect(screen.getByText(/never closes their Keoshaa account/)).toBeTruthy();
-    expect(screen.getByText(/of 0/)).toBeTruthy();
+    await openTab("Contract and seats");
+    expect(await screen.findByText(/of 0/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Add seats" })).toHaveProperty("disabled", false);
-    expect(screen.getByText(/invoices for this contract/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Open the school's view" }).getAttribute("href")).toBe(
-      `/school/${ORG_ID}`,
-    );
+    expect(screen.queryByText(/invoices for this contract/)).toBeNull();
+    await openTab("Students");
+    expect(
+      (await screen.findByRole("link", { name: "Open the school's view" })).getAttribute("href"),
+    ).toBe(`/school/${ORG_ID}`);
   });
 
   it("changes the status", async () => {
@@ -126,6 +133,7 @@ describe("admin school detail", () => {
       }),
     );
     renderAdmin(<OrganisationScreen organisationId={ORG_ID} />);
+    await openTab("People");
     fireEvent.click(await screen.findByRole("button", { name: "Add a person" }));
     fireEvent.change(screen.getByLabelText("Phone, email or username"), {
       target: { value: "+977 9800000071" },
@@ -144,6 +152,7 @@ describe("admin school detail", () => {
       http.get(`${API}/api/v1/users`, () => page([])),
     );
     renderAdmin(<OrganisationScreen organisationId={ORG_ID} />);
+    await openTab("People");
     fireEvent.click(await screen.findByRole("button", { name: "Add a person" }));
     const account = screen.getByLabelText("Phone, email or username");
     fireEvent.change(account, { target: { value: "missing@school.edu.np" } });
@@ -166,6 +175,7 @@ describe("admin school detail", () => {
       }),
     );
     renderAdmin(<OrganisationScreen organisationId={ORG_ID} />);
+    await openTab("People");
     fireEvent.click(await screen.findByRole("button", { name: "Remove" }));
     expect(await screen.findByText("People you add will show up here.")).toBeTruthy();
     expect(screen.queryByText("Hari Adhikari")).toBeNull();

@@ -123,7 +123,7 @@ describe("admin content edits", () => {
     expect(screen.getByText("Proposed")).toBeTruthy();
     expect(screen.getByText(/Half of 6 is 3/)).toBeTruthy();
     expect(screen.getByText("1–1 of 1")).toBeTruthy();
-    expect(screen.getByText(/API to be added/)).toBeTruthy();
+    expect(screen.queryByText(/API to be added/)).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Approve" }));
     await waitFor(() => expect(decisions).toEqual([{ decision: "approved", notes: null }]));

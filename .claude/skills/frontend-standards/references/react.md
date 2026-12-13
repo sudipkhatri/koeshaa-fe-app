@@ -50,6 +50,18 @@ Extensible admin/school tables use **TanStack Table v9** (headless) inside `comp
 - Feature screens own column defs and the Zustand table store; they do not re-implement table chrome.
 - Table fetch feedback: pass `fetching` to `DataTable` (CSS opacity + `aria-busy`). Do not wrap the whole grid in `FadeIn` on page/cursor changes.
 
+### Uniform table and control UI (web)
+
+Every table and its controls look and behave the same on every screen. Reuse the shared component; never hand-roll a variant.
+
+- **Every full-page table has the same footer pager** (`TablePager`: rows per page, "Showing x–y of z", page buttons). Cursor-paged API lists drive `TablePager` from their cursor store; lists the client already holds use `useClientPager(table, infiniteQuery?)` and pass its `pageWindow` and `footer` to `DataTable`. No `LoadMore` buttons and no pager-less full-page tables. Small nested tables inside a detail card (`bare`) may skip it.
+- **Toolbar:** `DataTableToolbar` with search, filters, columns, export and refresh; create/secondary buttons go in its `actions` slot with `size="toolbar"`, not in the page header.
+- **Filter toggles** (All / Platform / Organisation, Everyone / Member / Staff, …) use `FilterPills` from `components/ui`, with optional `count` and `hint`. Roles' scope tabs are the reference look.
+- **Dashboards** use `useDashboardLayout(dashboard, widgets)` (saved per user via `/me/dashboard-layout`), `DashboardGrid` for drag/resize (Gridstack, lazy-loaded, stacked on phones) and `WidgetsMenu` for show/hide and reset, all from `components/admin/widgets`. Never keep layout in browser storage.
+- **Feedback** uses the shared `toast()` / `Toaster` (white card, tinted round icon, title + one-line description, close button). No ad-hoc banners for success.
+- **Collections with a grid/list switch** (Drive) keep one choice for the whole collection: sub-views such as Trash follow it and do not get their own switch.
+- When a screen needs something the shared component lacks, extend the shared component so every screen gets it.
+
 ## Motion (web)
 
 - Prefer CSS / Tailwind for hover, focus, spinners, and table fetch/sort affordances.

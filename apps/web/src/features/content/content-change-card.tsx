@@ -42,9 +42,7 @@ function FieldBlock({
       : "rounded-xl bg-admin-page px-3.5 py-3 text-caption text-admin-soft";
   return (
     <div className="min-w-0 grow basis-70">
-      <p className="mb-2 text-micro font-semibold tracking-widest text-admin-soft uppercase">
-        {title}
-      </p>
+      <p className="mb-2 text-caption font-semibold text-admin-ink">{title}</p>
       <div className={box}>
         {lines.length === 0 ? (
           <>—{emptyNote ? <div className="mt-2">{emptyNote}</div> : null}</>
@@ -147,10 +145,10 @@ export function ChangeCard({ change }: { change: Change }) {
   }
 
   return (
-    <article className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
+    <article className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
       <div className="flex flex-wrap items-center gap-2.5 px-5 py-3.5">
         <span className="min-w-0 grow">
-          <h2 className="text-body font-semibold">
+          <h2 className="text-section font-bold">
             {`${kindName} · ${change.entity_id.slice(-8)}`}
           </h2>
           <span className="mt-0.75 block text-caption text-admin-soft">

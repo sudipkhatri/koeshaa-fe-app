@@ -4,6 +4,24 @@ type Widen<T> = { readonly [K in keyof T]: T[K] extends string ? string : Widen<
 
 export const neAccount: Widen<typeof enAccount> = {
   account: {
+    tabs: {
+      password: "पासवर्ड बदल्नुहोस्",
+      authenticator: "अथेन्टिकेटर",
+      devices: "उपकरण र सत्रहरू",
+      notificationSettings: "सूचना सेटिङहरू",
+      inbox: "सूचना इनबक्स",
+      close: "खाता बन्द गर्नुहोस्",
+      on: "खुला",
+      off: "बन्द",
+    },
+    memberSince: "{date} देखि सदस्य",
+    overview: {
+      mfaOn: "खुला — खातामा दोस्रो चरण छ",
+      mfaOff: "बन्द — खाता सुरक्षित गर्न खोल्नुहोस्",
+      methods: "साइन इन तरिकाहरू",
+      methodCount: "साइन इन गर्ने {count} तरिका",
+      passwordHint: "जुनसुकै बेला बदल्नुहोस्",
+    },
     myAccount: "मेरो खाता",
     sections: "खाताका खण्डहरू",
     profile: "प्रोफाइल",
