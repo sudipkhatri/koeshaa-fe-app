@@ -89,17 +89,42 @@ function access(extra: Record<string, unknown> = {}) {
   };
 }
 
+const SCHOOL = {
+  id: "01J9Z8Y7X6W5V4T3S2R1Q0P9S1",
+  name: "Everest School",
+  kind: "school",
+  status: "active",
+  contact_phone: null,
+  pan_number: null,
+  vat_registered: false,
+  created_at: "2026-01-02T04:15:00Z",
+  address: {
+    province: "Bagmati",
+    district: "Kathmandu",
+    municipality: null,
+    ward: null,
+  },
+};
+
 function mockAccess(record: unknown = access()) {
   server.use(
     http.get(`${API}/api/v1/users/:userId`, () => ok(person())),
     http.get(`${API}/api/v1/rbac/users/:userId`, () => ok(record)),
     http.get(`${API}/api/v1/rbac/roles`, () => ok(roles)),
     http.get(`${API}/api/v1/rbac/permissions`, () => ok(catalog)),
+    http.get(`${API}/api/v1/organisations`, () =>
+      HttpResponse.json({
+        success: true,
+        data: [SCHOOL],
+        meta: { pagination: { limit: 50, next_cursor: null, has_more: false } },
+      }),
+    ),
   );
 }
 
-function choose(label: string, option: string) {
-  fireEvent.click(screen.getByLabelText(label));
+function choose(label: string, option: string, root?: HTMLElement) {
+  const scope = root ? within(root) : screen;
+  fireEvent.click(scope.getByLabelText(label));
   fireEvent.click(within(screen.getByRole("listbox")).getByRole("option", { name: option }));
 }
 
@@ -156,11 +181,39 @@ describe("admin access", () => {
       }),
     );
     renderAdmin(<AccessScreen userId={LEAD_ID} />);
-    await screen.findByRole("button", { name: "Give a role" });
-    choose("Role", "School teacher");
-    fireEvent.click(screen.getByRole("button", { name: "Give a role" }));
-    expect(await screen.findByText("Enter the school id.")).toBeTruthy();
+    const giveForm = await screen.findByRole("form", { name: "Give a role" });
+    choose("Role", "School teacher", giveForm);
+    expect(await within(giveForm).findByRole("combobox", { name: "School" })).toBeTruthy();
+    fireEvent.click(within(giveForm).getByRole("button", { name: "Give a role" }));
+    expect(await within(giveForm).findByText("Choose a school.")).toBeTruthy();
     expect(posted).toBe(false);
+  });
+
+  it("gives an organisation role after picking a school by name", async () => {
+    mockAccess();
+    let body: unknown;
+    server.use(
+      http.post(`${API}/api/v1/rbac/users/${LEAD_ID}/roles`, async ({ request }) => {
+        body = await request.json();
+        return ok({
+          id: ASSIGN,
+          role: ORG_ROLE,
+          scope_id: SCHOOL.id,
+          granted_by: null,
+          created_at: "2026-01-02T04:15:00Z",
+        });
+      }),
+    );
+    renderAdmin(<AccessScreen userId={LEAD_ID} />);
+    const giveForm = await screen.findByRole("form", { name: "Give a role" });
+    choose("Role", "School teacher", giveForm);
+    const schoolField = await within(giveForm).findByRole("combobox", { name: "School" });
+    fireEvent.focus(schoolField);
+    fireEvent.change(schoolField, { target: { value: "Everest" } });
+    const match = await screen.findByRole("option", { name: "Everest School · Kathmandu" });
+    fireEvent.click(match);
+    fireEvent.click(within(giveForm).getByRole("button", { name: "Give a role" }));
+    await waitFor(() => expect(body).toEqual({ role_id: ORG_ROLE, scope_id: SCHOOL.id }));
   });
 
   it("says there is no connection when access cannot load", async () => {
@@ -180,7 +233,7 @@ describe("admin access", () => {
       ),
     );
     renderAdmin(<AccessScreen userId={LEAD_ID} />);
-    expect(await screen.findByRole("heading", { name: "You cannot do this." })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Access denied" })).toBeTruthy();
   });
 
   it("points the access page at an account", () => {

@@ -9,7 +9,7 @@ import { LIST_STALE_MS, requireData } from "@/lib/pagination";
 type DocumentCreate = components["schemas"]["DocumentCreate"];
 type DocumentRead = components["schemas"]["DocumentRead"];
 
-export const documentKeys = {
+const documentKeys = {
   one: (documentId: string) => ["documents", documentId] as const,
 };
 

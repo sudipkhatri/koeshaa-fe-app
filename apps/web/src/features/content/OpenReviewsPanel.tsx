@@ -10,10 +10,11 @@ import { useMessages } from "@/lib/locale";
 
 import { AdminButton } from "@/components/admin/AdminButton";
 import { ApiNote } from "@/components/admin/ApiNote";
+import { ADMIN_PERM, useAdminCapabilities } from "@/features/admin";
 import { changeKindName } from "./content-change-labels";
 import { useApproveReview, useOpenReviews, type Review } from "./content-reviews-api";
 
-export const OPEN_REVIEWS_ID = "open-reviews";
+const OPEN_REVIEWS_ID = "open-reviews";
 
 export function OpenReviewsPanel() {
   const { translate } = useMessages();
@@ -93,6 +94,8 @@ export function OpenReviewsPanel() {
 
 function OpenReviewRow({ review }: { review: Review }) {
   const { locale, translate } = useMessages();
+  const capabilities = useAdminCapabilities();
+  const canReviewContent = capabilities.hasPermission(ADMIN_PERM.contentReview);
   const close = useApproveReview();
   const titleId = useId();
   const [error, setError] = useState("");
@@ -124,14 +127,16 @@ function OpenReviewRow({ review }: { review: Review }) {
         </span>
       </span>
       <StatusPill tone="reward">{translate("admin.reviewOpen")}</StatusPill>
-      <AdminButton
-        size="sm"
-        pending={close.isPending}
-        aria-describedby={titleId}
-        onClick={() => void closeIt()}
-      >
-        {translate(offline ? "common.noConnection" : "admin.approveReview")}
-      </AdminButton>
+      {canReviewContent ? (
+        <AdminButton
+          size="sm"
+          pending={close.isPending}
+          aria-describedby={titleId}
+          onClick={() => void closeIt()}
+        >
+          {translate(offline ? "common.noConnection" : "admin.approveReview")}
+        </AdminButton>
+      ) : null}
       {error ? (
         <p role="alert" className="w-full text-caption text-admin-danger">
           {error}

@@ -88,7 +88,7 @@ export function useSchoolLead(leadId: string, enabled: boolean) {
 type LeadChange = Partial<LeadUpdateValues>;
 
 /** Only what changed: the server re-checks any assignee it is sent, even an unchanged one. */
-export function leadUpdateBody(lead: SchoolLead, change: LeadChange): Schemas["SchoolLeadUpdate"] {
+function leadUpdateBody(lead: SchoolLead, change: LeadChange): Schemas["SchoolLeadUpdate"] {
   const body: Schemas["SchoolLeadUpdate"] = {};
   if (change.status !== undefined && change.status !== lead.status) body.status = change.status;
   if (change.assigned_to !== undefined) {

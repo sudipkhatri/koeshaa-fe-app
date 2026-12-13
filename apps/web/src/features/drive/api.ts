@@ -21,7 +21,7 @@ export type DriveVersion = components["schemas"]["VersionRead"];
 const LIST_STALE_MS = 15_000;
 const CHECKING_POLL_MS = 5_000;
 
-export const driveKeys = {
+const driveKeys = {
   all: ["drive"] as const,
   quota: ["drive", "quota"] as const,
   folder: (folderId: string | null, limit: number, cursor: string | null) =>

@@ -11,7 +11,7 @@ type Duplicate = components["schemas"]["DuplicateRead"];
 type DuplicateStatus = components["schemas"]["DuplicateStatus"];
 type User = components["schemas"]["UserRead"];
 
-export const duplicateKeys = {
+const duplicateKeys = {
   page: (limit: number, cursor: string | null) =>
     ["admin", "duplicates", "page", limit, cursor] as const,
   count: ["admin", "duplicates", "count"] as const,

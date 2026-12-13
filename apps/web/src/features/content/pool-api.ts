@@ -23,11 +23,9 @@ export interface PoolChange {
   pickTo: number;
 }
 
-export const poolKeys = {
+const poolKeys = {
   versions: (grade: string, stream: string) =>
     ["admin", "pools", "versions", grade, stream] as const,
-  published: (grade: string, stream: string) =>
-    ["admin", "pools", "published", grade, stream] as const,
 };
 
 function readPage<T>(body: { data: T[]; meta?: { pagination?: Pagination } } | undefined): {
@@ -40,18 +38,13 @@ function readPage<T>(body: { data: T[]; meta?: { pagination?: Pagination } } | u
   return { items: envelope.data, total };
 }
 
-async function collectVersions(
-  grade: string,
-  stream: string,
-  published: boolean | undefined,
-): Promise<PoolVersion[]> {
+async function collectVersions(grade: string, stream: string): Promise<PoolVersion[]> {
   return collectAll(async (limit, offset) => {
     const { data } = await api.GET("/api/v1/curriculum/pool-versions", {
       params: {
         query: {
           limit,
           offset,
-          ...(published === undefined ? {} : { published }),
           ...(grade !== "all" ? { grade_level_id: grade } : {}),
           ...(stream !== "" && stream !== "all" ? { stream_id: stream } : {}),
         },
@@ -66,16 +59,7 @@ export function usePoolVersions(grade: string, stream: string) {
     queryKey: poolKeys.versions(grade, stream),
     enabled: grade !== "" && grade !== "all",
     staleTime: LIST_STALE_MS,
-    queryFn: () => collectVersions(grade, stream, undefined),
-  });
-}
-
-export function usePublishedPools(grade: string, stream: string) {
-  return useQuery({
-    queryKey: poolKeys.published(grade, stream),
-    enabled: grade !== "",
-    staleTime: LIST_STALE_MS,
-    queryFn: () => collectVersions(grade, stream, true),
+    queryFn: () => collectVersions(grade, stream),
   });
 }
 
@@ -179,27 +163,6 @@ export function liveVersion(versions: PoolVersion[]): PoolVersion | null {
       .filter((version) => version.published_at !== null)
       .sort((left, right) => right.version - left.version)[0] ?? null
   );
-}
-
-export function membership(
-  versions: PoolVersion[],
-  subject: Pick<SubjectGrade, "id" | "grade_level_id" | "stream_id">,
-): PoolKind | null {
-  const live = versions
-    .filter(
-      (version) =>
-        version.published_at !== null &&
-        version.grade_level_id === subject.grade_level_id &&
-        (version.stream_id ?? null) === (subject.stream_id ?? null),
-    )
-    .sort((left, right) => right.version - left.version)[0];
-  return live?.items.find((item) => item.subject_id === subject.id)?.kind ?? null;
-}
-
-interface SubjectGrade {
-  id: string;
-  grade_level_id: string;
-  stream_id: string | null;
 }
 
 export function poolChange(

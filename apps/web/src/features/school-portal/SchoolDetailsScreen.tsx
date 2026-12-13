@@ -12,7 +12,9 @@ import { useMessages } from "@/lib/locale";
 
 import { SchoolPage } from "./SchoolPage";
 import { schoolDetailsSchema, type SchoolDetailsValues } from "./schemas";
+import { SCHOOL_PERM } from "./school-capabilities";
 import { useMySchools, useOrganisation, useUpdateOrganisation } from "./school-api";
+import { useSchoolCapabilities } from "./use-school-capabilities";
 import { Panel, SchoolButton, SchoolTextInput } from "./school-ui";
 
 type Organisation = components["schemas"]["OrganisationRead"];
@@ -40,6 +42,8 @@ function detailsValues(organisation: Organisation): SchoolDetailsValues {
 
 export function SchoolDetailsScreen({ organisationId }: { organisationId: string }) {
   const { translate } = useMessages();
+  const capabilities = useSchoolCapabilities(organisationId);
+  const canEditOrganisation = capabilities.hasPermission(SCHOOL_PERM.orgManage);
   const organisation = useOrganisation(organisationId, true);
   const mine = useMySchools();
 
@@ -73,8 +77,26 @@ export function SchoolDetailsScreen({ organisationId }: { organisationId: string
     >
       <div className="flex flex-col gap-5 lg:flex-row">
         <div className="flex min-w-0 grow basis-full flex-col gap-5 lg:basis-2/3">
-          <DetailsForm organisation={org} />
-          <TaxForm organisation={org} />
+          {canEditOrganisation ? (
+            <>
+              <DetailsForm organisation={org} />
+              <TaxForm organisation={org} />
+            </>
+          ) : (
+            <Panel className="p-5">
+              <h2 className="mb-3 text-body font-semibold">{translate("school.theSchool")}</h2>
+              <dl className="flex flex-col gap-2.75 text-caption">
+                <div className="flex justify-between gap-3">
+                  <dt className="text-admin-soft">{translate("school.name")}</dt>
+                  <dd className="m-0 font-semibold">{org.name}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-admin-soft">{translate("school.status")}</dt>
+                  <dd className="m-0">{statusLabel(org.status, translate)}</dd>
+                </div>
+              </dl>
+            </Panel>
+          )}
         </div>
         <div className="flex min-w-0 grow basis-full flex-col gap-4 lg:max-w-xs lg:basis-1/3">
           <Panel className="p-4.5">

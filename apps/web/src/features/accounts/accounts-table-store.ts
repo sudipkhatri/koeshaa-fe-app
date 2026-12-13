@@ -11,7 +11,7 @@ import type { FindBy } from "./account-schemas";
 type AccountKind = components["schemas"]["AccountKind"];
 type IdentifierKind = components["schemas"]["IdentifierKind"];
 
-export type AccountsApplied = {
+type AccountsApplied = {
   kind: "" | AccountKind;
   name: string | null;
   identifierKind: IdentifierKind | null;

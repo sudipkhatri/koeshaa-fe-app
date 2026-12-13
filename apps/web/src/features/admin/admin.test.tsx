@@ -81,7 +81,7 @@ describe("admin session", () => {
               },
             ],
             direct_permissions: [],
-            effective_platform: [],
+            effective_platform: ["*"],
             effective_by_organisation: {},
           },
         }),
@@ -100,8 +100,8 @@ describe("admin session", () => {
     const nav = await screen.findByRole("navigation", { name: "Admin sections" });
     expect(nav.className).toContain("fixed");
     expect(nav.className).toContain("md:flex");
-    expect(screen.getByRole("button", { name: "Open menu" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Change requests" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Open menu" })).toBeTruthy();
+    expect(await screen.findByRole("link", { name: /Change requests/ })).toBeTruthy();
     expect(await screen.findByText("9")).toBeTruthy();
     expect(await screen.findByText("Super admin")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Unpin the menu" }));
@@ -173,7 +173,7 @@ describe("admin session", () => {
             status: "active",
             roles: [],
             direct_permissions: [],
-            effective_platform: [],
+            effective_platform: ["*"],
             effective_by_organisation: {},
           },
         }),
@@ -195,8 +195,32 @@ describe("admin session", () => {
   });
 });
 
+function accountMe(accountKind: "staff" | "member") {
+  return HttpResponse.json({
+    success: true,
+    data: {
+      user: {
+        id: LEAD_ID,
+        account_kind: accountKind,
+        status: "active",
+        name: "Bina Karki",
+        locale: "en",
+        identifiers: [],
+      },
+    },
+  });
+}
+
 describe("admin overview", () => {
-  beforeEach(() => setAccessToken("access-1"));
+  beforeEach(() => {
+    setAccessToken("access-1");
+    server.use(
+      http.get(`${API}/api/v1/me`, () => accountMe("staff")),
+      http.get(`${API}/api/v1/rbac/users/${LEAD_ID}`, () =>
+        HttpResponse.json({ error: { code: "FORBIDDEN", message: "no" } }, { status: 403 }),
+      ),
+    );
+  });
   afterEach(() => setAccessToken(null));
 
   it("keeps the overview labels while the lists are still loading", () => {
@@ -263,6 +287,20 @@ describe("admin overview", () => {
     expect(screen.queryByRole("link", { name: /deliveries failed|delivery failed/ })).toBeNull();
     expect(screen.getByText("Seats held")).toBeTruthy();
     expect(screen.getAllByText("API to be added").length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("hides overview tools for a school account without platform grants", async () => {
+    server.use(
+      http.get(`${API}/api/v1/me`, () => accountMe("member")),
+      http.get(`${API}/api/v1/admin/school-leads`, () => page([])),
+      http.get(`${API}/api/v1/organisations`, () => page([])),
+      http.get(`${API}/api/v1/notifications/admin/deliveries`, () => page([])),
+    );
+    renderAdmin(<AdminHomeScreen />);
+    expect(await screen.findByRole("link", { name: "Open the school portal" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Create a school" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Leads to call" })).toBeNull();
+    expect(screen.queryByText("You cannot do this.")).toBeNull();
   });
 
   it("points at the delivery log when a delivery has failed", async () => {

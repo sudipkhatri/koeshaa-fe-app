@@ -2,18 +2,12 @@ import type { ReactNode } from "react";
 
 import { AdminIcon, type AdminIconName } from "@/components/admin/AdminIcon";
 
-/** An em dash for an empty value, so blank cells read as "nothing" rather than "missing". */
-export function EmptyValue() {
+function EmptyValue() {
   return (
     <span aria-hidden="true" className="text-admin-hint">
       —
     </span>
   );
-}
-
-/** Shows `value`, or an em dash when it is empty. */
-export function TextCell({ value }: { value: ReactNode }) {
-  return value === null || value === undefined || value === "" ? <EmptyValue /> : <>{value}</>;
 }
 
 /** An email (or other identifier) with a leading icon, cut short with an ellipsis. */
@@ -55,9 +49,4 @@ export function Badge({
       {children}
     </span>
   );
-}
-
-/** Yes / No as a green or red outlined badge. */
-export function YesNoCell({ value, yes, no }: { value: boolean; yes: string; no: string }) {
-  return <Badge tone={value ? "success" : "danger"}>{value ? yes : no}</Badge>;
 }

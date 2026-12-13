@@ -10,32 +10,21 @@ import { AccountSignOutMenu, useDismissibleMenu } from "@/features/session";
 import { useMessages } from "@/lib/locale";
 
 import { SchoolIcon, type SchoolIconName } from "./SchoolIcons";
-import { ApiTag } from "./school-ui";
+import type { SchoolNavHref } from "./school-capabilities";
+import { useSchoolCapabilities } from "./use-school-capabilities";
 import { useMe, useMySchools, type MySchool } from "./school-api";
 
-type NavHref =
-  | ""
-  | "/students"
-  | "/import"
-  | "/progress"
-  | "/change-requests"
-  | "/people"
-  | "/details"
-  | "/drive";
+const MAIN: readonly { href: SchoolNavHref; label: MessageKey; icon: SchoolIconName }[] = [
+  { href: "", label: "school.overview", icon: "overview" },
+  { href: "/students", label: "school.students", icon: "students" },
+  { href: "/import", label: "school.import", icon: "import" },
+  { href: "/progress", label: "school.progress", icon: "progress" },
+  { href: "/change-requests", label: "school.changeRequests", icon: "requests" },
+];
 
-const MAIN: readonly { href: NavHref; label: MessageKey; icon: SchoolIconName; count?: boolean }[] =
-  [
-    { href: "", label: "school.overview", icon: "overview" },
-    { href: "/students", label: "school.students", icon: "students", count: true },
-    { href: "/import", label: "school.import", icon: "import" },
-    { href: "/progress", label: "school.progress", icon: "progress" },
-    { href: "/change-requests", label: "school.changeRequests", icon: "requests" },
-  ];
-
-const SCHOOL: readonly { href: NavHref; label: MessageKey; icon: SchoolIconName }[] = [
+const SCHOOL: readonly { href: SchoolNavHref; label: MessageKey; icon: SchoolIconName }[] = [
   { href: "/people", label: "school.people", icon: "people" },
   { href: "/details", label: "school.details", icon: "details" },
-  { href: "/drive", label: "school.drive", icon: "drive" },
 ];
 
 function initials(name: string): string {
@@ -45,7 +34,7 @@ function initials(name: string): string {
   return `${parts[0]!.charAt(0)}${parts[parts.length - 1]!.charAt(0)}`.toUpperCase();
 }
 
-function isCurrent(pathname: string, base: string, href: NavHref): boolean {
+function isCurrent(pathname: string, base: string, href: SchoolNavHref): boolean {
   const target = `${base}${href}`;
   if (href === "") return pathname === base || pathname === `${base}/`;
   return pathname === target || pathname.startsWith(`${target}/`);
@@ -68,17 +57,20 @@ export function SchoolNav({
 }) {
   const pathname = usePathname() ?? "";
   const { translate } = useMessages();
+  const capabilities = useSchoolCapabilities(organisationId);
   const base = `/school/${organisationId}`;
   useEffect(() => {
     onClose();
   }, [pathname, onClose]);
 
-  const link = (item: {
-    href: NavHref;
-    label: MessageKey;
-    icon: SchoolIconName;
-    count?: boolean;
-  }) => {
+  const mainItems = MAIN.filter(
+    (item) => !capabilities.isReady || capabilities.canOpenNavItem(item.href),
+  );
+  const schoolItems = SCHOOL.filter(
+    (item) => !capabilities.isReady || capabilities.canOpenNavItem(item.href),
+  );
+
+  const link = (item: { href: SchoolNavHref; label: MessageKey; icon: SchoolIconName }) => {
     const current = isCurrent(pathname, base, item.href);
     return (
       <Link
@@ -89,12 +81,6 @@ export function SchoolNav({
       >
         <SchoolIcon name={item.icon} className={`size-4.5 ${current ? "" : "text-admin-soft"}`} />
         <span className="min-w-0 flex-1 truncate">{translate(item.label)}</span>
-        {item.count ? (
-          <span className="flex items-center gap-1 text-caption text-admin-soft tabular-nums">
-            —
-            <ApiTag />
-          </span>
-        ) : null}
       </Link>
     );
   };
@@ -118,13 +104,15 @@ export function SchoolNav({
         </span>
       </div>
       <ul className="flex min-h-0 flex-col gap-0.5 overflow-y-auto">
-        {MAIN.map((item) => (
+        {mainItems.map((item) => (
           <li key={item.href || "overview"}>{link(item)}</li>
         ))}
-        <li className="mt-3.5 px-2.5 text-tag font-semibold tracking-widest text-admin-faint uppercase">
-          {translate("school.thisSchool")}
-        </li>
-        {SCHOOL.map((item) => (
+        {schoolItems.length > 0 ? (
+          <li className="mt-3.5 px-2.5 text-tag font-semibold tracking-widest text-admin-faint uppercase">
+            {translate("school.thisSchool")}
+          </li>
+        ) : null}
+        {schoolItems.map((item) => (
           <li key={item.href}>{link(item)}</li>
         ))}
       </ul>
@@ -194,7 +182,6 @@ function AccountFooter({
   );
 }
 
-/** Used only to satisfy unused import when organisationId-only routes need membership. */
 export function useMembership(organisationId: string): MySchool | null | undefined {
   const mine = useMySchools();
   if (!mine.data) return undefined;

@@ -16,7 +16,7 @@ type StepsReplace = Schemas["StepsReplace"];
 type EditRequest = Schemas["EditRequest"];
 type ContentImportCreate = Schemas["app__domains__content__import_schemas__ImportCreate"];
 
-export const contentEditKeys = {
+const contentEditKeys = {
   import: (importId: string) => ["admin", "content", "imports", importId] as const,
 };
 

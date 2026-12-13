@@ -132,7 +132,7 @@ export function PlacePicker({
   );
 }
 
-export function subjectLabel(
+function subjectLabel(
   subject: components["schemas"]["SubjectRead"],
   gradeName: string | undefined,
 ): string {

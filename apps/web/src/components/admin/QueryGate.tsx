@@ -5,6 +5,7 @@ import type { MessageKey } from "@keoshaa/i18n";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
+import { AccessDenied } from "@/components/ui/AccessDenied";
 import { ContentSkeleton } from "@/components/ui/Skeleton";
 import { StateView } from "@/components/ui/StateView";
 import { useMessages } from "@/lib/locale";
@@ -42,7 +43,10 @@ export function QueryGate({
   }
   if (query.error instanceof ApiError && query.error.status === 403) {
     return (
-      <StateView title={translate("errors.FORBIDDEN")} message={translate("errors.FORBIDDEN")} />
+      <AccessDenied
+        title={translate("state.forbiddenTitle")}
+        message={translate("state.forbiddenMessage")}
+      />
     );
   }
   if (query.error) {

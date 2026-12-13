@@ -11,4 +11,5 @@ export {
   useMySchools,
   useOrganisation,
   useOrganisations,
+  useOrganisationsPage,
 } from "./organisations-api";

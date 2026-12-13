@@ -3,6 +3,7 @@ import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
 
 import { LEAD_ID, renderAdmin } from "@/test/admin-test-utils";
+import { mockMeAndSchools, school } from "@/test/school-portal-test-utils";
 import { API, server } from "@/test/server";
 
 import { SchoolShellStub } from "./SchoolApp";
@@ -95,6 +96,7 @@ function mockSchool(items: unknown[]) {
 }
 
 function renderScreen() {
+  mockMeAndSchools([school(ORG)]);
   return renderAdmin(
     <SchoolShellStub>
       <SchoolChangeRequestsScreen organisationId={ORG} />
@@ -166,6 +168,6 @@ describe("school change requests", () => {
       ),
     );
     renderScreen();
-    expect(await screen.findByRole("heading", { name: "You cannot do this." })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Access denied" })).toBeTruthy();
   });
 });

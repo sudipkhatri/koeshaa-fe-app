@@ -98,7 +98,7 @@ describe("admin webhooks", () => {
       ),
     );
     renderAdmin(<WebhooksScreen />);
-    expect(await screen.findByRole("heading", { name: "You cannot do this." })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Access denied" })).toBeTruthy();
   });
 
   it("sorts the loaded webhooks by name", async () => {

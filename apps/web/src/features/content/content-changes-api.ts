@@ -29,7 +29,7 @@ function readPage(
   return { items: envelope.data, total };
 }
 
-export const changeKeys = {
+const changeKeys = {
   list: (status: string, kind: string, limit: number, offset: number) =>
     ["admin", "content", "changes", status, kind, limit, offset] as const,
   one: (changeId: string) => ["admin", "content", "changes", "one", changeId] as const,

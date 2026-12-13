@@ -12,7 +12,6 @@ import type { AvailabilityValues, SubjectEditValues, SubjectValues } from "./sub
 type Subject = components["schemas"]["SubjectRead"];
 type ListedSubject = components["schemas"]["SubjectListRead"];
 type Availability = components["schemas"]["AvailabilityRead"];
-type PoolVersion = components["schemas"]["PoolVersionRead"];
 type Pagination =
   components["schemas"]["OffsetPagination"] | components["schemas"]["CursorPagination"] | null;
 
@@ -21,7 +20,7 @@ interface Listed<T> {
   meta?: { pagination?: Pagination };
 }
 
-export const subjectKeys = {
+const subjectKeys = {
   list: (grade: string, stream: string, includeRetired: boolean, limit: number, offset: number) =>
     ["admin", "subjects", "list", grade, stream, includeRetired, limit, offset] as const,
   catalog: (grade: string, stream: string) =>
@@ -202,4 +201,4 @@ export function useSetAvailability(gradeId: string, subjectId: string) {
   });
 }
 
-export type { Availability, ListedSubject, PoolVersion, Subject };
+export type { Availability, ListedSubject, Subject };

@@ -21,6 +21,7 @@ import { AdminButtonLink } from "@/components/admin/AdminButton";
 import { ContentNewPanel } from "./ContentNewPanel";
 import { ApiNote } from "@/components/admin/ApiNote";
 import { AdminPage } from "@/components/admin/AdminPage";
+import { ADMIN_PERM, useAdminCapabilities } from "@/features/admin";
 import { contentColumns, type CourseRow } from "./content-columns";
 import { useCourses, useWaitingEdits } from "./content-api";
 import { useContentTableStore } from "./content-table-store";
@@ -36,6 +37,9 @@ const emptyCourses: CourseRow[] = [];
 /** Content; `adding` (from `/admin/content/new`) opens the add-question panel. */
 export function ContentScreen({ adding = false }: { adding?: boolean }) {
   const { translate } = useMessages();
+  const capabilities = useAdminCapabilities();
+  const canReadContent = capabilities.hasPermission(ADMIN_PERM.contentRead);
+  const canManageContent = capabilities.hasPermission(ADMIN_PERM.contentManage);
   const years = useAcademicYears();
   const waiting = useWaitingEdits();
   const yearChoice = useContentTableStore((s) => s.yearChoice);
@@ -50,21 +54,27 @@ export function ContentScreen({ adding = false }: { adding?: boolean }) {
       description={translate("admin.contentSubtitle")}
       actions={
         <>
-          <AdminButtonLink href="/admin/content/changes" tone="quiet" size="sm">
-            {translate("admin.pendingEdits")}
-            {waiting.data !== undefined ? (
-              <span className="rounded-full bg-reward-tint px-1.5 text-tag font-semibold text-on-reward-tint">
-                {waiting.data ?? "—"}
-              </span>
-            ) : null}
-          </AdminButtonLink>
-          <AdminButtonLink href="/admin/content/demo-sets" tone="quiet" size="sm">
-            {translate("admin.demoSets")}
-          </AdminButtonLink>
-          <AdminButtonLink href="/admin/content/new" size="sm">
-            <AdminIcon name="plus" className="size-4" />
-            {translate("admin.addContent")}
-          </AdminButtonLink>
+          {canReadContent ? (
+            <AdminButtonLink href="/admin/content/changes" tone="quiet" size="sm">
+              {translate("admin.pendingEdits")}
+              {waiting.data !== undefined ? (
+                <span className="rounded-full bg-reward-tint px-1.5 text-tag font-semibold text-on-reward-tint">
+                  {waiting.data ?? "—"}
+                </span>
+              ) : null}
+            </AdminButtonLink>
+          ) : null}
+          {canReadContent ? (
+            <AdminButtonLink href="/admin/content/demo-sets" tone="quiet" size="sm">
+              {translate("admin.demoSets")}
+            </AdminButtonLink>
+          ) : null}
+          {canManageContent ? (
+            <AdminButtonLink href="/admin/content/new" size="sm">
+              <AdminIcon name="plus" className="size-4" />
+              {translate("admin.addContent")}
+            </AdminButtonLink>
+          ) : null}
         </>
       }
     >
@@ -84,9 +94,9 @@ export function ContentScreen({ adding = false }: { adding?: boolean }) {
           <p>{translate("admin.contentPagesBody")}</p>
           <ApiNote what={translate("admin.contentNamesNote")} />
         </section>
-        <ContentToolsPanel />
+        {canManageContent ? <ContentToolsPanel /> : null}
       </QueryGate>
-      {adding ? <AddQuestionRoute /> : null}
+      {adding && canManageContent ? <AddQuestionRoute /> : null}
     </AdminPage>
   );
 }

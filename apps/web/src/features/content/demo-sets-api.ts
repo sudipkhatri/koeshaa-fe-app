@@ -25,7 +25,7 @@ export const demoSetSchema = z
   .max(DEMO_SET_MAX, { error: "admin.demoSetTooMany" })
   .refine((ids) => new Set(ids).size === ids.length, { error: "admin.demoSetDuplicate" });
 
-export const demoSetKeys = {
+const demoSetKeys = {
   set: (gradeCode: string) => ["admin", "demo-sets", gradeCode] as const,
 };
 

@@ -31,7 +31,7 @@ const matchLabel: Record<string, MessageKey> = {
   username: "admin.username",
 };
 
-export function matchTitle(
+function matchTitle(
   matchedOn: Record<string, boolean>,
   translate: (key: MessageKey, vars?: Record<string, string>) => string,
 ): string {

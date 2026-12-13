@@ -9,6 +9,7 @@ import { SessionProvider, useSession, SignInScreen } from "@/features/session";
 import { LocaleProvider, useMessages } from "@/lib/locale";
 import { QueryProvider } from "@/lib/query";
 
+import { AdminCapabilityGate } from "./AdminCapabilityGate";
 import { AdminNav, CurrentAdminNav } from "./AdminNav";
 import { AdminShellContext } from "@/components/admin/admin-shell";
 import { TasksPanel } from "@/components/admin/TasksPanel";
@@ -123,7 +124,7 @@ function AdminFrame({ children }: { children: ReactNode }) {
         </Suspense>
         <div className={`flex min-h-dvh min-w-0 flex-col ${collapsed ? "md:pl-16" : "md:pl-60"}`}>
           <ViewSessionBanner />
-          {children}
+          <AdminCapabilityGate>{children}</AdminCapabilityGate>
         </div>
       </div>
     </AdminShellContext.Provider>
