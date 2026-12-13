@@ -4,7 +4,7 @@ import { Toaster } from "@/components/admin/Toast";
 import { Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { AdminSkeleton } from "@/components/ui/Skeleton";
-import { StateView } from "@/components/ui/StateView";
+import { PageState } from "@/components/ui/PageState";
 import { SessionProvider, useSession, SignInScreen } from "@/features/session";
 import { LocaleProvider, useMessages } from "@/lib/locale";
 import { QueryProvider } from "@/lib/query";
@@ -145,13 +145,12 @@ function SessionHold({
     return <SignInScreen onSignedIn={onSignedIn} />;
   if (status === "restoring") return <AdminSkeleton label={translate("ui.loading")} />;
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-8">
-      <StateView
-        title={translate("state.errorTitle")}
-        message={translate("state.errorMessage")}
-        retryLabel={translate("ui.retry")}
-        onRetry={onRetry}
-      />
-    </main>
+    <PageState
+      role="alert"
+      title={translate("state.errorTitle")}
+      message={translate("state.errorMessage")}
+      retryLabel={translate("ui.retry")}
+      onRetry={onRetry}
+    />
   );
 }

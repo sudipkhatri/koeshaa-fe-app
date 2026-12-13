@@ -30,9 +30,12 @@ import { useTheme } from "@/lib/theme";
 
 import { ParentHomeScreen } from "@/features/parent";
 
+import { ContinueCard } from "./components/ContinueCard";
 import { ContinueHero } from "./components/ContinueHero";
 import { DailyGoal } from "./components/DailyGoal";
+import { HomeSubjectsRow } from "./components/HomeSubjectsRow";
 import { PromptNudge } from "./components/PromptNudge";
+import { SubjectCarousel } from "./components/SubjectCarousel";
 import { TodayShell } from "./components/TodayShell";
 import { DevSheet } from "./DevSheet";
 import { FIRST_LOAD_MS, STREAK_DAYS } from "./mock";
@@ -155,7 +158,10 @@ export function HomeScreen() {
                       <ContinueHero subject={current} />
                     ) : null
                   ) : (
-                    <TodayShell />
+                    <>
+                      <TodayShell />
+                      <ContinueCard classSubjects={subjects} />
+                    </>
                   )}
 
                   <View className="mb-3 mt-6 flex-row items-center justify-between">
@@ -168,16 +174,15 @@ export function HomeScreen() {
                       className="min-h-10"
                     />
                   </View>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerClassName="gap-3 px-4 pb-3 pt-1"
-                    className="-mx-4"
-                  >
-                    {subjects.map((subject) => (
-                      <SubjectCard key={subject.id} subject={subject} compact />
-                    ))}
-                  </ScrollView>
+                  {isMockMode() ? (
+                    <SubjectCarousel>
+                      {subjects.map((subject) => (
+                        <SubjectCard key={subject.id} subject={subject} compact />
+                      ))}
+                    </SubjectCarousel>
+                  ) : (
+                    <HomeSubjectsRow classSubjects={subjects} />
+                  )}
 
                   <View className="mb-3 mt-3 flex-row items-center justify-between">
                     <Text variant="section" accessibilityRole="header">

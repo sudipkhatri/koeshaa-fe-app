@@ -42,6 +42,9 @@ export const iconPaths = {
   spark: '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   chevd: '<path d="M6 9l6 6 6-6"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  starFilled:
+    '<path fill="currentColor" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
 } as const;
 
 export type IconName = keyof typeof iconPaths;

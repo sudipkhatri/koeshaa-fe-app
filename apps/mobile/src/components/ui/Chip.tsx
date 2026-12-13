@@ -22,6 +22,8 @@ interface ChipProps {
   trailingIcon?: IconName;
   /** Makes the chip a button. */
   onPress?: () => void;
+  /** For a pressable chip that is one choice in a filter. */
+  selected?: boolean;
   accessibilityLabel?: string;
   className?: string;
 }
@@ -39,6 +41,7 @@ export function Chip({
   variant = "pill",
   trailingIcon,
   onPress,
+  selected,
   accessibilityLabel,
   className,
 }: ChipProps) {
@@ -83,6 +86,7 @@ export function Chip({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={selected === undefined ? undefined : { selected }}
       onPress={onPress}
       hitSlop={4}
       className={cx(base, "active:scale-95")}
