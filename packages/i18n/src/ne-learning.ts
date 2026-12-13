@@ -38,6 +38,7 @@ export const neLearning: Widen<typeof enLearning> = {
     quizQuestions: "{n} प्रश्न",
     quizPass: "{n} मा पास",
     quizBest: "तपाईंको उत्कृष्ट {n}",
+    attemptLater: "यो जाँच सुरु गर्न सर्भरबाट प्रश्न सूची चाहिन्छ।",
     mostAskedTitle: "पुराना परीक्षामा धेरै सोधिएका",
     mostAskedEmpty: "यो अध्यायका पुराना परीक्षा प्रश्न अहिलेसम्म छैनन्।",
     askedTimes: "{n} पटक सोधिएको",

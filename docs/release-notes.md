@@ -14,6 +14,7 @@ Every merged change adds a line under **Unreleased** in the right section.
 
 - A school member on the admin console no longer sees staff navigation or overview tools when they lack those platform permissions. Staff who cannot read their own grants still keep the full nav.
 - A forbidden screen shows an access-denied page (heading, explanation, and a way back) instead of repeating "You cannot do this."
+- Mobile Home shows a first-minute question when the server sends choices, and marks that idea seen. Storing the chosen answer waits for an answer type. The locked-chapter sheet shows free or paid and how many chapters are open. A topic with a signed video link can open it. Today, Exam, Exercise, the topic, Search and Home layout say which fields the server still has to send.
 - SOLID pass on the OpenAPI wire-all: split content admin tools (blocks / topic-chapter / item edit / import), shared `useActionError`, narrower content cache invalidation, Content and Search screens split under soft size limits, Search live field unmounted until `course_id` exists, Home Today practice actions for reveal / guess-first / tomorrow idea, and school progress documents require an explicit registered kind (no hard-coded `school_progress`).
 
 ### Added
@@ -23,7 +24,7 @@ Every merged change adds a line under **Unreleased** in the right section.
 - School portal **Attach existing** on Students: lookup by name, date of birth and phone, send a code to the account holder, then attach with optional section (`POST …/students/attach/lookup`, `…/codes`, `…/attach`).
 - School portal **Add students** import: download CSV/Excel template, upload a filled sheet via Drive to get a `file_id`, review/fix rows, confirm, and download one-time temporary passwords (`…/student-imports/*`).
 - Account **Security** (web and mobile) can set up and enable MFA (`POST /me/mfa/setup`, `/enable`) with secret/QR and one-time recovery codes, and non-staff can turn it off (`POST /me/mfa/disable`).
-- Mobile Home Today shell shows week streak from `GET /me/week`. Practice write hooks are ready for content packs (`POST /me/answers`, attempts start/finish, guess-first-shown, quick-check results, daily-set reveal).
+- Mobile Home Today shell shows week streak from `GET /me/week`. Practice write hooks are ready for content packs (`POST /me/answers`, attempts start/finish, guess-first-shown, daily-set reveal).
 
 - **Toasts**: a shared `Toast` (icon, variant success / error / info / warning, title, description) and `toast()` helper, shown top right. Used for create account, create school, new role, saved permissions, and finished or failed background tasks; errors stay until closed.
 - Accounts rows have a "⋮" menu: open account, resume, reset two-step sign-in and sign out everywhere. Table pagers use compact arrow buttons.

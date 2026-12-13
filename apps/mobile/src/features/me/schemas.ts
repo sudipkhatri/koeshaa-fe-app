@@ -19,12 +19,6 @@ export const addIdentifierSchema = z
 
 export type AddIdentifierValues = z.infer<typeof addIdentifierSchema>;
 
-export const removeIdentifierSchema = z.object({
-  currentPassword,
-});
-
-export type RemoveIdentifierValues = z.infer<typeof removeIdentifierSchema>;
-
 export const mintBackupSchema = z.object({
   code: z.string().regex(/^\d{6}$/, { error: "code.invalid" }),
 });

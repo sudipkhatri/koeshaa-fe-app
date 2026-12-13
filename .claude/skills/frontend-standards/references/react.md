@@ -48,7 +48,7 @@ Extensible admin/school tables use **TanStack Table v9** (headless) inside `comp
 - Server-backed lists: keep pagination in Query + Zustand (cursor/offset); enable `manualSorting` / `manualFiltering` when the API supports those params.
 - Client-only sort on the current page is allowed until the API supports sort; do not load-all to fake global sort.
 - Feature screens own column defs and the Zustand table store; they do not re-implement table chrome.
-- Table fetch feedback: pass `fetching` to `DataTable` (CSS opacity + `aria-busy`). Do not wrap the whole grid in `FadeIn` on page/cursor changes.
+- Table fetch feedback: pass `fetching` to `DataTable` (CSS opacity + `aria-busy`). Do not fade the whole grid when the page or cursor changes.
 
 ## Motion (web)
 

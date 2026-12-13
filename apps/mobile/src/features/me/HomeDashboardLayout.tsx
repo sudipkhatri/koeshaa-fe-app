@@ -8,32 +8,44 @@ import { useDashboardLayout, useResetDashboardLayout } from "@/features/learn/st
 
 const HOME_DASHBOARD = "home";
 
-/** Loads and can reset the saved Home dashboard layout (`GET` / `DELETE …/dashboard-layout`). */
+/** Loads and can reset the saved Home layout. Saving a new one waits for a widget list. */
 export function HomeDashboardLayout() {
   const { t } = useLocale();
   const toast = useToast();
   const layout = useDashboardLayout(HOME_DASHBOARD);
   const reset = useResetDashboardLayout(HOME_DASHBOARD);
 
+  const saveLater = (
+    <Text variant="caption" muted className="mt-2">
+      {t("settings.dashboardSaveLater")}
+    </Text>
+  );
+
   if (layout.isPending) {
     return (
-      <Text variant="caption" muted className="mt-4">
-        {t("settings.dashboardLoading")}
-      </Text>
+      <View className="mt-4">
+        <Text variant="caption" muted>
+          {t("settings.dashboardLoading")}
+        </Text>
+        {saveLater}
+      </View>
     );
   }
 
   if (layout.isError) {
     return (
-      <Banner tone="danger" className="mt-4">
-        <Text>{t("settings.dashboardFailed")}</Text>
-        <Button
-          title={t("ui.retry")}
-          variant="ghost"
-          onPress={() => void layout.refetch()}
-          className="mt-2 self-start"
-        />
-      </Banner>
+      <View className="mt-4">
+        <Banner tone="danger">
+          <Text>{t("settings.dashboardFailed")}</Text>
+          <Button
+            title={t("ui.retry")}
+            variant="ghost"
+            onPress={() => void layout.refetch()}
+            className="mt-2 self-start"
+          />
+        </Banner>
+        {saveLater}
+      </View>
     );
   }
 
@@ -67,6 +79,7 @@ export function HomeDashboardLayout() {
           }
         />
       </Group>
+      {saveLater}
     </View>
   );
 }

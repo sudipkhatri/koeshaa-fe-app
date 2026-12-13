@@ -8,14 +8,17 @@ import {
   useRevealDailySet,
   useSetTomorrowIdea,
 } from "@/features/learn/practice-writes-api";
+import { choiceList } from "@/features/play/question";
 import type { components } from "@keoshaa/api-client";
+
+import { FirstMinuteQuestion } from "./FirstMinuteQuestion";
 
 type DailySet = components["schemas"]["DailySetRead"];
 type FirstMinute = components["schemas"]["FirstMinuteRead"];
 
 /**
- * Practice writes that do not need question stems: reveal, guess-first, tomorrow idea.
- * Answer / attempt / quick-check / put-set wait on a content pack UI.
+ * Reveal, a playable first-minute question, and tomorrow’s idea.
+ * Building or answering today’s set still waits on question fields the API does not send.
  */
 export function TodayPracticeActions({
   set,
@@ -31,7 +34,8 @@ export function TodayPracticeActions({
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const firstIdea = firstMinute?.items[0]?.idea_id;
+  const firstItem = firstMinute?.items[0];
+  const firstPlayable = firstItem ? choiceList(firstItem.options) !== null : false;
   const tomorrowIdea = set?.cards[0]?.idea_id;
 
   async function run(action: () => Promise<unknown>, ok: string) {
@@ -45,7 +49,7 @@ export function TodayPracticeActions({
     }
   }
 
-  if (!set && !firstIdea) return null;
+  if (!set && !firstItem) return null;
 
   return (
     <View className="mt-2 gap-2">
@@ -61,11 +65,14 @@ export function TodayPracticeActions({
           </Text>
         </Pressable>
       ) : null}
-      {firstIdea ? (
+      {firstItem ? <FirstMinuteQuestion item={firstItem} /> : null}
+      {firstItem && !firstPlayable ? (
         <Pressable
           accessibilityRole="button"
           disabled={guess.isPending}
-          onPress={() => void run(() => guess.mutateAsync(firstIdea), t("home.guessFirstDone"))}
+          onPress={() =>
+            void run(() => guess.mutateAsync(firstItem.idea_id), t("home.guessFirstDone"))
+          }
           className="min-h-11 justify-center rounded-tile bg-on-subject/20 px-3"
         >
           <Text variant="caption" className="font-ui-semibold text-on-subject">

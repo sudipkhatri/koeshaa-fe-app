@@ -48,6 +48,9 @@ export function ExerciseTab({ chapterId }: { chapterId: string }) {
           </Text>
         </Card>
       ))}
+      <Text variant="caption" muted>
+        {t("learn.exerciseSubmitLater")}
+      </Text>
     </View>
   );
 }

@@ -6,7 +6,6 @@ export const DEMO_PASSWORD = "keoshaa123";
 export const DEMO_CODE = "123456";
 export const KNOWN_DEVICE_USER = "sita";
 export const CODE_LENGTH = 6;
-export const CODE_TRIES = 3;
 export const RESEND_SECONDS = 30;
 
 export type SignInOutcome =

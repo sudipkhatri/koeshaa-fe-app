@@ -1,5 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 import { http, HttpResponse } from "msw";
+import { Linking } from "react-native";
 import type { ReactElement } from "react";
 
 import {
@@ -258,5 +259,71 @@ describe("real subjects", () => {
     await renderReal(<SubjectScreen id="maths" />);
     expect(await screen.findByText("Nothing here yet")).toBeTruthy();
     expect(screen.queryByText(/Fractions/)).toBeNull();
+  });
+
+  const TOPIC = "01J9Z8Y7X6W5V4T3S2R1Q0P9T1";
+  const VIDEO = "01J9Z8Y7X6W5V4T3S2R1Q0P9V1";
+
+  function topicDetail(url: string) {
+    return [
+      http.get(`${API}/api/v1/me/topics/${TOPIC}`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            topic: {
+              id: TOPIC,
+              number: 1,
+              slug: "pressure",
+              question: "What is pressure?",
+              name: "Pressure",
+              overview: "Force over area",
+            },
+            chapter: { id: CHAPTER, number: 1, name: "Algebra", locked: false, reviewed: false },
+            steps: [
+              {
+                id: "01J9Z8Y7X6W5V4T3S2R1Q0P9S1",
+                position: 1,
+                slug: "watch",
+                kind: "video",
+                concept_id: null,
+                video_id: VIDEO,
+                video_ready: true,
+              },
+            ],
+            concepts: [],
+          },
+          meta: {},
+        }),
+      ),
+      http.get(`${API}/api/v1/me/videos/${VIDEO}/source`, () =>
+        HttpResponse.json({
+          success: true,
+          data: { url, captions_url: null, expires_at: "2026-04-14T05:00:00Z" },
+          meta: {},
+        }),
+      ),
+    ];
+  }
+
+  it("opens the signed video url", async () => {
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+    await renderReal(<ContentScreen contentRef="mathematics:0:0" />, [
+      chaptersNamed("Algebra"),
+      topicsNamed("Pressure"),
+      ...topicDetail("https://cdn.example/video.m3u8"),
+    ]);
+    await fireEvent.press(await screen.findByRole("button", { name: "Play video" }));
+    expect(openURL).toHaveBeenCalledWith("https://cdn.example/video.m3u8");
+    openURL.mockRestore();
+  });
+
+  it("hides play when the signed video has no url", async () => {
+    await renderReal(<ContentScreen contentRef="mathematics:0:0" />, [
+      chaptersNamed("Algebra"),
+      topicsNamed("Pressure"),
+      ...topicDetail(""),
+    ]);
+    expect(await screen.findByText("Video link is ready on this phone.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Play video" })).toBeNull();
   });
 });

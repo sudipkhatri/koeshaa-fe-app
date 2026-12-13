@@ -35,6 +35,7 @@ export const enLearning = {
     quizQuestions: "{n} questions",
     quizPass: "pass at {n}",
     quizBest: "your best {n}",
+    attemptLater: "Starting this check needs the question list from the server.",
     mostAskedTitle: "Most asked in past exams",
     mostAskedEmpty: "No past exam questions for this chapter yet.",
     askedTimes: "Asked {n} times",

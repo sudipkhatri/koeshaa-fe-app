@@ -256,6 +256,7 @@ export const ne = {
     dashboardReset: "रिसेट",
     dashboardResetDone: "गृह लेआउट रिसेट भयो",
     dashboardResetFailed: "लेआउट रिसेट हुन सकेन। फेरि प्रयास गर्नुहोस्।",
+    dashboardSaveLater: "विजेटको सूची नआउञ्जेल लेआउट बचत बन्द छ।",
     dashboardLoading: "गृह लेआउट लोड हुँदै…",
     dashboardFailed: "गृह लेआउट लोड हुन सकेन।",
   },

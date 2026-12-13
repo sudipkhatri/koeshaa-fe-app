@@ -112,7 +112,10 @@ export const enApp = {
     todayCardsSoon:
       "Question cards need a content pack that is not on the API yet. Progress here is live.",
     todayWritesSoon:
-      "Answering, attempts and building today’s set need question stems from the backend. Reveal and first-minute actions below are live.",
+      "Today’s ten cannot be built or answered yet. Due ideas have no question, and a stored card has no wording or choices. An extra question after a miss is not available either.",
+    firstMinuteAnswerLater:
+      "This choice is not saved yet. The server has no place to store a first-minute answer.",
+    firstMinuteChoice: "Choose {choice}",
     weekStreak: "Streak {streak} · {studied} days studied this week",
     firstMinuteReady: "{n} first-minute questions ready",
     pendingChanges: "{n} class change requests waiting",
@@ -219,6 +222,9 @@ export const enApp = {
     unlockTitle: "Unlock with a plan, coming soon",
     unlockBody:
       "Plans are not ready yet. We will tell you the moment they are. Meanwhile, the free chapters are all yours.",
+    planFree: "Free",
+    planPaid: "Paid",
+    accessPlan: "{plan} · {n} chapters open",
     notify: "Tell me when it is ready",
     keepExploring: "Keep exploring free chapters",
     notifyToast: "Done! We will let you know.",
@@ -246,6 +252,9 @@ export const enApp = {
     exerciseCount: "{n} questions in book order",
     exerciseItem: "Q{book} · {n}",
     exerciseAnswer: "Model answer",
+    exerciseSubmitLater: "Saving your own mark needs a question revision from the server.",
+    quickCheckLater:
+      "A quick check stays off until this topic includes its questions. The server only accepts a score.",
     topicSteps: "{n} steps in this topic",
     videoLoading: "Getting the video link…",
     videoFailed: "Could not open the video. Try again.",
@@ -254,8 +263,7 @@ export const enApp = {
   search: {
     comingSoonTitle: "Search is coming soon",
     comingSoonBody: "You will be able to search chapters and topics here soon.",
-    needsCourseBody:
-      "Search needs a course id from the server. It will open here once your class returns one.",
+    needsCourseBody: "Search needs a course id. Access, enrolment and home do not send one yet.",
     typeToSearch: "Type at least two letters to search.",
     resultCount: "{n} results",
     label: "Search",

@@ -24,8 +24,8 @@ Off the boards: **Report a problem** on a chapter (`POST /me/feedback`, `target_
 
 **Remaining mobile gaps (blocked on the API or content pack, not on missing hooks):** see the shared checklist in [openapi-follow-ups.md](./openapi-follow-ups.md).
 
-- Search: `useSearch` + `LiveSearchScreen` ready; no learner `course_id` → empty gate on the tab.
-- Practice writes: reveal / guess-first / tomorrow on Home Today; answers, attempts, quick-check, put-set and extras wait on question stems.
+- Search: `useSearch` + `LiveSearchScreen` ready; no learner `course_id` on access, enrolment or home → empty gate on the tab.
+- Practice writes: a first-minute item with choices is shown and marked seen (`POST …/guess-first-shown`). Reveal and tomorrow stay. Answers, attempts, put-set, extras and quick-check stay unused until the fields in [openapi-follow-ups.md](./openapi-follow-ups.md) exist. The locked-chapter sheet reads `GET /me/access`. A ready topic video opens its signed URL.
 - Home overview (`/me/overview`): pending change-request count wired; week/streak/sparks fields often null from the API.
 - Prompt dismissals wired; no undo route.
 - Drive on mobile deferred.

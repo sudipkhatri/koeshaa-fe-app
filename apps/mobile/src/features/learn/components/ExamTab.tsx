@@ -146,6 +146,11 @@ export function ExamTab({ chapterId }: { chapterId: string }) {
 
       {check ? <QuizCard title={t("exam.check")} quiz={check} /> : null}
       {test ? <QuizCard title={t("exam.test")} quiz={test} /> : null}
+      {check || test ? (
+        <Text variant="caption" muted>
+          {t("exam.attemptLater")}
+        </Text>
+      ) : null}
 
       <Card>
         <Text variant="caption" className="font-ui-bold">

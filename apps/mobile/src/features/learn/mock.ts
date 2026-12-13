@@ -87,8 +87,6 @@ const content: Record<SubjectId, { name: Bilingual; chapters: [string, string][]
   },
 };
 
-export const demoChapters = (id: SubjectId): Chapter[] => names(content[id].chapters);
-
 export const subjectIds = Object.keys(content) as SubjectId[];
 
 export function getSubjects(): Subject[] {

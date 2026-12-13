@@ -267,6 +267,7 @@ export const en = {
     dashboardReset: "Reset",
     dashboardResetDone: "Home layout reset",
     dashboardResetFailed: "Could not reset the layout. Try again.",
+    dashboardSaveLater: "Saving a layout stays off until the server lists the widgets.",
     dashboardLoading: "Loading Home layout…",
     dashboardFailed: "Could not load the Home layout.",
   },

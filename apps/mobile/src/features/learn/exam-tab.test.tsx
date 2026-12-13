@@ -53,6 +53,9 @@ describe("Exam tab", () => {
     await renderSignedIn(<ExamTab chapterId={CHAPTER} />);
     expect(await screen.findByText("3 of 5 learnt · 2 missing")).toBeTruthy();
     expect(screen.getByText("Fractions test")).toBeTruthy();
+    expect(
+      screen.getByText("Starting this check needs the question list from the server."),
+    ).toBeTruthy();
     expect(screen.getByText("Add fractions with a common base")).toBeTruthy();
     expect(await screen.findByText(/2078/)).toBeTruthy();
     expect(screen.queryByText(/Exam ready/)).toBeNull();

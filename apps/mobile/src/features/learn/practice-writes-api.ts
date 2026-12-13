@@ -9,7 +9,6 @@ type AnswerIn = components["schemas"]["AnswerIn"];
 type AttemptStartIn = components["schemas"]["AttemptStartIn"];
 type AttemptRead = components["schemas"]["AttemptRead"];
 type AttemptResultRead = components["schemas"]["AttemptResultRead"];
-type QuickCheckResultIn = components["schemas"]["QuickCheckResultIn"];
 type DailySetIn = components["schemas"]["DailySetIn"];
 type DailySetRead = components["schemas"]["DailySetRead"];
 
@@ -81,24 +80,6 @@ export function useGuessFirstShown() {
   });
 }
 
-export function useSubmitQuickCheckResults() {
-  const api = useApi();
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ topicId, body }: { topicId: string; body: QuickCheckResultIn }) => {
-      if (!api) throw new Error("no api");
-      await api.POST("/api/v1/me/quick-checks/{topic_id}/results", {
-        params: { path: { topic_id: topicId } },
-        body,
-      });
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: keys.practiceCandidates });
-      void queryClient.invalidateQueries({ queryKey: keys.week });
-    },
-  });
-}
-
 export function useRevealDailySet() {
   const api = useApi();
   return useMutation({
@@ -112,8 +93,6 @@ export function useRevealDailySet() {
     },
   });
 }
-
-type ExtraIn = components["schemas"]["ExtraIn"];
 
 /**
  * Store today's set built on the device. First writer wins: on 409 the stored set is loaded
@@ -142,25 +121,6 @@ export function usePutDailySetDay() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: keys.dailySetToday });
       void queryClient.invalidateQueries({ queryKey: keys.home });
-    },
-  });
-}
-
-export function useAppendDailyExtra() {
-  const api = useApi();
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ setId, extra }: { setId: string; extra: ExtraIn }) => {
-      if (!api) throw new Error("no api");
-      const { data } = await api.POST("/api/v1/me/daily-sets/{set_id}/extras", {
-        params: { path: { set_id: setId } },
-        body: extra,
-      });
-      if (!data?.data) throw new ApiError(500, { code: "HTTP_500", message: "HTTP_500" });
-      return data.data;
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: keys.dailySetToday });
     },
   });
 }

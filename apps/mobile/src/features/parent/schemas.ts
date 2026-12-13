@@ -28,12 +28,8 @@ export const childPasswordSchema = z.object({
   parentPassword: z.string().min(1, { error: "parent.childParentPasswordRequired" }),
 });
 
-export type ChildPasswordValues = z.infer<typeof childPasswordSchema>;
-
 export const childCloseSchema = z.object({
   password: z.string().min(1, { error: "closeAccount.passwordError" }),
 });
-
-export type ChildCloseValues = z.infer<typeof childCloseSchema>;
 
 export const childIdSchema = z.string().min(1).max(64);

@@ -7,12 +7,13 @@ import { useTheme } from "@/lib/theme";
 
 import { useDailySetToday, usePracticeCandidates, useWeek } from "@/features/learn/study-api";
 import { useFirstMinute, useOverview } from "@/features/learn/study-reads-api";
+import { choiceList } from "@/features/play/question";
 
 import { TodayPracticeActions } from "./TodayPracticeActions";
 
 /**
- * Home “Today” progress without question stems (not on candidates/cards in OpenAPI).
- * Full M-Today-Card / Answer stay out until a learner content pack exists.
+ * Home Today. A first-minute item with choices can be marked seen.
+ * Today’s ten still cannot be built or answered: candidates and cards omit the question text.
  */
 export function TodayShell() {
   const { t, formatNumber } = useLocale();
@@ -107,7 +108,9 @@ export function TodayShell() {
       <Text variant="caption" className="mt-1 text-on-subject opacity-80">
         {t("home.todayWritesSoon")}
       </Text>
-      {firstMinute.data && firstMinute.data.items.length > 0 ? (
+      {firstMinute.data &&
+      firstMinute.data.items.length > 0 &&
+      choiceList(firstMinute.data.items[0]?.options) === null ? (
         <Text variant="caption" className="mt-1 text-on-subject opacity-80">
           {t("home.firstMinuteReady", { n: formatNumber(firstMinute.data.items.length) })}
         </Text>

@@ -1,6 +1,8 @@
-import { View } from "react-native";
+import { useState } from "react";
+import { Linking, View } from "react-native";
 
 import {
+  Button,
   Header,
   Mascot,
   Screen,
@@ -20,6 +22,7 @@ import { useTopic, useVideoSource } from "./study-reads-api";
 /** Live topic reader: head, overview, steps; signed video link when a step is ready. */
 export function LiveTopicContent({ contentRef }: { contentRef: string | string[] | undefined }) {
   const { t, formatNumber } = useLocale();
+  const [videoOpenFailed, setVideoOpenFailed] = useState(false);
   const parsed = routeParam(contentRefSchema).safeParse(contentRef);
   const ref = parsed.success ? parsed.data : null;
   const { subject: base, ...state } = useSubject(ref?.subjectId ?? null);
@@ -120,6 +123,9 @@ export function LiveTopicContent({ contentRef }: { contentRef: string | string[]
       <Text variant="caption" className="mt-4 font-ui-semibold">
         {t("learn.topicSteps", { n: formatNumber(steps.length) })}
       </Text>
+      <Text variant="caption" muted className="mt-2">
+        {t("learn.quickCheckLater")}
+      </Text>
       {videoStep ? (
         <View className="mt-3 gap-1">
           {videoSource.isPending ? (
@@ -131,9 +137,27 @@ export function LiveTopicContent({ contentRef }: { contentRef: string | string[]
               {t("learn.videoFailed")}
             </Text>
           ) : videoSource.data ? (
-            <Text variant="caption" muted>
-              {t("learn.videoReady")}
-            </Text>
+            <View className="gap-2">
+              <Text variant="caption" muted>
+                {t("learn.videoReady")}
+              </Text>
+              {videoSource.data.url ? (
+                <Button
+                  title={t("learn.playVideo")}
+                  onPress={() => {
+                    const url = videoSource.data?.url;
+                    if (!url) return;
+                    setVideoOpenFailed(false);
+                    void Linking.openURL(url).catch(() => setVideoOpenFailed(true));
+                  }}
+                />
+              ) : null}
+              {videoOpenFailed ? (
+                <Text variant="caption" className="text-on-danger-tint">
+                  {t("learn.videoFailed")}
+                </Text>
+              ) : null}
+            </View>
           ) : null}
         </View>
       ) : (
