@@ -1,7 +1,6 @@
 import type { Subject } from "@/features/learn/types";
 
 import {
-  findReadingChapter,
   orderHomeSubjects,
   sumTierProgress,
   toHomeSubjectViews,
@@ -121,31 +120,6 @@ describe("withSubjectRestored", () => {
     const restored = withSubjectRestored(now, homeSubject("a"));
     expect(restored.subjects[0]).toMatchObject({ starred: false, star_position: null });
     expect(restored.subjects[1]).toBe(now.subjects[1]);
-  });
-});
-
-describe("findReadingChapter", () => {
-  const chapter = (id: string) => ({
-    id,
-    number: 1,
-    name: id,
-    status: "in_progress",
-    ideas_total: 0,
-    learnt: 0,
-    due_today: 0,
-    video_count: 0,
-    locked: false,
-    reviewed: false,
-  });
-
-  it("returns the chapter and its zero-based position", () => {
-    const found = findReadingChapter([chapter("c1"), chapter("c2")], "c2");
-    expect(found).toMatchObject({ index: 1, chapter: { id: "c2" } });
-  });
-
-  it("returns null when the chapter is no longer listed", () => {
-    expect(findReadingChapter([chapter("c1")], "gone")).toBeNull();
-    expect(findReadingChapter([], "c1")).toBeNull();
   });
 });
 

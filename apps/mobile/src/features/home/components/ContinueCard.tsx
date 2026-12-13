@@ -4,14 +4,13 @@ import { Pressable, View } from "react-native";
 import { Icon, Text } from "@/components/ui";
 import { cardShadow } from "@/components/ui/Card";
 import { localized } from "@/features/learn/locale";
-import { chapterRef } from "@/features/learn/progress";
+import { chapterRef, findChapter } from "@/features/learn/progress";
 import { useSubjectChapters } from "@/features/learn/study-api";
 import type { Subject } from "@/features/learn/types";
 import { useLocale } from "@/lib/locale";
 import { useTheme } from "@/lib/theme";
 
 import { useHome } from "../home-api";
-import { findReadingChapter } from "../home-subjects";
 
 /** Opens the chapter the student last read; hidden until the chapter is known. */
 export function ContinueCard({ classSubjects }: { classSubjects: readonly Subject[] }) {
@@ -24,7 +23,7 @@ export function ContinueCard({ classSubjects }: { classSubjects: readonly Subjec
   const subjectChapters = useSubjectChapters(subject?.subjectId, Boolean(subject)).data?.chapters;
   const reading =
     subjectChapters && readingPosition
-      ? findReadingChapter(subjectChapters, readingPosition.chapter_id)
+      ? findChapter(subjectChapters, readingPosition.chapter_id)
       : null;
 
   if (!subject || !reading) return null;

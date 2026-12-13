@@ -7,7 +7,6 @@ import type { Bilingual, Subject } from "@/features/learn/types";
 export type HomeRead = components["schemas"]["HomeRead"];
 type HomeSubject = components["schemas"]["HomeSubject"];
 type TierProgress = components["schemas"]["TierProgress"];
-type ChapterIndexItem = components["schemas"]["ChapterIndexItem"];
 
 /** Art for a Home subject missing from the class list; fixed so starring never recolours it. */
 const UNMATCHED_SUBJECT_ART: SubjectId = "english";
@@ -55,16 +54,6 @@ export function withSubjectStarred(home: HomeRead, subjectId: string, starred: b
       return { ...subject, starred, star_position: starred ? highestStarPosition + 1 : null };
     }),
   };
-}
-
-/** The chapter the student was reading and its position, or null when it is no longer listed. */
-export function findReadingChapter(
-  chapters: readonly ChapterIndexItem[],
-  chapterId: string,
-): { chapter: ChapterIndexItem; index: number } | null {
-  const index = chapters.findIndex((chapter) => chapter.id === chapterId);
-  const chapter = chapters[index];
-  return chapter ? { chapter, index } : null;
 }
 
 /** Home with one subject put back exactly as it was, leaving every other subject alone. */

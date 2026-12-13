@@ -49,6 +49,16 @@ export function percentLearnt(learnt: number, total: number): number {
   return total > 0 ? Math.round((learnt / total) * 100) : 0;
 }
 
+/** A chapter and its position in the subject's list, or null when it is no longer listed. */
+export function findChapter<T extends { id: string }>(
+  chapters: readonly T[],
+  chapterId: string,
+): { chapter: T; index: number } | null {
+  const index = chapters.findIndex((chapter) => chapter.id === chapterId);
+  const chapter = chapters[index];
+  return chapter ? { chapter, index } : null;
+}
+
 /** "math:0" style route reference: subject id and zero-based chapter index. */
 export function chapterRef(subjectId: string, index: number): string {
   return `${subjectId}:${index}`;
