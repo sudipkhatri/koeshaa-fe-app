@@ -44,11 +44,17 @@ const examBody = (stamped = false) =>
 
 describe("Exam tab", () => {
   it("shows what is missing, the test and the most asked ideas", async () => {
-    server.use(http.get(`${API}/api/v1/me/chapters/${CHAPTER}/exam`, () => examBody()));
+    server.use(
+      http.get(`${API}/api/v1/me/chapters/${CHAPTER}/exam`, () => examBody()),
+      http.get(`${API}/api/v1/me/ideas/${IDEA}/exam-years`, () =>
+        HttpResponse.json({ success: true, data: { years: [2078, 2079, 2080] }, meta: {} }),
+      ),
+    );
     await renderSignedIn(<ExamTab chapterId={CHAPTER} />);
     expect(await screen.findByText("3 of 5 learnt · 2 missing")).toBeTruthy();
     expect(screen.getByText("Fractions test")).toBeTruthy();
     expect(screen.getByText("Add fractions with a common base")).toBeTruthy();
+    expect(await screen.findByText(/2078/)).toBeTruthy();
     expect(screen.queryByText(/Exam ready/)).toBeNull();
   });
 

@@ -44,6 +44,7 @@ function seatsSummary(used = 2, seats = 50) {
     seats,
     used,
     free: seats - used,
+    ends_on: "2026-04-13",
   };
 }
 
@@ -89,6 +90,7 @@ function stubSchoolApis() {
             price_per_seat_paisa: 150_000,
             status: "active",
             created_at: "2026-01-15T00:00:00Z",
+            ends_on: "2026-04-13",
           },
         ],
       }),
@@ -166,6 +168,7 @@ describe("organisation seats and students", () => {
               price_per_seat_paisa: body?.price_per_seat_paisa ?? 0,
               status: "active",
               created_at: "2026-03-01T00:00:00Z",
+              ends_on: "2026-04-13",
             },
           },
           { status: 201 },
@@ -252,6 +255,7 @@ describe("currentContract", () => {
         price_per_seat_paisa: 100,
         status: "active",
         created_at: "2026-01-01T00:00:00Z",
+        ends_on: "2027-04-13",
       },
       {
         id: "2",
@@ -263,6 +267,7 @@ describe("currentContract", () => {
         price_per_seat_paisa: 200,
         status: "active",
         created_at: "2026-01-02T00:00:00Z",
+        ends_on: "2026-04-13",
       },
     ];
     expect(currentContract(contracts, YEAR_ID)?.id).toBe("2");

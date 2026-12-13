@@ -6,6 +6,7 @@ import { formatDay } from "@/lib/format";
 import { QueryGate } from "@/components/admin/QueryGate";
 import { useMessages } from "@/lib/locale";
 
+import { ProgressDocument } from "./ProgressDocument";
 import { SchoolPage } from "./SchoolPage";
 import { useSchoolProgress } from "./school-students-api";
 import { ApiNote, Panel } from "./school-ui";
@@ -28,6 +29,7 @@ export function SchoolProgressScreen({ organisationId }: { organisationId: strin
       }
     >
       <p className="text-caption text-admin-soft">{translate("school.progressIntro")}</p>
+      <ProgressDocument organisationId={organisationId} />
       <QueryGate
         query={progress}
         isEmpty={classes.length === 0}

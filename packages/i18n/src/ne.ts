@@ -247,6 +247,14 @@ export const ne = {
     dataSaverBody:
       "साना तस्बिर र तपाईंले नमागेसम्म भिडियो छैन। एउटा अध्यायमा दशौं होइन, केही मेगाबाइट मात्र लाग्छ।",
     dataSaverNotSaved: "डाटा बचत बदलिएन। {reason}",
+    dashboardTitle: "गृह लेआउट",
+    dashboardDefault: "पूर्वनिर्धारित गृह लेआउट प्रयोगमा",
+    dashboardSaved: "अनुकूल लेआउट · {n} विजेट",
+    dashboardReset: "रिसेट",
+    dashboardResetDone: "गृह लेआउट रिसेट भयो",
+    dashboardResetFailed: "लेआउट रिसेट हुन सकेन। फेरि प्रयास गर्नुहोस्।",
+    dashboardLoading: "गृह लेआउट लोड हुँदै…",
+    dashboardFailed: "गृह लेआउट लोड हुन सकेन।",
   },
   kit: {
     title: "कम्पोनेन्ट किट",

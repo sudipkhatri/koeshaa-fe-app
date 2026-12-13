@@ -206,6 +206,63 @@ describe("drive browser", () => {
     expect(await screen.findByRole("button", { name: "Open Physics notes" })).toBeTruthy();
   });
 
+  it("zips a folder then opens the signed download URL", async () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    serveQuota();
+    serveRoot();
+    let polls = 0;
+    server.use(
+      http.post(`${DRIVE}/nodes/${FOLDER_ID}/zip`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            id: "01J9Z8Y7X6W5V4T3S2R1Q0P9Z1",
+            node_id: FOLDER_ID,
+            status: "queued",
+            filename: "Physics notes.zip",
+            included_count: null,
+            skipped_count: null,
+            size: null,
+            url: null,
+            expires_at: "2026-12-02T01:00:00Z",
+            error_code: null,
+            created_at: "2026-11-17T04:15:00Z",
+          },
+        }),
+      ),
+      http.get(`${DRIVE}/zip-exports/:exportId`, () => {
+        polls += 1;
+        return HttpResponse.json({
+          success: true,
+          data: {
+            id: "01J9Z8Y7X6W5V4T3S2R1Q0P9Z1",
+            node_id: FOLDER_ID,
+            status: polls === 1 ? "running" : "ready",
+            filename: "Physics notes.zip",
+            included_count: 2,
+            skipped_count: 0,
+            size: 100,
+            url: polls === 1 ? null : "https://storage.test/folder.zip",
+            expires_at: "2026-12-02T01:00:00Z",
+            error_code: null,
+            created_at: "2026-11-17T04:15:00Z",
+          },
+        });
+      }),
+    );
+    await openDrive();
+    fireEvent.click(
+      within(menuFor("Physics notes")).getByRole("menuitem", { name: "Download zip" }),
+    );
+    await waitFor(() =>
+      expect(open).toHaveBeenCalledWith(
+        "https://storage.test/folder.zip",
+        "_blank",
+        "noopener,noreferrer",
+      ),
+    );
+  });
+
   it("downloads through a signed link and lists versions", async () => {
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     serveQuota();

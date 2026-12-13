@@ -302,3 +302,47 @@ export function useMintRecoveryCodes() {
     },
   });
 }
+
+export function useSetupMfa() {
+  const api = useApi();
+  return useMutation({
+    mutationFn: async (
+      currentPassword: string,
+    ): Promise<{ secret: string; otpauthUri: string }> => {
+      if (!api) return { secret: "JBSWY3DPEHPK3PXP", otpauthUri: "otpauth://totp/Keoshaa:demo" };
+      const { data } = await api.POST("/api/v1/me/mfa/setup", {
+        body: { current_password: currentPassword },
+      });
+      const setup = data?.data;
+      if (!setup) throw new Error("Empty MFA setup response");
+      return { secret: setup.secret, otpauthUri: setup.otpauth_uri };
+    },
+  });
+}
+
+export function useEnableMfa() {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (code: string): Promise<string[]> => {
+      if (!api) return Array.from({ length: 10 }, (_, i) => `DEMO-${100000 + i}`);
+      const { data } = await api.POST("/api/v1/me/mfa/enable", { body: { code } });
+      const codes = data?.data?.recovery_codes;
+      if (!codes?.length) throw new Error("Empty MFA enable response");
+      return codes;
+    },
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: keys.me, exact: true }),
+  });
+}
+
+export function useDisableMfa() {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: { password?: string | null; code?: string | null }): Promise<void> => {
+      if (!api) return;
+      await api.POST("/api/v1/me/mfa/disable", { body });
+    },
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: keys.me, exact: true }),
+  });
+}

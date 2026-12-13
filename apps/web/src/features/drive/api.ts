@@ -13,6 +13,8 @@ import {
 import { cursorPage, requireData } from "@/lib/pagination";
 import { api } from "@/lib/api";
 
+import { waitForZipExport } from "./zip-export";
+
 export type DriveNode = components["schemas"]["NodeRead"];
 export type DriveVersion = components["schemas"]["VersionRead"];
 
@@ -197,6 +199,30 @@ export function useDownload() {
       const download = requireData(data);
       window.open(download.url, "_blank", "noopener,noreferrer");
       return download;
+    },
+  });
+}
+
+/** Zips a folder on the server, polls until ready, then opens the signed URL. */
+export function useDownloadFolderZip() {
+  return useMutation({
+    mutationFn: async (nodeId: string) => {
+      const started = await api.POST("/api/v1/drive/nodes/{node_id}/zip", {
+        params: { path: { node_id: nodeId } },
+      });
+      const job = requireData(started.data);
+      const ready = await waitForZipExport(
+        async (exportId) => {
+          const { data } = await api.GET("/api/v1/drive/zip-exports/{export_id}", {
+            params: { path: { export_id: exportId } },
+          });
+          return requireData(data);
+        },
+        job.id,
+        { intervalMs: 250 },
+      );
+      if (ready.url) window.open(ready.url, "_blank", "noopener,noreferrer");
+      return ready;
     },
   });
 }

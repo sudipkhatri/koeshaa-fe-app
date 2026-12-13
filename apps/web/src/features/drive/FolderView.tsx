@@ -13,6 +13,7 @@ import {
   createFolder as createFolderIn,
   useCreateFolder,
   useDownload,
+  useDownloadFolderZip,
   useFolder,
   useRename,
   useTrashNode,
@@ -57,6 +58,7 @@ export function FolderView({
   const rename = useRename();
   const trash = useTrashNode();
   const download = useDownload();
+  const downloadZip = useDownloadFolderZip();
   const [editing, setEditing] = useState<Editing>(null);
   const [versionsOf, setVersionsOf] = useState<DriveNode | null>(null);
   const [search, setSearch] = useState("");
@@ -71,7 +73,7 @@ export function FolderView({
     () => arrange(items, { search, type, sort, direction }, locale),
     [items, search, type, sort, direction, locale],
   );
-  const failure = trash.error ?? trashMany.error ?? download.error;
+  const failure = trash.error ?? trashMany.error ?? download.error ?? downloadZip.error;
   const order = useMemo(() => shown.map((node) => node.id), [shown]);
   const selection = useSelection(order);
   const picked = shown.filter((node) => selection.selected.has(node.id));
@@ -86,7 +88,10 @@ export function FolderView({
   const onAction = useCallback(
     (action: NodeAction, node: DriveNode) => {
       if (action === "open") onOpen({ id: node.id, name: node.name });
-      if (action === "download") download.mutate(node.id);
+      if (action === "download") {
+        if (node.kind === "folder") downloadZip.mutate(node.id);
+        else download.mutate(node.id);
+      }
       if (action === "versions") setVersionsOf(node);
       if (action === "rename") {
         rename.reset();
@@ -97,7 +102,7 @@ export function FolderView({
       if (action === "subfolder") newFolder(node.id);
       if (action === "move") setEditing({ kind: "move", ids: [node.id] });
     },
-    [onOpen, download, rename, trash, newFolder],
+    [onOpen, download, downloadZip, rename, trash, newFolder],
   );
   const single = picked.length === 1 ? picked[0] : undefined;
   useDriveShortcuts({
@@ -255,7 +260,10 @@ export function FolderView({
       {picked.length > 0 ? (
         <BulkBar
           count={picked.length}
-          canDownload={picked.some((node) => node.kind === "file" && node.scan_status === "clean")}
+          canDownload={picked.some(
+            (node) =>
+              node.kind === "folder" || (node.kind === "file" && node.scan_status === "clean"),
+          )}
           onDelete={() => {
             const ids = picked.map((node) => node.id);
             void trackTask(
@@ -269,8 +277,10 @@ export function FolderView({
           }}
           onMove={() => setEditing({ kind: "move", ids: picked.map((node) => node.id) })}
           onDownload={() => {
-            for (const node of picked)
-              if (node.kind === "file" && node.scan_status === "clean") download.mutate(node.id);
+            for (const node of picked) {
+              if (node.kind === "folder") downloadZip.mutate(node.id);
+              else if (node.scan_status === "clean") download.mutate(node.id);
+            }
           }}
           onClear={selection.clear}
         />

@@ -17,12 +17,10 @@ import { fieldText, recordFormFailure } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
 
 import { acceptTokens, requestSignIn, verifySignIn } from "./api";
-import { AuthenticatorKey } from "./AuthenticatorQr";
 import { ForgotPasswordPanel } from "./ForgotPasswordPanel";
-import { RecoveryCodes } from "./RecoveryCodes";
 
 type ChallengeRead = components["schemas"]["ChallengeRead"];
-type SignInStep = ChallengeRead["step"] | "password" | "recovery" | "forgot";
+type SignInStep = ChallengeRead["step"] | "password" | "forgot";
 
 const deviceCodeSchema = z.object({ code: codeSchema });
 const authenticatorCodeSchema = z.object({
@@ -36,7 +34,6 @@ const authenticatorCodeSchema = z.object({
 export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
   const { locale, translate } = useMessages();
   const [challenge, setChallenge] = useState<ChallengeRead | null>(null);
-  const [recoveryCodes, setRecoveryCodes] = useState<readonly string[] | null>(null);
   const [forgot, setForgot] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const signInForm = useForm<SignInValues>({
@@ -47,21 +44,13 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
     resolver: zodResolver(challenge?.step === "code" ? deviceCodeSchema : authenticatorCodeSchema),
     defaultValues: { code: "" },
   });
-  const step: SignInStep = forgot
-    ? "forgot"
-    : recoveryCodes
-      ? "recovery"
-      : (challenge?.step ?? "password");
+  const step: SignInStep = forgot ? "forgot" : (challenge?.step ?? "password");
 
   function completeSignIn(result: components["schemas"]["SignInRead"]) {
-    const codes = result.tokens?.recovery_codes?.filter((code) => code.length > 0) ?? [];
+    // Recovery codes are no longer on TokensRead; they come from POST /me/mfa/enable once wired.
     if (result.tokens?.access_token) {
       acceptTokens(result.tokens);
       setChallenge(null);
-      if (codes.length > 0) {
-        setRecoveryCodes(codes);
-        return;
-      }
       onSignedIn();
       return;
     }
@@ -132,9 +121,7 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
             </button>
           </div>
         ) : null}
-        {recoveryCodes ? (
-          <RecoveryCodes codes={recoveryCodes} onSaved={onSignedIn} />
-        ) : forgot ? (
+        {forgot ? (
           <ForgotPasswordPanel
             initialIdentifier={signInForm.getValues("identifier")}
             onCancel={() => setForgot(false)}
@@ -155,12 +142,6 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
             </div>
             {challenge ? (
               <form className="flex flex-col gap-4" onSubmit={codeForm.handleSubmit(submitCode)}>
-                {challenge.step === "mfa_setup" && challenge.authenticator_secret ? (
-                  <AuthenticatorKey
-                    secret={challenge.authenticator_secret}
-                    uri={challenge.authenticator_uri}
-                  />
-                ) : null}
                 <TextField
                   label={translate("admin.codeLabel")}
                   autoComplete="one-time-code"
@@ -252,7 +233,7 @@ function asideCopy(step: SignInStep): { title: MessageKey; body: MessageKey; not
       note: "auth.codeAsideNote",
     };
   }
-  if (step === "mfa_setup" || step === "totp" || step === "recovery") {
+  if (step === "mfa_setup" || step === "totp") {
     return {
       title: "auth.mfaAsideTitle",
       body: "auth.mfaAsideBody",

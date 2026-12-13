@@ -291,6 +291,16 @@ export function useEndGuardianship() {
   });
 }
 
+export function useRebuildProgress(userId: string) {
+  return useMutation({
+    mutationFn: async () => {
+      await api.POST("/api/v1/admin/users/{user_id}/rebuild-progress", {
+        params: { path: { user_id: userId } },
+      });
+    },
+  });
+}
+
 export function useResetAuthenticator(userId: string) {
   return useMutation({
     mutationFn: async () => {

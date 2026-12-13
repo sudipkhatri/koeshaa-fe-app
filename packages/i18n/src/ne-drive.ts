@@ -32,6 +32,7 @@ export const neDrive: Widen<typeof enDrive> = {
       failed: "जाँच असफल भयो — फेरि अपलोड गर्नुहोस्",
     },
     download: "डाउनलोड",
+    downloadZip: "Zip डाउनलोड",
     downloadNamed: "{name} डाउनलोड गर्नुहोस्",
     versions: "संस्करणहरू",
     versionsNamed: "{name} का संस्करणहरू",

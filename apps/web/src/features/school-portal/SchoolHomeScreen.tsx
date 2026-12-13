@@ -204,8 +204,12 @@ export function SchoolHomeScreen({ organisationId }: { organisationId: string })
               </div>
               <div className="flex justify-between gap-3 text-caption">
                 <dt className="text-admin-soft">{translate("school.contractEnds")}</dt>
-                <dd className="m-0 flex items-center gap-1.5 font-medium">
-                  —<ApiTag />
+                <dd className="m-0 font-medium">
+                  {summary?.ends_on
+                    ? formatDay(summary.ends_on, locale)
+                    : yearContract?.ends_on
+                      ? formatDay(yearContract.ends_on, locale)
+                      : "—"}
                 </dd>
               </div>
               {yearContract ? (

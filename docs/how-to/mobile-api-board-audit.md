@@ -16,18 +16,18 @@ Run a **node-by-node** pass against `project/M-*.dc.html` and `packages/api-clie
 | M-Account / Security / Settings          | Me                             | `/me/*`                          | Wired: name (`PATCH /me`), add / replace / remove identifiers, close by password or emailed code, language saved to the account, data saver, per-kind notification preferences (webhooks hidden). Student SMS backup **ApiNote** |
 | M-Enrolment                              | Me → Your class                | window + corrections / requests  | Wired; request history **ApiNote** (no student list)                                                                                                                                                                             |
 | M-Alerts                                 | Alerts tab                     | `/notifications*`                | Wired; unread badge on the tab; refreshes when the app returns to the foreground. `/notifications/stream` not used: React Native fetch cannot read a streamed body                                                               |
-| M-Search                                 | Search tab                     | `/me/search?q&course_id`         | Stub — blocked: enrollment has no `course_id`                                                                                                                                                                                    |
+| M-Search                                 | Search tab                     | `/me/search?q&course_id`         | Hook wired; UI blocked — enrollment still has no `course_id`                                                                                                                                                                     |
 | M-Drive                                  | —                              | `/drive*`                        | Deferred — product: school + platform (not student mobile next)                                                                                                                                                                  |
 | M-Prompt                                 | Home banner                    | `/me/prompts`                    | Wired (first open prompt; dismiss PUT / new-year POST)                                                                                                                                                                           |
 
 Off the boards: **Report a problem** on a chapter (`POST /me/feedback`, `target_type: screen`, `target_id: learn.chapter:{id}`).
 
-**Remaining mobile gaps (all blocked on the API, not on design):**
+**Remaining mobile gaps (blocked on the API or content pack, not on missing hooks):** see the shared checklist in [openapi-follow-ups.md](./openapi-follow-ups.md).
 
-- Search: no learner endpoint returns the `course_id` that `/me/search` requires.
-- Practice and daily sets (`/me/answers`, `PUT /me/daily-sets/{day}`, extras, `guess-first-shown`): candidates return ideas without questions, so the phone cannot build a set; `/me/first-minute` returns `options` as an untyped object, and the answer batch response does not say right or wrong.
-- Home overview (`/me/overview`): week, streak, sparks, target, countdown and season are typed `null`; the rest is already read from `/me`, children and change requests.
-- Prompt dismissals (`/me/prompts/dismissals`): there is no undo route, so the history has nothing to drive.
-- Drive on mobile deferred. School/platform Drive is a separate web plan.
+- Search: `useSearch` + `LiveSearchScreen` ready; no learner `course_id` → empty gate on the tab.
+- Practice writes: reveal / guess-first / tomorrow on Home Today; answers, attempts, quick-check, put-set and extras wait on question stems.
+- Home overview (`/me/overview`): pending change-request count wired; week/streak/sparks fields often null from the API.
+- Prompt dismissals wired; no undo route.
+- Drive on mobile deferred.
 
 After the last batch: walk every row above, open the board HTML, compare fields to the OpenAPI operation, and mark Wired / ApiNote / Gap only from evidence.

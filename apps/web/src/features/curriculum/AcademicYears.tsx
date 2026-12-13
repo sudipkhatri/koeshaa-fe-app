@@ -18,6 +18,7 @@ import { orderedYears, useAcademicYears, yearPlace } from "./curriculum-api";
 import { kathmanduDate } from "@/lib/format";
 import { QueryGate } from "@/components/admin/QueryGate";
 import { YearForm } from "./YearForm";
+import { YearRestDays } from "./YearRestDays";
 import { yearsColumns, type YearRow } from "./years-columns";
 import { useYearsTableStore } from "./years-table-store";
 
@@ -46,6 +47,7 @@ export function AcademicYears() {
       }),
     [locale, translate],
   );
+  const currentYearId = list.find((year) => year.is_current)?.id ?? list[0]?.id;
 
   const table = useTable({
     features: dataTableFeatures,
@@ -101,6 +103,7 @@ export function AcademicYears() {
         />
       </QueryGate>
       <p className="text-caption text-admin-soft">{translate("admin.oneCurrentYear")}</p>
+      {currentYearId ? <YearRestDays yearId={currentYearId} /> : null}
     </section>
   );
 }

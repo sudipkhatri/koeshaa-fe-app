@@ -144,7 +144,6 @@ describe("sign in against the API", () => {
               step: "mfa_setup",
               sent_to: null,
               expires_at: "2026-01-01T00:00:00Z",
-              authenticator_secret: "SECRET-KEY-ONCE",
             },
           },
           meta: {},

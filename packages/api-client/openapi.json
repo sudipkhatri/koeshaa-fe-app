@@ -2573,6 +2573,227 @@
         }
       }
     },
+    "/api/v1/me/mfa/setup": {
+      "post": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Start setting up my authenticator app (password required)",
+        "operationId": "setup_api_v1_me_mfa_setup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaSetupIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_MfaSetupRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/mfa/enable": {
+      "post": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Turn my authenticator on with its first code; recovery codes shown once",
+        "operationId": "enable_api_v1_me_mfa_enable_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthenticatorCodeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_MfaEnabledRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me/mfa/disable": {
+      "post": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Turn my authenticator off (password, authenticator code or recovery code)",
+        "operationId": "disable_api_v1_me_mfa_disable_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaDisableIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/me/overview": {
       "get": {
         "tags": [
@@ -2713,6 +2934,239 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/api/v1/me/dashboard-layout": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "summary": "My saved layout of a dashboard (data is null when none is saved)",
+        "operationId": "get_dashboard_layout_api_v1_me_dashboard_layout_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dashboard",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,39}$",
+              "title": "Dashboard"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Union_DashboardLayoutRead__NoneType__"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Save my layout of a dashboard (replaces the saved one)",
+        "operationId": "save_dashboard_layout_api_v1_me_dashboard_layout_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dashboard",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,39}$",
+              "title": "Dashboard"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DashboardLayoutIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_DashboardLayoutRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Reset my layout of a dashboard to the default (idempotent)",
+        "operationId": "reset_dashboard_layout_api_v1_me_dashboard_layout_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dashboard",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,39}$",
+              "title": "Dashboard"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/me/first-minute": {
@@ -4447,6 +4901,72 @@
         }
       }
     },
+    "/api/v1/me/week": {
+      "get": {
+        "tags": [
+          "learning"
+        ],
+        "summary": "My week (Sunday to Saturday, Nepal time) and streak",
+        "operationId": "my_week_api_v1_me_week_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_WeekRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/me/daily-sets/today": {
       "get": {
         "tags": [
@@ -4650,6 +5170,178 @@
         },
         "responses": {
           "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_DailySetRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/daily-sets/{set_id}/reveal": {
+      "get": {
+        "tags": [
+          "practice"
+        ],
+        "summary": "First-answer percent for the cards I answered (only cards with 20+ first answers)",
+        "operationId": "reveal_api_v1_me_daily_sets__set_id__reveal_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "set_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Set Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RevealRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/daily-sets/{set_id}": {
+      "patch": {
+        "tags": [
+          "practice"
+        ],
+        "summary": "Store tomorrow's idea on my set (today's or yesterday's; idempotent)",
+        "operationId": "set_tomorrow_api_v1_me_daily_sets__set_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "set_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Set Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TomorrowIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
@@ -5304,6 +5996,87 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponse_VideoSourceRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/topics/{topic_id}": {
+      "get": {
+        "tags": [
+          "learning"
+        ],
+        "summary": "Read a topic: steps, concepts with blocks, ideas and questions (no answer keys)",
+        "operationId": "read_topic_api_v1_me_topics__topic_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "topic_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Topic Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_TopicReadRead_"
                 }
               }
             }
@@ -6336,6 +7109,168 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/api/v1/drive/nodes/{node_id}/zip": {
+      "post": {
+        "tags": [
+          "drive"
+        ],
+        "summary": "Prepare a zip of a folder (poll the export until it is ready)",
+        "operationId": "request_zip_api_v1_drive_nodes__node_id__zip_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ZipExportRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/drive/zip-exports/{export_id}": {
+      "get": {
+        "tags": [
+          "drive"
+        ],
+        "summary": "Zip export status (a fresh download URL once ready)",
+        "operationId": "get_zip_export_api_v1_drive_zip_exports__export_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "export_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Export Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ZipExportRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/drive": {
@@ -10374,6 +11309,82 @@
         }
       }
     },
+    "/api/v1/catalog/academic-years/{year_id}/rest-days": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Festival rest days of a year, plus the final-exam days of one class when given",
+        "operationId": "rest_days_api_v1_catalog_academic_years__year_id__rest_days_get",
+        "parameters": [
+          {
+            "name": "year_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Year Id"
+            }
+          },
+          {
+            "name": "grade_level_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+                  "examples": [
+                    "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Grade Level Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_CatalogRestDayRead__"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/catalog/grade-levels/{grade}/demo": {
       "get": {
         "tags": [
@@ -12333,6 +13344,306 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/curriculum/rest-days": {
+      "post": {
+        "tags": [
+          "curriculum"
+        ],
+        "summary": "Add festival rest days (no class means every class)",
+        "operationId": "create_rest_day_api_v1_curriculum_rest_days_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestDayCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RestDayRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/curriculum/final-exams": {
+      "post": {
+        "tags": [
+          "curriculum"
+        ],
+        "summary": "Add the final exam days of a class; they are rest days for that class",
+        "operationId": "create_final_exam_api_v1_curriculum_final_exams_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinalExamCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_FinalExamRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/curriculum/rest-days/{rest_day_id}": {
+      "delete": {
+        "tags": [
+          "curriculum"
+        ],
+        "summary": "Remove a festival rest day range",
+        "operationId": "delete_rest_day_api_v1_curriculum_rest_days__rest_day_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "rest_day_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Rest Day Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/curriculum/final-exams/{exam_id}": {
+      "delete": {
+        "tags": [
+          "curriculum"
+        ],
+        "summary": "Remove a final exam range",
+        "operationId": "delete_final_exam_api_v1_curriculum_final_exams__exam_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "exam_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Exam Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "401": {
             "description": "Missing, invalid or expired token",
@@ -14755,6 +16066,279 @@
         }
       }
     },
+    "/api/v1/organisations/{organisation_id}/students/attach/lookup": {
+      "post": {
+        "tags": [
+          "school-students"
+        ],
+        "summary": "Find an existing account by name, date of birth and phone (masked card only)",
+        "operationId": "lookup_account_api_v1_organisations__organisation_id__students_attach_lookup_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organisation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Organisation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachLookup"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AttachCandidate_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisation_id}/students/attach/codes": {
+      "post": {
+        "tags": [
+          "school-students"
+        ],
+        "summary": "Send the attach code to the account holder's own contact (never to the admin)",
+        "operationId": "send_attach_code_api_v1_organisations__organisation_id__students_attach_codes_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organisation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Organisation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachCodeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AttachCodeAccepted_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organisations/{organisation_id}/students/attach": {
+      "post": {
+        "tags": [
+          "school-students"
+        ],
+        "summary": "Attach the account to the school with the code its holder shared",
+        "operationId": "attach_account_api_v1_organisations__organisation_id__students_attach_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "organisation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Organisation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Attached_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organisations/{organisation_id}/students": {
       "post": {
         "tags": [
@@ -15413,7 +16997,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ImportCreate"
+                "$ref": "#/components/schemas/app__domains__school_student_imports__schemas__ImportCreate"
               }
             }
           }
@@ -15864,6 +17448,87 @@
         "responses": {
           "200": {
             "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/users/{user_id}/rebuild-progress": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Queue a rebuild of one user's learning progress",
+        "operationId": "rebuild_progress_api_v1_admin_users__user_id__rebuild_progress_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RebuildQueued_"
+                }
+              }
+            }
           },
           "401": {
             "description": "Missing, invalid or expired token",
@@ -17770,6 +19435,7 @@
                 "chapter",
                 "topic",
                 "concept",
+                "block",
                 "question"
               ],
               "type": "string",
@@ -19483,6 +21149,531 @@
         }
       }
     },
+    "/api/v1/content/concepts/{concept_id}/blocks": {
+      "post": {
+        "tags": [
+          "content"
+        ],
+        "summary": "Add a lesson block to a concept (LEARN-3.1, LEARN-3.4)",
+        "operationId": "create_block_api_v1_content_concepts__concept_id__blocks_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "concept_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Concept Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlockCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CreatedRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/content/concepts/{concept_id}/blocks/order": {
+      "put": {
+        "tags": [
+          "content"
+        ],
+        "summary": "Set the order of a concept's blocks; published blocks wait for approval",
+        "operationId": "order_blocks_api_v1_content_concepts__concept_id__blocks_order_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "concept_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Concept Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlockOrder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ChangeRead_"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Order applied now"
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/content/blocks/{block_id}": {
+      "delete": {
+        "tags": [
+          "content"
+        ],
+        "summary": "Remove a block; a published one becomes a pending change",
+        "operationId": "delete_block_api_v1_content_blocks__block_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "block_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Block Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ChangeRead_"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "204": {
+            "description": "An unpublished block is gone"
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/content/topics/{topic_id}/steps": {
+      "put": {
+        "tags": [
+          "content"
+        ],
+        "summary": "Replace a topic's step list (LEARN-5.4)",
+        "operationId": "replace_steps_api_v1_content_topics__topic_id__steps_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "topic_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Topic Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StepsReplace"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_EditResult_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/content/imports": {
+      "post": {
+        "tags": [
+          "content"
+        ],
+        "summary": "Import a chapter file; a worker writes it as drafts (KSH-708 slice C)",
+        "operationId": "create_import_api_v1_content_imports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__domains__content__import_schemas__ImportCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ImportRunRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/content/imports/{import_id}": {
+      "get": {
+        "tags": [
+          "content"
+        ],
+        "summary": "Status and report of a chapter import",
+        "operationId": "get_import_api_v1_content_imports__import_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "import_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Import Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ImportRunRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/content/demo-sets/{grade_level_id}": {
       "put": {
         "tags": [
@@ -19527,6 +21718,87 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponse_DemoSetAdminRead_"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/ideas/{idea_id}/exam-years": {
+      "get": {
+        "tags": [
+          "content"
+        ],
+        "summary": "Exam years the idea appeared in, ascending (404 outside my enrollment)",
+        "operationId": "exam_years_api_v1_me_ideas__idea_id__exam_years_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idea_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ],
+              "title": "Idea Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ExamYearsRead_"
                 }
               }
             }
@@ -20612,6 +22884,69 @@
         ],
         "title": "ApiResponse[AssignmentRead]"
       },
+      "ApiResponse_AttachCandidate_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/AttachCandidate"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[AttachCandidate]"
+      },
+      "ApiResponse_AttachCodeAccepted_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/AttachCodeAccepted"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[AttachCodeAccepted]"
+      },
+      "ApiResponse_Attached_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/Attached"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[Attached]"
+      },
       "ApiResponse_AttemptRead_": {
         "properties": {
           "success": {
@@ -21011,6 +23346,27 @@
         ],
         "title": "ApiResponse[DailySetRead]"
       },
+      "ApiResponse_DashboardLayoutRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/DashboardLayoutRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[DashboardLayoutRead]"
+      },
       "ApiResponse_DemoSetAdminRead_": {
         "properties": {
           "success": {
@@ -21242,6 +23598,27 @@
         ],
         "title": "ApiResponse[ExamRead]"
       },
+      "ApiResponse_ExamYearsRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/ExamYearsRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[ExamYearsRead]"
+      },
       "ApiResponse_ExerciseImportRead_": {
         "properties": {
           "success": {
@@ -21304,6 +23681,27 @@
           "data"
         ],
         "title": "ApiResponse[FeedbackRead]"
+      },
+      "ApiResponse_FinalExamRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/FinalExamRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[FinalExamRead]"
       },
       "ApiResponse_FirstMinuteRead_": {
         "properties": {
@@ -21536,6 +23934,27 @@
         ],
         "title": "ApiResponse[ImportRead]"
       },
+      "ApiResponse_ImportRunRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/ImportRunRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[ImportRunRead]"
+      },
       "ApiResponse_MeRead_": {
         "properties": {
           "success": {
@@ -21598,6 +24017,48 @@
           "data"
         ],
         "title": "ApiResponse[MemberRead]"
+      },
+      "ApiResponse_MfaEnabledRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/MfaEnabledRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[MfaEnabledRead]"
+      },
+      "ApiResponse_MfaSetupRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/MfaSetupRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[MfaSetupRead]"
       },
       "ApiResponse_NodeRead_": {
         "properties": {
@@ -21830,6 +24291,27 @@
         ],
         "title": "ApiResponse[ReadAllResult]"
       },
+      "ApiResponse_RebuildQueued_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/RebuildQueued"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[RebuildQueued]"
+      },
       "ApiResponse_RecoveryRequestRead_": {
         "properties": {
           "success": {
@@ -21871,6 +24353,48 @@
           "data"
         ],
         "title": "ApiResponse[ReleaseRead]"
+      },
+      "ApiResponse_RestDayRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/RestDayRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[RestDayRead]"
+      },
+      "ApiResponse_RevealRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/RevealRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[RevealRead]"
       },
       "ApiResponse_ReviewRead_": {
         "properties": {
@@ -22313,6 +24837,55 @@
         ],
         "title": "ApiResponse[TokensRead]"
       },
+      "ApiResponse_TopicReadRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/TopicReadRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[TopicReadRead]"
+      },
+      "ApiResponse_Union_DashboardLayoutRead__NoneType__": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DashboardLayoutRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[Union[DashboardLayoutRead, NoneType]]"
+      },
       "ApiResponse_UnreadCount_": {
         "properties": {
           "success": {
@@ -22460,6 +25033,48 @@
         ],
         "title": "ApiResponse[WebhookRead]"
       },
+      "ApiResponse_WeekRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/WeekRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[WeekRead]"
+      },
+      "ApiResponse_ZipExportRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/ZipExportRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[ZipExportRead]"
+      },
       "ApiResponse_dict_str__bool__": {
         "properties": {
           "success": {
@@ -22534,6 +25149,31 @@
           "data"
         ],
         "title": "ApiResponse[list[AvailabilityRead]]"
+      },
+      "ApiResponse_list_CatalogRestDayRead__": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": true,
+            "title": "Success",
+            "default": true
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogRestDayRead"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "ApiResponse[list[CatalogRestDayRead]]"
       },
       "ApiResponse_list_ChangeRead__": {
         "properties": {
@@ -23420,6 +26060,169 @@
         ],
         "title": "AssignmentRead"
       },
+      "AttachCandidate": {
+        "properties": {
+          "candidate_id": {
+            "type": "string",
+            "title": "Candidate Id"
+          },
+          "masked_name": {
+            "type": "string",
+            "title": "Masked Name"
+          },
+          "masked_contact": {
+            "type": "string",
+            "title": "Masked Contact"
+          },
+          "grade_level": {
+            "type": "string",
+            "title": "Grade Level"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidate_id",
+          "masked_name",
+          "masked_contact",
+          "grade_level"
+        ],
+        "title": "AttachCandidate"
+      },
+      "AttachCodeAccepted": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "If the account can be attached, its owner has been sent a code"
+          }
+        },
+        "type": "object",
+        "title": "AttachCodeAccepted"
+      },
+      "AttachCodeRequest": {
+        "properties": {
+          "candidate_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Id"
+          },
+          "identifier": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 320,
+                "minLength": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Identifier"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AttachCodeRequest",
+        "description": "Exactly one of the two: the candidate from a lookup, or the account's own sign-in id."
+      },
+      "AttachLookup": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "date_of_birth": {
+            "type": "string",
+            "format": "date",
+            "title": "Date Of Birth"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 7,
+            "title": "Phone"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "date_of_birth",
+          "phone"
+        ],
+        "title": "AttachLookup",
+        "description": "Name, date of birth and phone must all match one account."
+      },
+      "AttachRequest": {
+        "properties": {
+          "candidate_id": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Candidate Id"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "title": "Code"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "candidate_id",
+          "code"
+        ],
+        "title": "AttachRequest"
+      },
+      "Attached": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "User Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "enrollment_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Enrollment Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "enrollment_id"
+        ],
+        "title": "Attached"
+      },
       "AttemptFinishIn": {
         "properties": {
           "answer_ids": {
@@ -23689,6 +26492,140 @@
           "coming_soon"
         ],
         "title": "AvailabilityStatus"
+      },
+      "BlockCreate": {
+        "properties": {
+          "signed_off_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed Off By"
+          },
+          "sign_off_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sign Off Reference"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/BlockKind"
+          },
+          "body": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Body",
+            "description": "Shape depends on `kind`"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 30,
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position",
+            "description": "Insert here and shift later blocks down; omitted appends"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "body"
+        ],
+        "title": "BlockCreate",
+        "description": "The body is checked against its kind (see the body table in the content API docs)."
+      },
+      "BlockKind": {
+        "type": "string",
+        "enum": [
+          "hook",
+          "paragraph",
+          "formula",
+          "picture",
+          "table",
+          "trap",
+          "exam_tip",
+          "everyday",
+          "try_it"
+        ],
+        "title": "BlockKind"
+      },
+      "BlockOrder": {
+        "properties": {
+          "block_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "examples": [
+                "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+              ]
+            },
+            "type": "array",
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Block Ids",
+            "description": "Every block of the concept exactly once, in the new order"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "block_ids"
+        ],
+        "title": "BlockOrder"
+      },
+      "BlockRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "body": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "position",
+          "kind",
+          "body"
+        ],
+        "title": "BlockRead",
+        "description": "`body` depends on `kind`. A picture's body is `{url, expires_at, alt, caption?}` (`url` is\nnull when the file cannot be served now); the drive file id is never returned."
       },
       "CandidateIdea": {
         "properties": {
@@ -24008,6 +26945,63 @@
         ],
         "title": "CatalogPoolRead"
       },
+      "CatalogRestDayRead": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "festival",
+              "final_exam"
+            ],
+            "title": "Kind"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "grade_level_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+                "examples": [
+                  "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade Level Id"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "name",
+          "grade_level_id",
+          "starts_on",
+          "ends_on"
+        ],
+        "title": "CatalogRestDayRead"
+      },
       "CatalogYearRead": {
         "properties": {
           "id": {
@@ -24066,29 +27060,6 @@
             "type": "string",
             "format": "date-time",
             "title": "Expires At"
-          },
-          "authenticator_uri": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Authenticator Uri",
-            "description": "For the authenticator app (first-time setup only)"
-          },
-          "authenticator_secret": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Authenticator Secret"
           }
         },
         "type": "object",
@@ -25352,6 +28323,12 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On",
+            "description": "Last day of the contract's academic year."
           }
         },
         "type": "object",
@@ -25364,7 +28341,8 @@
           "free",
           "price_per_seat_paisa",
           "status",
-          "created_at"
+          "created_at",
+          "ends_on"
         ],
         "title": "ContractRead"
       },
@@ -25734,6 +28712,21 @@
             "type": "array",
             "title": "Cards"
           },
+          "tomorrow_idea_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+                "examples": [
+                  "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tomorrow Idea Id"
+          },
           "extras": {
             "type": "integer",
             "title": "Extras",
@@ -25790,6 +28783,63 @@
           "done"
         ],
         "title": "DailySetSummary"
+      },
+      "DashboardLayoutIn": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "maximum": 1000,
+            "minimum": 1,
+            "title": "Version"
+          },
+          "widgets": {
+            "items": {
+              "$ref": "#/components/schemas/WidgetPlacement"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Widgets"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "widgets"
+        ],
+        "title": "DashboardLayoutIn"
+      },
+      "DashboardLayoutRead": {
+        "properties": {
+          "dashboard": {
+            "type": "string",
+            "title": "Dashboard"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "widgets": {
+            "items": {
+              "$ref": "#/components/schemas/WidgetPlacement"
+            },
+            "type": "array",
+            "title": "Widgets"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dashboard",
+          "version",
+          "widgets",
+          "updated_at"
+        ],
+        "title": "DashboardLayoutRead"
       },
       "DecisionIn": {
         "properties": {
@@ -27034,6 +30084,22 @@
         ],
         "title": "ExamRead"
       },
+      "ExamYearsRead": {
+        "properties": {
+          "years": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Years"
+          }
+        },
+        "type": "object",
+        "required": [
+          "years"
+        ],
+        "title": "ExamYearsRead"
+      },
       "ExerciseImport": {
         "properties": {
           "items": {
@@ -27338,6 +30404,91 @@
           "active_days_per_week"
         ],
         "title": "Figures"
+      },
+      "FinalExamCreate": {
+        "properties": {
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "academic_year_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Academic Year Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "grade_level_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Grade Level Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "starts_on",
+          "ends_on",
+          "academic_year_id",
+          "grade_level_id"
+        ],
+        "title": "FinalExamCreate"
+      },
+      "FinalExamRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "academic_year_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Academic Year Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "grade_level_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Grade Level Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "academic_year_id",
+          "grade_level_id",
+          "starts_on",
+          "ends_on"
+        ],
+        "title": "FinalExamRead"
       },
       "FirstMinuteItem": {
         "properties": {
@@ -28270,24 +31421,6 @@
         ],
         "title": "ImportConfirmed"
       },
-      "ImportCreate": {
-        "properties": {
-          "file_id": {
-            "type": "string",
-            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
-            "title": "File Id",
-            "examples": [
-              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
-            ]
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "file_id"
-        ],
-        "title": "ImportCreate"
-      },
       "ImportDetail": {
         "properties": {
           "id": {
@@ -28302,7 +31435,7 @@
             "$ref": "#/components/schemas/ImportStatus"
           },
           "report": {
-            "$ref": "#/components/schemas/ImportReport"
+            "$ref": "#/components/schemas/app__domains__school_student_imports__schemas__ImportReport"
           },
           "created_at": {
             "type": "string",
@@ -28340,6 +31473,40 @@
         ],
         "title": "ImportDetail"
       },
+      "ImportErrorRead": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "code",
+          "message"
+        ],
+        "title": "ImportErrorRead"
+      },
       "ImportRead": {
         "properties": {
           "id": {
@@ -28354,7 +31521,7 @@
             "$ref": "#/components/schemas/ImportStatus"
           },
           "report": {
-            "$ref": "#/components/schemas/ImportReport"
+            "$ref": "#/components/schemas/app__domains__school_student_imports__schemas__ImportReport"
           },
           "created_at": {
             "type": "string",
@@ -28384,36 +31551,92 @@
         ],
         "title": "ImportRead"
       },
-      "ImportReport": {
+      "ImportRunRead": {
         "properties": {
-          "total": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "subject_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Subject Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "chapter_key": {
+            "type": "string",
+            "title": "Chapter Key"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ImportRunStatus"
+          },
+          "attempts": {
             "type": "integer",
-            "title": "Total"
+            "title": "Attempts"
           },
-          "counts": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "type": "object",
-            "title": "Counts"
+          "report": {
+            "$ref": "#/components/schemas/app__domains__content__import_schemas__ImportReport"
           },
-          "free_seats": {
-            "type": "integer",
-            "title": "Free Seats"
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
           },
-          "finished": {
-            "type": "boolean",
-            "title": "Finished",
-            "default": false
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
           }
         },
         "type": "object",
         "required": [
-          "total",
-          "counts",
-          "free_seats"
+          "id",
+          "subject_id",
+          "chapter_key",
+          "status",
+          "attempts",
+          "report",
+          "created_at",
+          "started_at",
+          "finished_at"
         ],
-        "title": "ImportReport"
+        "title": "ImportRunRead"
+      },
+      "ImportRunStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "completed",
+          "completed_with_errors",
+          "failed"
+        ],
+        "title": "ImportRunStatus"
       },
       "ImportStatus": {
         "type": "string",
@@ -28535,7 +31758,21 @@
           },
           "mfa_enabled": {
             "type": "boolean",
-            "title": "Mfa Enabled"
+            "title": "Mfa Enabled",
+            "description": "Kept for compatibility; true when mfa_enabled_at is set"
+          },
+          "mfa_enabled_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mfa Enabled At",
+            "description": "When the caller turned their authenticator on"
           },
           "missing_consents": {
             "items": {
@@ -28752,6 +31989,92 @@
         ],
         "title": "MemberRead"
       },
+      "MfaDisableIn": {
+        "properties": {
+          "password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(\\d{6}|[0-9a-fA-F]{8}-[0-9a-fA-F]{8})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MfaDisableIn",
+        "description": "Prove it is you with the password, or with an authenticator or recovery code."
+      },
+      "MfaEnabledRead": {
+        "properties": {
+          "recovery_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Recovery Codes",
+            "description": "Shown once"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recovery_codes"
+        ],
+        "title": "MfaEnabledRead"
+      },
+      "MfaSetupIn": {
+        "properties": {
+          "current_password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Current Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "current_password"
+        ],
+        "title": "MfaSetupIn"
+      },
+      "MfaSetupRead": {
+        "properties": {
+          "secret": {
+            "type": "string",
+            "title": "Secret",
+            "description": "For typing into the authenticator app by hand"
+          },
+          "otpauth_uri": {
+            "type": "string",
+            "title": "Otpauth Uri",
+            "description": "Show as a QR code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "secret",
+          "otpauth_uri"
+        ],
+        "title": "MfaSetupRead"
+      },
       "Mode": {
         "type": "string",
         "enum": [
@@ -28861,7 +32184,8 @@
         "type": "string",
         "enum": [
           "trap",
-          "local"
+          "local",
+          "numerical"
         ],
         "title": "MysteryKind"
       },
@@ -28938,6 +32262,18 @@
             "title": "Scan Status",
             "description": "`pending`, `clean`, `infected`, `rejected` or `failed` (files only)."
           },
+          "child_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Child Count",
+            "description": "Items directly inside a folder, as listed (not recursive); `null` for files and trashed items."
+          },
           "created_by": {
             "type": "string",
             "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
@@ -28978,6 +32314,7 @@
           "size",
           "content_type",
           "scan_status",
+          "child_count",
           "created_by",
           "created_at",
           "updated_at",
@@ -30815,6 +34152,156 @@
         ],
         "title": "ReadAllResult"
       },
+      "ReaderConceptRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/BlockRead"
+            },
+            "type": "array",
+            "title": "Blocks"
+          },
+          "ideas": {
+            "items": {
+              "$ref": "#/components/schemas/ReaderIdeaRead"
+            },
+            "type": "array",
+            "title": "Ideas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "blocks",
+          "ideas"
+        ],
+        "title": "ReaderConceptRead"
+      },
+      "ReaderIdeaRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "title": "Statement"
+          },
+          "tier": {
+            "type": "string",
+            "title": "Tier"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/ReaderQuestionRead"
+            },
+            "type": "array",
+            "title": "Questions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "statement",
+          "tier",
+          "revision",
+          "questions"
+        ],
+        "title": "ReaderIdeaRead"
+      },
+      "ReaderQuestionRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "stem": {
+            "type": "string",
+            "title": "Stem"
+          },
+          "options": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Options"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Labels"
+          },
+          "marks": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marks"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "stem",
+          "options",
+          "labels",
+          "marks",
+          "language",
+          "revision"
+        ],
+        "title": "ReaderQuestionRead",
+        "description": "No answer key and no explanation: feedback comes from the answers route."
+      },
       "ReadingPositionIn": {
         "properties": {
           "step_slug": {
@@ -30840,6 +34327,19 @@
           "other"
         ],
         "title": "ReasonCode"
+      },
+      "RebuildQueued": {
+        "properties": {
+          "queued": {
+            "type": "boolean",
+            "title": "Queued"
+          }
+        },
+        "type": "object",
+        "required": [
+          "queued"
+        ],
+        "title": "RebuildQueued"
       },
       "RecoveryRequestIn": {
         "properties": {
@@ -31152,6 +34652,165 @@
         },
         "type": "object",
         "title": "ResponseMeta"
+      },
+      "RestDayCreate": {
+        "properties": {
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "academic_year_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Academic Year Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "grade_level_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+                "examples": [
+                  "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade Level Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "starts_on",
+          "ends_on",
+          "academic_year_id",
+          "name"
+        ],
+        "title": "RestDayCreate"
+      },
+      "RestDayRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "academic_year_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Academic Year Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "grade_level_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+                "examples": [
+                  "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade Level Id"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Ends On"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "academic_year_id",
+          "grade_level_id",
+          "starts_on",
+          "ends_on",
+          "name"
+        ],
+        "title": "RestDayRead"
+      },
+      "RevealCard": {
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Question Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "first_answers": {
+            "type": "integer",
+            "title": "First Answers"
+          },
+          "first_right": {
+            "type": "integer",
+            "title": "First Right"
+          },
+          "percent": {
+            "type": "integer",
+            "title": "Percent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question_id",
+          "first_answers",
+          "first_right",
+          "percent"
+        ],
+        "title": "RevealCard",
+        "description": "First-answer stats of one answered card (LOOP-4.23). `percent` is rounded down."
+      },
+      "RevealRead": {
+        "properties": {
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/RevealCard"
+            },
+            "type": "array",
+            "title": "Cards"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cards"
+        ],
+        "title": "RevealRead"
       },
       "ReviewDecision": {
         "properties": {
@@ -32129,6 +35788,19 @@
           "free": {
             "type": "integer",
             "title": "Free"
+          },
+          "ends_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On",
+            "description": "Last day of the current academic year; null without one."
           }
         },
         "type": "object",
@@ -32136,7 +35808,8 @@
           "academic_year",
           "seats",
           "used",
-          "free"
+          "free",
+          "ends_on"
         ],
         "title": "SeatsSummary"
       },
@@ -32604,6 +36277,91 @@
         ],
         "title": "SparksRead"
       },
+      "StepIn": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Slug"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/StepKind"
+          },
+          "concept_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+                "examples": [
+                  "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Concept Id",
+            "description": "Required for a concept step, absent otherwise"
+          },
+          "video_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+                "examples": [
+                  "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Id",
+            "description": "Required for a video step, absent otherwise"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "slug",
+          "kind"
+        ],
+        "title": "StepIn",
+        "description": "One step of a topic's path. `slug` names it for good (reading positions and saved items\npoint at it), so an existing slug keeps its kind and target (LEARN-5.4)."
+      },
+      "StepKind": {
+        "type": "string",
+        "enum": [
+          "video",
+          "concept",
+          "worked",
+          "try",
+          "ideas",
+          "quick_check"
+        ],
+        "title": "StepKind"
+      },
+      "StepsReplace": {
+        "properties": {
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StepIn"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Steps",
+            "description": "The whole step list, in order"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "steps"
+        ],
+        "title": "StepsReplace"
+      },
       "StreamCreate": {
         "properties": {
           "code": {
@@ -32793,6 +36551,11 @@
             "examples": [
               "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
             ]
+          },
+          "matches_existing_account": {
+            "type": "boolean",
+            "title": "Matches Existing Account",
+            "default": false
           }
         },
         "type": "object",
@@ -33623,21 +37386,6 @@
           },
           "user": {
             "$ref": "#/components/schemas/UserRead"
-          },
-          "recovery_codes": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Recovery Codes",
-            "description": "Shown once, after setting up an authenticator app"
           }
         },
         "type": "object",
@@ -33648,6 +37396,25 @@
           "user"
         ],
         "title": "TokensRead"
+      },
+      "TomorrowIn": {
+        "properties": {
+          "tomorrow_idea_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Tomorrow Idea Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tomorrow_idea_id"
+        ],
+        "title": "TomorrowIn",
+        "description": "Tomorrow's idea (LOOP-4.24): the first card candidate when the set finishes."
       },
       "TopicCardRead": {
         "properties": {
@@ -33717,6 +37484,43 @@
           "step_slug"
         ],
         "title": "TopicCardRead"
+      },
+      "TopicChapterRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "locked": {
+            "type": "boolean",
+            "title": "Locked"
+          },
+          "reviewed": {
+            "type": "boolean",
+            "title": "Reviewed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "name",
+          "locked",
+          "reviewed"
+        ],
+        "title": "TopicChapterRead"
       },
       "TopicCreate": {
         "properties": {
@@ -33796,6 +37600,150 @@
           "overview"
         ],
         "title": "TopicCreate"
+      },
+      "TopicHeadRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "overview": {
+            "type": "string",
+            "title": "Overview"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "slug",
+          "question",
+          "name",
+          "overview"
+        ],
+        "title": "TopicHeadRead"
+      },
+      "TopicReadRead": {
+        "properties": {
+          "topic": {
+            "$ref": "#/components/schemas/TopicHeadRead"
+          },
+          "chapter": {
+            "$ref": "#/components/schemas/TopicChapterRead"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/TopicStepRead"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "concepts": {
+            "items": {
+              "$ref": "#/components/schemas/ReaderConceptRead"
+            },
+            "type": "array",
+            "title": "Concepts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topic",
+          "chapter",
+          "steps",
+          "concepts"
+        ],
+        "title": "TopicReadRead"
+      },
+      "TopicStepRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "concept_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+                "examples": [
+                  "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Concept Id"
+          },
+          "video_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+                "examples": [
+                  "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Id"
+          },
+          "video_ready": {
+            "type": "boolean",
+            "title": "Video Ready",
+            "description": "Ask /me/videos/{id}/source for the link when true"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "position",
+          "slug",
+          "kind",
+          "concept_id",
+          "video_id",
+          "video_ready"
+        ],
+        "title": "TopicStepRead"
       },
       "UnreadCount": {
         "properties": {
@@ -34656,6 +38604,33 @@
         "type": "object",
         "title": "WebhookUpdate"
       },
+      "WeekDayRead": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "studied",
+              "protected",
+              "rest",
+              "missed",
+              "today",
+              "future"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "status"
+        ],
+        "title": "WeekDayRead"
+      },
       "WeekFigures": {
         "properties": {
           "week_start": {
@@ -34684,6 +38659,296 @@
           "active_days"
         ],
         "title": "WeekFigures"
+      },
+      "WeekRead": {
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/WeekDayRead"
+            },
+            "type": "array",
+            "title": "Days"
+          },
+          "studied_count": {
+            "type": "integer",
+            "title": "Studied Count"
+          },
+          "streak": {
+            "type": "integer",
+            "title": "Streak"
+          }
+        },
+        "type": "object",
+        "required": [
+          "days",
+          "studied_count",
+          "streak"
+        ],
+        "title": "WeekRead"
+      },
+      "WidgetPlacement": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+            "title": "Id"
+          },
+          "x": {
+            "type": "integer",
+            "maximum": 11,
+            "minimum": 0,
+            "title": "X"
+          },
+          "y": {
+            "type": "integer",
+            "maximum": 200,
+            "minimum": 0,
+            "title": "Y"
+          },
+          "w": {
+            "type": "integer",
+            "maximum": 12,
+            "minimum": 1,
+            "title": "W"
+          },
+          "h": {
+            "type": "integer",
+            "maximum": 24,
+            "minimum": 1,
+            "title": "H"
+          },
+          "hidden": {
+            "type": "boolean",
+            "title": "Hidden"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "x",
+          "y",
+          "w",
+          "h",
+          "hidden"
+        ],
+        "title": "WidgetPlacement"
+      },
+      "ZipExportRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "node_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+                "examples": [
+                  "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node Id",
+            "description": "The folder; `null` once it has been purged."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "ready",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename",
+            "description": "`<folder>.zip`."
+          },
+          "included_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Included Count",
+            "description": "Files in the zip (known once ready)."
+          },
+          "skipped_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skipped Count",
+            "description": "Files left out because they are not scanned clean; listed in the zip's `_MANIFEST.txt`."
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size",
+            "description": "Zip size in bytes (when ready)."
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url",
+            "description": "Short-lived signed download URL (when ready); poll again for a fresh one."
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code",
+            "description": "Why it failed (when failed)."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "node_id",
+          "status",
+          "filename",
+          "included_count",
+          "skipped_count",
+          "size",
+          "url",
+          "expires_at",
+          "error_code",
+          "created_at"
+        ],
+        "title": "ZipExportRead"
+      },
+      "app__domains__content__import_schemas__ImportCreate": {
+        "properties": {
+          "subject_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "Subject Id",
+            "description": "The subject the chapter belongs to",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+                "examples": [
+                  "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id",
+            "description": "A clean .json file you uploaded to the Drive"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document",
+            "description": "The chapter file itself, schema_version 1"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "subject_id"
+        ],
+        "title": "ImportCreate",
+        "description": "Give the file either as a Drive file id (an upload you made) or inline as `document`."
+      },
+      "app__domains__content__import_schemas__ImportReport": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Counts"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ImportErrorRead"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "errors_truncated": {
+            "type": "boolean",
+            "title": "Errors Truncated",
+            "default": false
+          },
+          "topics_total": {
+            "type": "integer",
+            "title": "Topics Total",
+            "default": 0
+          },
+          "topics_done": {
+            "type": "integer",
+            "title": "Topics Done",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "ImportReport",
+        "description": "`counts` is per entity (chapters, topics, steps, concepts, blocks, ideas,\nexam_appearances, questions) and outcome (created, updated, unchanged, pending_change,\nskipped)."
       },
       "app__domains__school_progress__schemas__StudentRow": {
         "properties": {
@@ -34747,6 +39012,55 @@
           "inactive_days"
         ],
         "title": "StudentRow"
+      },
+      "app__domains__school_student_imports__schemas__ImportCreate": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "title": "File Id",
+            "examples": [
+              "01J9Z8Y7X6W5V4T3S2R1Q0P9N8"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id"
+        ],
+        "title": "ImportCreate"
+      },
+      "app__domains__school_student_imports__schemas__ImportReport": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts"
+          },
+          "free_seats": {
+            "type": "integer",
+            "title": "Free Seats"
+          },
+          "finished": {
+            "type": "boolean",
+            "title": "Finished",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "counts",
+          "free_seats"
+        ],
+        "title": "ImportReport"
       },
       "app__domains__school_students__schemas__StudentRow": {
         "properties": {
