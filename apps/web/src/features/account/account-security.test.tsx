@@ -310,4 +310,52 @@ describe("account security", () => {
     expect(await screen.findByText("Authenticator is off")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Generate new codes" })).toBeNull();
   });
+
+  it("sets up and enables the authenticator, then shows recovery codes once", async () => {
+    const SECRET = "JBSWY3DPEHPK3PXP";
+    const URI = `otpauth://totp/Keoshaa:Bina?secret=${SECRET}&issuer=Keoshaa`;
+    serveMe(me({ mfa_enabled: false, account_type: "parent" }));
+    serveDevices();
+    server.use(
+      http.post(`${ME}/mfa/setup`, async ({ request }) => {
+        expect(await request.json()).toEqual({ current_password: "old-pass" });
+        return HttpResponse.json({
+          success: true,
+          data: { secret: SECRET, otpauth_uri: URI },
+        });
+      }),
+      http.post(`${ME}/mfa/enable`, async ({ request }) => {
+        expect(await request.json()).toEqual({ code: "123456" });
+        return HttpResponse.json({
+          success: true,
+          data: { recovery_codes: ["aaaa-1111", "bbbb-2222"] },
+        });
+      }),
+    );
+    renderSecurity();
+    await openTab("Authenticator");
+    const setup = await screen.findByRole("heading", { name: "Authenticator is off" });
+    const cardEl = setup.closest("section")!;
+    fireEvent.change(within(cardEl).getByLabelText("Current password"), {
+      target: { value: "old-pass" },
+    });
+    fireEvent.click(within(cardEl).getByRole("button", { name: "Start setup" }));
+    expect(await screen.findByRole("heading", { name: "Add the authenticator" })).toBeTruthy();
+    const enableCard = card("Add the authenticator");
+    fireEvent.change(within(enableCard).getByLabelText("Code from your authenticator app"), {
+      target: { value: "123456" },
+    });
+    fireEvent.click(within(enableCard).getByRole("button", { name: "Turn authenticator on" }));
+    expect(await screen.findByText("aaaa-1111")).toBeTruthy();
+    expect(screen.getByText("bbbb-2222")).toBeTruthy();
+  });
+
+  it("hides turn-off for staff and shows it for non-staff", async () => {
+    serveMe(me({ mfa_enabled: true, account_type: "staff" }));
+    serveDevices();
+    renderSecurity();
+    await openTab("Authenticator");
+    expect(await screen.findByText(/cannot be turned off/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Turn off" })).toBeNull();
+  });
 });

@@ -36,7 +36,7 @@ function Ready({ children, step }: { children: ReactNode; step: AuthStep }) {
     session.setFlow({
       challenge: "c".repeat(20),
       step,
-      setupSecret: step === "mfa_setup" ? "SECRET-KEY-ONCE" : null,
+      setupSecret: null,
     });
     setReady(true);
   }, [session, step]);
@@ -44,6 +44,35 @@ function Ready({ children, step }: { children: ReactNode; step: AuthStep }) {
 }
 
 describe("authenticator sign-in step", () => {
+  it("signs in after MFA setup without recovery codes on the tokens", async () => {
+    let posted: { challenge?: string; code?: string } = {};
+    server.use(
+      http.post(`${API}/api/v1/auth/sign-in/verify`, async ({ request }) => {
+        posted = (await request.json()) as { challenge: string; code: string };
+        return HttpResponse.json({
+          success: true,
+          data: { tokens: tokensBody("a1", "r1").data, challenge: null },
+          meta: {},
+        });
+      }),
+    );
+    const store = memoryTokenStore();
+    await renderWithProviders(
+      <Ready step="mfa_setup">
+        <CodeScreen to="" toParent={false} next="signed-in" step="mfa_setup" />
+      </Ready>,
+      undefined,
+      testCore(store),
+    );
+    expect(await screen.findByText("Set up an authenticator")).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText("Digit 1"), "123456");
+    await waitFor(() => expect(routerMock.replace).toHaveBeenCalledWith("/home"));
+    expect(posted).toEqual({ challenge: "c".repeat(20), code: "123456" });
+    expect(store.getAccessToken()).toBe("a1");
+    expect(await store.getRefreshToken()).toBe("r1");
+    expect(screen.queryByText("RECOVER-1")).toBeNull();
+  });
+
   it("sends a recovery code instead of a 6-digit authenticator code", async () => {
     let code = "";
     server.use(

@@ -6,6 +6,7 @@ import { ApiError, NetworkError } from "@keoshaa/core";
 import { useId } from "react";
 import { Controller, useForm } from "react-hook-form";
 
+import { AccessDenied } from "@/components/ui/AccessDenied";
 import { ChoiceField } from "@/components/ui/ChoiceField";
 import { StateView } from "@/components/ui/StateView";
 import { recordFormFailure, fieldText } from "@/lib/form-errors";
@@ -84,7 +85,10 @@ export function SitePageForm({
           onRetry={onRetry}
         />
       ) : loadError instanceof ApiError && loadError.status === 403 ? (
-        <StateView title={translate("errors.FORBIDDEN")} message={translate("errors.FORBIDDEN")} />
+        <AccessDenied
+          title={translate("state.forbiddenTitle")}
+          message={translate("state.forbiddenMessage")}
+        />
       ) : loadError instanceof ApiError && !missing ? (
         <StateView
           title={translate("state.errorTitle")}

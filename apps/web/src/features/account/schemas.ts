@@ -41,3 +41,26 @@ export type CloseValues = z.infer<typeof closeSchema>;
 
 export const authenticatorSchema = z.object({ code: codeSchema });
 export type AuthenticatorValues = z.infer<typeof authenticatorSchema>;
+
+export const mfaSetupSchema = z.object({ currentPassword });
+export type MfaSetupValues = z.infer<typeof mfaSetupSchema>;
+
+export const mfaDisableSchema = z
+  .object({
+    method: z.enum(["password", "code"]),
+    secret: z.string(),
+  })
+  .superRefine((values, context) => {
+    const valid =
+      values.method === "code"
+        ? codeSchema.safeParse(values.secret).success
+        : currentPassword.safeParse(values.secret).success;
+    if (!valid) {
+      context.addIssue({
+        code: "custom",
+        path: ["secret"],
+        message: values.method === "code" ? "code.invalid" : "account.passwordRequired",
+      });
+    }
+  });
+export type MfaDisableValues = z.infer<typeof mfaDisableSchema>;

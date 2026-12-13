@@ -7,16 +7,14 @@ import { LearnScreen } from "@/features/learn/LearnScreen";
 import {
   API,
   currentAcademicYearHandler,
-  enrollmentsHandler,
-  enrollmentFixture,
   errorBody,
   gradeLevelsHandler,
   memoryTokenStore,
   testCore,
-  tokensBody,
 } from "@/test/api";
 import { renderWithProviders } from "@/test/render";
 import { server } from "@/test/server";
+import { studentHomeHandlers } from "@/test/student-home-handlers";
 
 import { MeScreen } from "@/features/me/MeScreen";
 import { SearchScreen } from "@/features/search/SearchScreen";
@@ -38,50 +36,11 @@ const goOffline = async () => {
   await act(async () => onlineManager.setOnline(false));
 };
 
-const profile = () =>
-  http.get(`${API}/api/v1/me`, () =>
-    HttpResponse.json({
-      success: true,
-      data: {
-        user: tokensBody("a", "r").data.user,
-        account_type: "student",
-        mfa_enabled: false,
-        second_device_notice: false,
-        missing_consents: [],
-      },
-      meta: {},
-    }),
-  );
-
 beforeAll(() => {
   process.env.EXPO_PUBLIC_USE_MOCKS = "0";
   server.listen();
 });
-beforeEach(() =>
-  server.use(
-    http.post(`${API}/api/v1/auth/refresh`, () => HttpResponse.json(tokensBody("a2", "r2"))),
-    profile(),
-    http.get(`${API}/api/v1/me/prompts`, () =>
-      HttpResponse.json({ success: true, data: [], meta: {} }),
-    ),
-    http.get(`${API}/api/v1/me/daily-sets/today`, () =>
-      HttpResponse.json({ success: true, data: null, meta: {} }),
-    ),
-    http.get(`${API}/api/v1/me/practice/candidates`, () =>
-      HttpResponse.json({ success: true, data: [], meta: {} }),
-    ),
-    currentAcademicYearHandler(),
-    gradeLevelsHandler(),
-    enrollmentsHandler([enrollmentFixture()]),
-    http.get(`${API}/api/v1/catalog/grade-levels/:grade/free-slice`, () =>
-      HttpResponse.json({
-        success: true,
-        data: { grade_level_id: "g7", stream_id: null, subjects: [] },
-        meta: {},
-      }),
-    ),
-  ),
-);
+beforeEach(() => server.use(...studentHomeHandlers()));
 afterEach(() => {
   mockNetwork.online = true;
   onlineManager.setOnline(true);
@@ -136,6 +95,13 @@ describe("Learn states", () => {
 });
 
 describe("Home states", () => {
+  it("shows the loading skeleton first", async () => {
+    server.use(http.get(`${API}/api/v1/me`, () => delay("infinite")));
+    await renderSignedIn(<HomeScreen />);
+    expect(screen.getByRole("progressbar", { name: "Loading" })).toBeBusy();
+    expect(screen.queryByText("Your subjects")).toBeNull();
+  });
+
   it("shows No connection with retry while offline", async () => {
     await goOffline();
     await renderSignedIn(<HomeScreen />);

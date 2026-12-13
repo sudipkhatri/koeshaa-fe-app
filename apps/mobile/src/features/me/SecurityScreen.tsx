@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
 import { View } from "react-native";
 
 import { Banner, Button, Card, Group, GroupRow, Header, Screen, Text } from "@/components/ui";
@@ -53,17 +53,29 @@ export function SecurityScreen() {
       </Group>
 
       <Text variant="caption" className="mx-1 mb-2 mt-5 font-ui-bold">
-        {t("security.backupSection")}
+        {t("security.authenticatorSection")}
       </Text>
       {mfaEnabled ? (
         <Card className="gap-3">
           <Text muted>{t("security.backupBody")}</Text>
           <Button title={t("security.makeCodes")} onPress={() => router.push("/me/backup-codes")} />
+          {profile.data?.role !== "staff" ? (
+            <Button
+              title={t("security.mfaDisable")}
+              variant="secondary"
+              onPress={() => router.push("/me/disable-mfa" as Href)}
+            />
+          ) : null}
         </Card>
       ) : (
-        <Banner icon="info" className="mb-2">
-          {t("security.backupApiNote")}
-        </Banner>
+        <Card className="gap-3">
+          <Text muted>{t("security.mfaOffBody")}</Text>
+          <Button
+            title={t("security.mfaStartSetup")}
+            onPress={() => router.push("/me/setup-mfa" as Href)}
+          />
+          <Banner icon="info">{t("security.backupApiNote")}</Banner>
+        </Card>
       )}
 
       <Text variant="caption" className="mx-1 mb-2 mt-5 font-ui-bold">

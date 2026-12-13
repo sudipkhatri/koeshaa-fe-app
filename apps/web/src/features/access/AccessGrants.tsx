@@ -10,11 +10,11 @@ import { recordFormFailure } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
 
 import { AdminButton } from "@/components/admin/AdminButton";
-import { AdminTextInput } from "@/components/admin/AdminTextInput";
 import { ApiNote } from "@/components/admin/ApiNote";
 import { useGrantPermission, usePermissions, useRevokePermission } from "./rbac-api";
 import { grantSchema, type GrantValues } from "./rbac-schemas";
 import { QueryGate } from "@/components/admin/QueryGate";
+import { SchoolScopeField } from "./SchoolScopeField";
 
 type Grant = components["schemas"]["DirectGrantRead"];
 
@@ -78,6 +78,7 @@ function GrantForm({ userId, names }: { userId: string; names: string[] }) {
     defaultValues: { permission: names[0] ?? "", scopeId: "" },
   });
   const permission = useWatch({ control: form.control, name: "permission" });
+  const scopeId = useWatch({ control: form.control, name: "scopeId" }) ?? "";
   const errors = form.formState.errors;
 
   return (
@@ -105,10 +106,10 @@ function GrantForm({ userId, names }: { userId: string; names: string[] }) {
           </option>
         ))}
       </ChoiceField>
-      <AdminTextInput
+      <SchoolScopeField
         label={translate("admin.scopeIdOptional")}
-        hint={translate("admin.scopeIdOptionalHint")}
-        {...form.register("scopeId")}
+        value={scopeId}
+        onChange={(organisationId) => form.setValue("scopeId", organisationId)}
       />
       {errors.root?.message ? (
         <p role="alert" className="text-caption text-admin-danger">

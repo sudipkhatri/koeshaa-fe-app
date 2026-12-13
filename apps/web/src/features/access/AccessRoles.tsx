@@ -12,12 +12,12 @@ import { useMessages } from "@/lib/locale";
 
 import { useAdminUser } from "@/features/accounts";
 import { AdminButton } from "@/components/admin/AdminButton";
-import { AdminTextInput } from "@/components/admin/AdminTextInput";
 import { formatDay } from "@/lib/format";
 import { useOrganisation } from "@/features/organisations";
 import { useAssignRole, useRevokeRole, useRoles } from "./rbac-api";
 import { assignRoleSchema, type AssignRoleValues } from "./rbac-schemas";
 import { QueryGate } from "@/components/admin/QueryGate";
+import { SchoolScopeField } from "./SchoolScopeField";
 
 type Assignment = components["schemas"]["AssignmentRead"];
 type Role = components["schemas"]["RoleRead"];
@@ -133,6 +133,7 @@ function GiveRoleForm({ userId, roles }: { userId: string; roles: Role[] }) {
     defaultValues: { roleId: roles[0]?.id ?? "", scopeId: "" },
   });
   const roleId = useWatch({ control: form.control, name: "roleId" });
+  const scopeId = useWatch({ control: form.control, name: "scopeId" }) ?? "";
   const chosen = roles.find((role) => role.id === roleId);
   const organisation = chosen?.scope_kind === "organisation";
   const errors = form.formState.errors;
@@ -167,11 +168,13 @@ function GiveRoleForm({ userId, roles }: { userId: string; roles: Role[] }) {
         ))}
       </ChoiceField>
       {organisation ? (
-        <AdminTextInput
+        <SchoolScopeField
           label={translate("admin.scopeId")}
-          hint={translate("admin.scopeIdHint")}
+          value={scopeId}
+          onChange={(organisationId) =>
+            form.setValue("scopeId", organisationId, { shouldValidate: true })
+          }
           error={fieldText(errors.scopeId?.message, translate)}
-          {...form.register("scopeId")}
         />
       ) : null}
       {errors.root?.message ? (

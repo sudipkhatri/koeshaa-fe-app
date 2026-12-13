@@ -230,7 +230,7 @@ describe("admin account", () => {
       ),
     );
     renderAdmin(<AccountScreen userId={LEAD_ID} />);
-    expect(await screen.findByRole("heading", { name: "You cannot do this." })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Access denied" })).toBeTruthy();
   });
 
   it("explains a pause and lets the account sign in again", async () => {

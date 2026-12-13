@@ -164,6 +164,6 @@ describe("admin duplicates", () => {
       ),
     );
     renderAdmin(<DuplicatesScreen />);
-    expect(await screen.findByRole("heading", { name: "You cannot do this." })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Access denied" })).toBeTruthy();
   });
 });

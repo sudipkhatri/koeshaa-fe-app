@@ -1,20 +1,11 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { http, HttpResponse } from "msw";
 
-import {
-  API,
-  currentAcademicYearHandler,
-  enrollmentsHandler,
-  enrollmentFixture,
-  errorBody,
-  gradeLevelsHandler,
-  memoryTokenStore,
-  testCore,
-  tokensBody,
-} from "@/test/api";
-import { renderWithProviders } from "@/test/render";
+import { API, errorBody, tokensBody } from "@/test/api";
+import { renderSignedIn } from "@/test/render";
 import { routerMock } from "@/test/router-mock";
 import { server } from "@/test/server";
+import { studentHomeHandlers } from "@/test/student-home-handlers";
 
 import { HomeScreen } from "./HomeScreen";
 
@@ -45,15 +36,6 @@ const profile = (overrides: { account_type?: string; second_device_notice?: bool
     }),
   );
 
-const homeExtras = () => [
-  http.get(`${API}/api/v1/me/daily-sets/today`, () =>
-    HttpResponse.json({ success: true, data: null, meta: {} }),
-  ),
-  http.get(`${API}/api/v1/me/practice/candidates`, () =>
-    HttpResponse.json({ success: true, data: [], meta: {} }),
-  ),
-];
-
 /** Mutable open list so invalidate after dismiss matches the server. */
 function openPrompts(initial: PromptRow[]) {
   let open = [...initial];
@@ -77,26 +59,7 @@ beforeAll(() => {
   process.env.EXPO_PUBLIC_USE_MOCKS = "0";
   server.listen();
 });
-beforeEach(() =>
-  server.use(
-    http.post(`${API}/api/v1/auth/refresh`, () => HttpResponse.json(tokensBody("a2", "r2"))),
-    profile(),
-    http.get(`${API}/api/v1/me/prompts`, () =>
-      HttpResponse.json({ success: true, data: [], meta: {} }),
-    ),
-    ...homeExtras(),
-    currentAcademicYearHandler(),
-    gradeLevelsHandler(),
-    enrollmentsHandler([enrollmentFixture()]),
-    http.get(`${API}/api/v1/catalog/grade-levels/:grade/free-slice`, () =>
-      HttpResponse.json({
-        success: true,
-        data: { grade_level_id: "g7", stream_id: null, subjects: [] },
-        meta: {},
-      }),
-    ),
-  ),
-);
+beforeEach(() => server.use(...studentHomeHandlers()));
 afterEach(() => {
   server.resetHandlers();
   jest.clearAllMocks();
@@ -106,11 +69,7 @@ afterAll(() => {
   server.close();
 });
 
-async function renderHome() {
-  const store = memoryTokenStore("refresh-1");
-  await store.setTokens({ accessToken: "a1", expiresInSeconds: 900 });
-  await renderWithProviders(<HomeScreen />, undefined, testCore(store));
-}
+const renderHome = () => renderSignedIn(<HomeScreen />);
 
 describe("Home prompts", () => {
   it("shows the first open prompt from the server", async () => {

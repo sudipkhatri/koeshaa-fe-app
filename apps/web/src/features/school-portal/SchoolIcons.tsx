@@ -19,6 +19,12 @@ const paths = {
     />
   ),
   progress: <path d="M4 16V9M8 16V5M12 16v-4M16 16v-8" strokeLinecap="round" />,
+  requests: (
+    <>
+      <path d="M4 6.5h9M11 4l2.5 2.5L11 9" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M16 13.5H7M9 11l-2.5 2.5L9 16" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
   people: (
     <>
       <circle cx="7" cy="7" r="2.4" />

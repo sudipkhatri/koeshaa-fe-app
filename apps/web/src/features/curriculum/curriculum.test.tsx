@@ -324,6 +324,6 @@ describe("admin curriculum", () => {
       ),
     );
     renderAdmin(<CurriculumScreen />);
-    expect(await screen.findByRole("heading", { name: "You cannot do this." })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Access denied" })).toBeTruthy();
   });
 });

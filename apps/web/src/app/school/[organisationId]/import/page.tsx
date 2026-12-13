@@ -1,4 +1,4 @@
-import { SchoolStubScreen } from "@/features/school-portal";
+import { SchoolImportScreen } from "@/features/school-portal";
 
 export const instant = false;
 
@@ -8,11 +8,5 @@ export default async function SchoolImportPage({
   params: Promise<{ organisationId: string }>;
 }) {
   const { organisationId } = await params;
-  return (
-    <SchoolStubScreen
-      organisationId={organisationId}
-      titleKey="school.import"
-      noteKey="school.buildingImport"
-    />
-  );
+  return <SchoolImportScreen organisationId={organisationId} />;
 }

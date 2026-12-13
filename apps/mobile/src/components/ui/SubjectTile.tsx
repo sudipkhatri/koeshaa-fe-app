@@ -49,8 +49,10 @@ export function SubjectTile({
 
   return (
     <Pressable
-      accessibilityRole="button"
+      accessible
+      accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
+      disabled={!onPress}
       onPress={onPress}
       className={cx(
         "min-h-tile overflow-hidden rounded-card p-4 active:scale-95",

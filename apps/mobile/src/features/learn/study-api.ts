@@ -1,6 +1,6 @@
 import { ApiError } from "@keoshaa/core";
-import type { components } from "@keoshaa/api-client";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { ApiClient, components } from "@keoshaa/api-client";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useApi } from "@/features/session/use-api";
 import { isMockMode } from "@/lib/config";
@@ -17,6 +17,7 @@ type ChapterFrameRead = components["schemas"]["ChapterFrameRead"];
 type AccessRead = components["schemas"]["AccessRead"];
 type DailySetRead = components["schemas"]["DailySetRead"];
 type CandidatesRead = components["schemas"]["CandidatesRead"];
+type WeekRead = components["schemas"]["WeekRead"];
 
 const LIST_STALE_MS = 15_000;
 
@@ -74,21 +75,28 @@ export function useAccess(enabled = true) {
   });
 }
 
-export function useSubjectChapters(subjectId: string | undefined, enabled = true) {
-  const api = useApi();
-  const mocks = isMockMode();
-  return useQuery({
-    queryKey: keys.subjectChapters(subjectId ?? ""),
-    enabled: enabled && !mocks && Boolean(subjectId) && api !== null,
+/** The chapter list request, shared by `useSubjectChapters` and code that fetches it on demand. */
+export function subjectChaptersQuery(api: ApiClient | null, subjectId: string) {
+  return queryOptions({
+    queryKey: keys.subjectChapters(subjectId),
     staleTime: LIST_STALE_MS,
     queryFn: async (): Promise<SubjectChaptersRead> => {
-      if (!api || !subjectId) throw new Error("no api");
+      if (!api) throw new Error("no api");
       const { data } = await api.GET("/api/v1/me/subjects/{subject_id}/chapters", {
         params: { path: { subject_id: subjectId } },
       });
       if (!data?.data) throw new ApiError(500, { code: "HTTP_500", message: "HTTP_500" });
       return data.data;
     },
+  });
+}
+
+export function useSubjectChapters(subjectId: string | undefined, enabled = true) {
+  const api = useApi();
+  const mocks = isMockMode();
+  return useQuery({
+    ...subjectChaptersQuery(api, subjectId ?? ""),
+    enabled: enabled && !mocks && Boolean(subjectId) && api !== null,
   });
 }
 
@@ -196,6 +204,22 @@ export function usePracticeCandidates(enabled = true) {
     queryFn: async (): Promise<CandidatesRead> => {
       if (!api) throw new Error("no api");
       const { data } = await api.GET("/api/v1/me/practice/candidates");
+      if (!data?.data) throw new ApiError(500, { code: "HTTP_500", message: "HTTP_500" });
+      return data.data;
+    },
+  });
+}
+
+export function useWeek(enabled = true) {
+  const api = useApi();
+  const mocks = isMockMode();
+  return useQuery({
+    queryKey: keys.week,
+    enabled: enabled && !mocks && api !== null,
+    staleTime: LIST_STALE_MS,
+    queryFn: async (): Promise<WeekRead> => {
+      if (!api) throw new Error("no api");
+      const { data } = await api.GET("/api/v1/me/week");
       if (!data?.data) throw new ApiError(500, { code: "HTTP_500", message: "HTTP_500" });
       return data.data;
     },

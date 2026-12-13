@@ -3,7 +3,7 @@
 import type { components } from "@keoshaa/api-client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { ChoiceField } from "@/components/ui/ChoiceField";
 import { useStreams } from "@/features/curriculum";
@@ -41,7 +41,7 @@ export function AddStudentForm({
     },
   });
   const errors = form.formState.errors;
-  const gradeId = form.watch("gradeId");
+  const [gradeId, streamId] = useWatch({ control: form.control, name: ["gradeId", "streamId"] });
   const grade = grades.find((item) => item.id === gradeId);
   const needsStream = Boolean(grade?.has_streams);
 
@@ -106,7 +106,7 @@ export function AddStudentForm({
         {needsStream ? (
           <ChoiceField
             label={translate("school.stream")}
-            value={form.watch("streamId")}
+            value={streamId}
             onChange={(event) => form.setValue("streamId", event.target.value)}
           >
             <option value="">{translate("school.streamOptional")}</option>

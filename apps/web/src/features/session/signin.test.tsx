@@ -105,6 +105,92 @@ describe("staff sign in", () => {
     expect(screen.getByLabelText("Code")).toHaveProperty("value", "123456");
   });
 
+  it("asks for an authenticator code on first-time MFA without a secret on the challenge", async () => {
+    server.use(
+      http.post(`${API}/api/v1/auth/sign-in`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            challenge: {
+              challenge: "challenge-mfa",
+              step: "mfa_setup",
+              expires_at: "2026-01-01T00:10:00Z",
+            },
+          },
+        }),
+      ),
+    );
+    renderSignIn();
+    fireEvent.change(screen.getByLabelText("Phone, email or username"), {
+      target: { value: "sudip.khatri@koeshaa.com" },
+    });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "keoshaa123" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+
+    expect(await screen.findByRole("heading", { name: "Set up an authenticator" })).toBeTruthy();
+    expect(screen.queryByRole("img", { name: "Authenticator QR code" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Verify and turn on" })).toBeTruthy();
+  });
+
+  it("opens the console after MFA verify without recovery codes on the tokens", async () => {
+    const signedIn = viSignedIn();
+    server.use(
+      http.post(`${API}/api/v1/auth/sign-in`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            challenge: {
+              challenge: "challenge-mfa",
+              step: "mfa_setup",
+              expires_at: "2026-01-01T00:10:00Z",
+            },
+          },
+        }),
+      ),
+      http.post(`${API}/api/v1/auth/sign-in/verify`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            tokens: {
+              access_token: "access-1",
+              expires_in: 900,
+              token_type: "bearer",
+              session_id: "s1",
+              user: {
+                id: "u1",
+                account_kind: "staff",
+                status: "active",
+                name: "Sudip",
+                date_of_birth: null,
+                dob_source: null,
+                source: "self",
+                locale: "en",
+                must_change_password: false,
+                password_changed_at: null,
+                created_at: "2026-01-01T00:00:00Z",
+                updated_at: "2026-01-01T00:00:00Z",
+                last_seen_at: null,
+                closed_at: null,
+                purge_after: null,
+              },
+            },
+          },
+        }),
+      ),
+    );
+    renderSignIn(signedIn.done);
+    fireEvent.change(screen.getByLabelText("Phone, email or username"), {
+      target: { value: "sudip.khatri@koeshaa.com" },
+    });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "keoshaa123" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    fireEvent.change(await screen.findByLabelText("Code"), { target: { value: "123456" } });
+    fireEvent.click(screen.getByRole("button", { name: "Verify and turn on" }));
+
+    expect(screen.queryByRole("heading", { name: "Save your recovery codes" })).toBeNull();
+    await signedIn.settled;
+  });
+
   it("keeps what was typed when the network fails", async () => {
     server.use(http.post(`${API}/api/v1/auth/sign-in`, () => HttpResponse.error()));
     renderSignIn();

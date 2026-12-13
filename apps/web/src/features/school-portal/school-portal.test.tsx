@@ -66,6 +66,7 @@ describe("school overview", () => {
           seats: 120,
           used: 118,
           free: 2,
+          ends_on: "2027-04-13",
         }),
       ),
       http.get(`${API}/api/v1/organisations/${ORG}/contracts`, () =>
@@ -80,6 +81,7 @@ describe("school overview", () => {
             price_per_seat_paisa: 150000,
             status: "active",
             created_at: "2026-04-01T04:00:00Z",
+            ends_on: "2027-04-13",
           },
         ]),
       ),
@@ -113,6 +115,7 @@ describe("school overview", () => {
     expect(screen.getByText("118")).toBeTruthy();
     expect(screen.getByText("5")).toBeTruthy();
     expect(screen.getByText("Pressure in liquids")).toBeTruthy();
+    expect(screen.getByText("13 Apr 2027")).toBeTruthy();
     expect(screen.queryByText(/Signed in and studied this week have no endpoint/i)).toBeNull();
     expect(screen.queryAllByText("API to be added")).toHaveLength(0);
   });

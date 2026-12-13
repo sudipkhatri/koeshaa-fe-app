@@ -7,7 +7,7 @@ import type { components } from "@keoshaa/api-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   DataTable,
@@ -24,21 +24,35 @@ import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import { accountsColumns, type AccountRow } from "./accounts-columns";
 import { parseAccountSearch } from "./account-search";
 import { useAccountsPage, useOpenDuplicateCount } from "./accounts-api";
-import { useBulkAccountAction } from "./accounts-bulk-api";
+import {
+  needsConfirmation,
+  useBulkAccountAction,
+  type BulkAccountAction,
+  type ConfirmedAccountAction,
+} from "./accounts-bulk-api";
 import { useAccountsTableStore } from "./accounts-table-store";
+import { AccountActionConfirm } from "./AccountActionConfirm";
 import { AdminButton, AdminButtonLink } from "@/components/admin/AdminButton";
-import { AdminIcon } from "@/components/admin/AdminIcon";
+import { AdminIcon, type AdminIconName } from "@/components/admin/AdminIcon";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { CreateAccountPanel } from "./CreateAccountPanel";
 import { QueryGate } from "@/components/admin/QueryGate";
 
 type User = components["schemas"]["UserRead"];
 
+type ActionRequest = { action: BulkAccountAction; ids: string[]; onSuccess?: () => void };
+
 const emptyAccounts: AccountRow[] = [];
+const SELECTION_ACTIONS: { action: BulkAccountAction; icon: AdminIconName; danger?: boolean }[] = [
+  { action: "resume", icon: "refresh" },
+  { action: "mfaReset", icon: "lock" },
+  { action: "endSessions", icon: "close", danger: true },
+];
+
 export function AccountsScreen() {
   const { locale, translate } = useMessages();
   const queryClient = useQueryClient();
-  const bulk = useBulkAccountAction();
+  const { mutate: runBulk, isPending: bulkPending } = useBulkAccountAction();
   const duplicates = useOpenDuplicateCount();
   const [creating, setCreating] = useState(false);
   const [created, setCreated] = useState<User | null>(null);
@@ -69,24 +83,48 @@ export function AccountsScreen() {
   const searching = applied.name !== null || applied.identifier !== null;
   const duplicateCount = duplicates.data;
 
+  const [confirming, setConfirming] = useState<
+    (ActionRequest & { action: ConfirmedAccountAction }) | null
+  >(null);
+  const cancelConfirm = useCallback(() => setConfirming(null), []);
+
+  const runAction = useCallback(
+    ({ action, ids, onSuccess }: ActionRequest) => {
+      const label = translate(`admin.bulk.${action}`);
+      runBulk(
+        {
+          action,
+          ids,
+          label,
+          messages: {
+            done: translate("admin.toast.done", { name: label }),
+            failed: translate("admin.toast.failed", { name: label }),
+          },
+        },
+        { onSuccess },
+      );
+    },
+    [runBulk, translate],
+  );
+
+  const requestAction = useCallback(
+    (request: ActionRequest) => {
+      const { action } = request;
+      if (needsConfirmation(action)) setConfirming({ ...request, action });
+      else runAction(request);
+    },
+    [runAction],
+  );
+
   const columns = useMemo(
     () =>
       accountsColumns({
         locale,
         translate,
         prefer: applied.identifierKind,
-        onAction: (action, user, label) =>
-          bulk.mutate({
-            action,
-            ids: [user.id],
-            label,
-            messages: {
-              done: translate("admin.toast.done", { name: label }),
-              failed: translate("admin.toast.failed", { name: label }),
-            },
-          }),
+        onAction: (action, user) => requestAction({ action, ids: [user.id] }),
       }),
-    [locale, translate, applied.identifierKind, bulk],
+    [locale, translate, applied.identifierKind, requestAction],
   );
 
   const table = useTable({
@@ -142,43 +180,30 @@ export function AccountsScreen() {
       <SelectionBar
         table={table}
         exportName="accounts.csv"
-        actions={[
-          {
-            action: "resume" as const,
-            icon: "refresh" as const,
-            label: translate("admin.bulk.resume"),
-          },
-          {
-            action: "mfaReset" as const,
-            icon: "lock" as const,
-            label: translate("admin.bulk.mfaReset"),
-          },
-          {
-            action: "endSessions" as const,
-            icon: "close" as const,
-            label: translate("admin.bulk.endSessions"),
-            danger: true,
-          },
-        ].map((item) => ({
-          label: item.label,
-          icon: item.icon,
-          danger: item.danger,
-          pending: bulk.isPending,
+        actions={SELECTION_ACTIONS.map(({ action, icon, danger }) => ({
+          label: translate(`admin.bulk.${action}`),
+          icon,
+          danger,
+          pending: bulkPending,
           onRun: (rows: AccountRow[]) =>
-            bulk.mutate(
-              {
-                action: item.action,
-                ids: rows.map((row) => row.id),
-                label: item.label,
-                messages: {
-                  done: translate("admin.toast.done", { name: item.label }),
-                  failed: translate("admin.toast.failed", { name: item.label }),
-                },
-              },
-              { onSuccess: () => table.resetRowSelection() },
-            ),
+            requestAction({
+              action,
+              ids: rows.map((row) => row.id),
+              onSuccess: () => table.resetRowSelection(),
+            }),
         }))}
       />
+      {confirming ? (
+        <AccountActionConfirm
+          action={confirming.action}
+          count={confirming.ids.length}
+          onCancel={cancelConfirm}
+          onConfirm={() => {
+            setConfirming(null);
+            runAction(confirming);
+          }}
+        />
+      ) : null}
 
       <TableCard>
         <DataTableToolbar

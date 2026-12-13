@@ -126,7 +126,7 @@ describe("admin roles", () => {
       ),
     );
     renderAdmin(<RolesScreen />);
-    expect(await screen.findByRole("heading", { name: "You cannot do this." })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Access denied" })).toBeTruthy();
   });
 
   it("asks for a name, then keeps it when creating a role has no connection", async () => {

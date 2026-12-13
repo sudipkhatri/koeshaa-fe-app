@@ -6,6 +6,11 @@ import { api } from "@/lib/api";
 import { trackTask } from "@/lib/background-tasks";
 
 export type BulkAccountAction = "resume" | "mfaReset" | "endSessions";
+export type ConfirmedAccountAction = Exclude<BulkAccountAction, "resume">;
+
+export function needsConfirmation(action: BulkAccountAction): action is ConfirmedAccountAction {
+  return action !== "resume";
+}
 
 async function runOne(action: BulkAccountAction, userId: string): Promise<void> {
   const params = { path: { user_id: userId } };

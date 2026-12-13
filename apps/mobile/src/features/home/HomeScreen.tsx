@@ -30,22 +30,30 @@ import { useTheme } from "@/lib/theme";
 
 import { ParentHomeScreen } from "@/features/parent";
 
+import { ContinueCard } from "./components/ContinueCard";
 import { ContinueHero } from "./components/ContinueHero";
 import { DailyGoal } from "./components/DailyGoal";
+import { HomeSubjectsRow } from "./components/HomeSubjectsRow";
 import { PromptNudge } from "./components/PromptNudge";
+import { SubjectCarousel } from "./components/SubjectCarousel";
 import { TodayShell } from "./components/TodayShell";
 import { DevSheet } from "./DevSheet";
 import { FIRST_LOAD_MS, STREAK_DAYS } from "./mock";
+import { usePromptDismissals } from "@/features/learn/study-reads-api";
+
 import { homePrompt, useOpenPrompts } from "./prompts-api";
 
 /** Developer shortcut states (long-press the avatar in a dev build). */
 type ForcedState = "loading" | "offline" | null;
 
 function HomeSkeleton() {
+  const { t } = useLocale();
   return (
     <View
       className="gap-4 px-4 pt-4"
+      accessible
       accessibilityRole="progressbar"
+      accessibilityLabel={t("ui.loading")}
       accessibilityState={{ busy: true }}
     >
       <Skeleton className="h-8 w-1/2" />
@@ -63,7 +71,9 @@ export function HomeScreen() {
   const { t, locale, formatNumber } = useLocale();
   const { scheme, setPreference, colors } = useTheme();
   const profile = useProfile();
-  const prompts = useOpenPrompts(profile.data?.role === "student");
+  const isStudent = profile.data?.role === "student";
+  const prompts = useOpenPrompts(isStudent);
+  const dismissals = usePromptDismissals(isStudent);
   const subjectsState = useSubjectsWithFreeSlice();
   const classInfo = useClassInfo();
   const [forced, setForced] = useState<ForcedState>(null);
@@ -141,6 +151,11 @@ export function HomeScreen() {
           </View>
 
           {openPrompt ? <PromptNudge prompt={openPrompt} /> : null}
+          {!openPrompt && dismissals.data && dismissals.data.length > 0 ? (
+            <Text variant="caption" muted className="mb-3">
+              {t("prompts.dismissalsNote", { n: formatNumber(dismissals.data.length) })}
+            </Text>
+          ) : null}
 
           <SubjectsGate state={subjectsState}>
             {(subjects) => {
@@ -152,7 +167,10 @@ export function HomeScreen() {
                       <ContinueHero subject={current} />
                     ) : null
                   ) : (
-                    <TodayShell />
+                    <>
+                      <TodayShell />
+                      <ContinueCard classSubjects={subjects} />
+                    </>
                   )}
 
                   <View className="mb-3 mt-6 flex-row items-center justify-between">
@@ -165,16 +183,15 @@ export function HomeScreen() {
                       className="min-h-10"
                     />
                   </View>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerClassName="gap-3 px-4 pb-3 pt-1"
-                    className="-mx-4"
-                  >
-                    {subjects.map((subject) => (
-                      <SubjectCard key={subject.id} subject={subject} compact />
-                    ))}
-                  </ScrollView>
+                  {isMockMode() ? (
+                    <SubjectCarousel>
+                      {subjects.map((subject) => (
+                        <SubjectCard key={subject.id} subject={subject} compact />
+                      ))}
+                    </SubjectCarousel>
+                  ) : (
+                    <HomeSubjectsRow classSubjects={subjects} />
+                  )}
 
                   <View className="mb-3 mt-3 flex-row items-center justify-between">
                     <Text variant="section" accessibilityRole="header">

@@ -310,6 +310,6 @@ describe("admin subjects", () => {
       ),
     );
     renderAdmin(<SubjectsScreen />);
-    expect(await screen.findByRole("heading", { name: "You cannot do this." })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Access denied" })).toBeTruthy();
   });
 });

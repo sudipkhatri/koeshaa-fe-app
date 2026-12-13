@@ -82,6 +82,7 @@ export function useDismissPrompt() {
         );
       }
       void queryClient.invalidateQueries({ queryKey: keys.prompts });
+      void queryClient.invalidateQueries({ queryKey: keys.promptDismissals });
     },
   });
 }
@@ -108,6 +109,7 @@ export function useDismissNewYear() {
         list?.filter((item) => item.prompt !== "new_year"),
       );
       void queryClient.invalidateQueries({ queryKey: keys.prompts });
+      void queryClient.invalidateQueries({ queryKey: keys.promptDismissals });
     },
   });
 }

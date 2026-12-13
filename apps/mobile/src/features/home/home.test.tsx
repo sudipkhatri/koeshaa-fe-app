@@ -11,9 +11,8 @@ beforeEach(() => {
 });
 
 describe("Home", () => {
-  it("shows the loading skeleton first, then the content", async () => {
+  it("shows the greeting and subjects", async () => {
     await renderWithProviders(<HomeScreen />);
-    expect(screen.queryByText("Your subjects")).toBeNull();
     expect(await screen.findByText("Your subjects")).toBeTruthy();
     expect(screen.getByText("Namaste, Aarav")).toBeTruthy();
   });

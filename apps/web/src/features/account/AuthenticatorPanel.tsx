@@ -7,16 +7,27 @@ import { useForm } from "react-hook-form";
 import { AdminButton } from "@/components/admin/AdminButton";
 import { AdminIcon } from "@/components/admin/AdminIcon";
 import { AdminTextInput } from "@/components/admin/AdminTextInput";
+import { FormAlert } from "@/components/admin/FormAlert";
 import { fieldText, recordFormFailure } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
 
 import { AccountCard } from "./AccountCard";
-import { FormAlert } from "@/components/admin/FormAlert";
+import { MfaDisableCard } from "./MfaDisableCard";
+import { MfaSetupCard } from "./MfaSetupCard";
 import { authenticatorSchema, type AuthenticatorValues } from "./schemas";
 import { useNewRecoveryCodes } from "./security-api";
 
-export function AuthenticatorPanel({ mfaEnabled }: { mfaEnabled: boolean }) {
+export function AuthenticatorPanel({
+  mfaEnabled,
+  canDisable,
+}: {
+  mfaEnabled: boolean;
+  canDisable: boolean;
+}) {
   const { translate } = useMessages();
+  if (!mfaEnabled) {
+    return <MfaSetupCard />;
+  }
   return (
     <div className="flex flex-col gap-4">
       <section
@@ -37,11 +48,12 @@ export function AuthenticatorPanel({ mfaEnabled }: { mfaEnabled: boolean }) {
           <p
             className={`text-caption ${mfaEnabled ? "text-on-success-tint" : "text-on-danger-tint"}`}
           >
-            {translate(mfaEnabled ? "account.mfaOnBody" : "account.mfaOffBody")}
+            {translate(canDisable ? "account.mfaOnOptionalBody" : "account.mfaOnBody")}
           </p>
         </div>
       </section>
-      {mfaEnabled ? <RecoveryCodesCard /> : null}
+      <RecoveryCodesCard />
+      {canDisable ? <MfaDisableCard /> : null}
       <AccountCard title={translate("account.lostTitle")} body={translate("account.lostBody")} />
     </div>
   );

@@ -46,7 +46,7 @@ export function accountsColumns(opts: {
   locale: Locale;
   translate: (key: MessageKey, params?: Readonly<Record<string, string | number>>) => string;
   prefer: IdentifierKind | null;
-  onAction: (action: BulkAccountAction, user: AccountRow, label: string) => void;
+  onAction: (action: BulkAccountAction, user: AccountRow) => void;
 }) {
   const { locale, translate, prefer, onAction } = opts;
   return helper.columns([
@@ -155,7 +155,7 @@ export function accountsColumns(opts: {
         const user = info.row.original;
         const run = (action: BulkAccountAction, key: MessageKey) => ({
           label: translate(key),
-          onRun: () => onAction(action, user, translate(key)),
+          onRun: () => onAction(action, user),
         });
         return (
           <RowActions

@@ -29,6 +29,7 @@ export const enDrive = {
       failed: "The check failed — upload it again",
     },
     download: "Download",
+    downloadZip: "Download zip",
     downloadNamed: "Download {name}",
     versions: "Versions",
     versionsNamed: "Versions of {name}",

@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { View } from "react-native";
 
-import { Screen, StateView, Text } from "@/components/ui";
+import { ListRow, Screen, StateView, Text } from "@/components/ui";
 import { useProfile } from "@/features/me/api";
 import { ClassPill } from "@/features/session";
 import { useLocale } from "@/lib/locale";
@@ -28,6 +28,14 @@ export function LearnScreen() {
           {t("learn.title")}
         </Text>
         <ClassPill chevron onPress={() => router.push("/me/enrolment")} />
+      </View>
+      <View className="mb-5">
+        <ListRow
+          icon="notes"
+          title={t("revise.title")}
+          subtitle={t("revise.rowSub")}
+          onPress={() => router.push("/learn/revise")}
+        />
       </View>
       <Text muted className="mb-4">
         {t("learn.pick")}

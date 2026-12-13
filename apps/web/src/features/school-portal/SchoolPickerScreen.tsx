@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { AdminSkeleton } from "@/components/ui/Skeleton";
+import { PageState } from "@/components/ui/PageState";
 import { StateView } from "@/components/ui/StateView";
 import { LocaleSwitch } from "@/components/ui/LocaleSwitch";
 import { useMessages } from "@/lib/locale";
@@ -24,28 +25,16 @@ export function SchoolPickerScreen() {
   }, [mine.data, router]);
 
   if (mine.isPending) return <AdminSkeleton label={translate("ui.loading")} />;
-  if (mine.error instanceof NetworkError) {
-    return (
-      <main className="mx-auto max-w-lg px-6 py-10">
-        <StateView
-          title={translate("state.offlineTitle")}
-          message={translate("state.offlineMessage")}
-          retryLabel={translate("ui.retry")}
-          onRetry={() => void mine.refetch()}
-        />
-      </main>
-    );
-  }
   if (mine.isError) {
+    const offline = mine.error instanceof NetworkError;
     return (
-      <main className="mx-auto max-w-lg px-6 py-10">
-        <StateView
-          title={translate("state.errorTitle")}
-          message={translate("state.errorMessage")}
-          retryLabel={translate("ui.retry")}
-          onRetry={() => void mine.refetch()}
-        />
-      </main>
+      <PageState
+        role="alert"
+        title={translate(offline ? "state.offlineTitle" : "state.errorTitle")}
+        message={translate(offline ? "state.offlineMessage" : "state.errorMessage")}
+        retryLabel={translate("ui.retry")}
+        onRetry={() => void mine.refetch()}
+      />
     );
   }
 

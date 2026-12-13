@@ -4,6 +4,7 @@ import { neApp } from "./ne-app";
 import { neAuth } from "./ne-auth";
 import { neDomainErrors } from "./ne-domain-errors";
 import { neDrive } from "./ne-drive";
+import { neLearning } from "./ne-learning";
 import { neSchool } from "./ne-school";
 import type { Messages } from "./types";
 
@@ -14,6 +15,7 @@ export const ne = {
   ...neSchool,
   ...neAccount,
   ...neDrive,
+  ...neLearning,
   app: {
     name: "केओशा",
     tagline: "कक्षा अनुसार सिक्नुहोस्, दोहोर्याउनुहोस् र खेल्नुहोस्।",
@@ -232,6 +234,9 @@ export const ne = {
     notFoundTitle: "पेज भेटिएन",
     notFoundMessage: "यो पेज यहाँ छैन, वा लिंक गलत छ।",
     goHome: "गृहपृष्ठमा जानुहोस्",
+    forbiddenTitle: "पहुँच छैन",
+    forbiddenMessage: "यो हेर्ने अनुमति तपाईंको खातासँग छैन। पहुँच चाहिन्छ भने प्रशासकलाई भन्नुहोस्।",
+    backToOverview: "सारांशमा फर्कनुहोस्",
   },
   settings: {
     language: "भाषा",
@@ -245,6 +250,14 @@ export const ne = {
     dataSaverBody:
       "साना तस्बिर र तपाईंले नमागेसम्म भिडियो छैन। एउटा अध्यायमा दशौं होइन, केही मेगाबाइट मात्र लाग्छ।",
     dataSaverNotSaved: "डाटा बचत बदलिएन। {reason}",
+    dashboardTitle: "गृह लेआउट",
+    dashboardDefault: "पूर्वनिर्धारित गृह लेआउट प्रयोगमा",
+    dashboardSaved: "अनुकूल लेआउट · {n} विजेट",
+    dashboardReset: "रिसेट",
+    dashboardResetDone: "गृह लेआउट रिसेट भयो",
+    dashboardResetFailed: "लेआउट रिसेट हुन सकेन। फेरि प्रयास गर्नुहोस्।",
+    dashboardLoading: "गृह लेआउट लोड हुँदै…",
+    dashboardFailed: "गृह लेआउट लोड हुन सकेन।",
   },
   kit: {
     title: "कम्पोनेन्ट किट",

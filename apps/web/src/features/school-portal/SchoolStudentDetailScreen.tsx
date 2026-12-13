@@ -4,7 +4,7 @@ import type { components } from "@keoshaa/api-client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { ChoiceField } from "@/components/ui/ChoiceField";
 import { useGradeLevels, useStreams } from "@/features/curriculum";
@@ -16,6 +16,7 @@ import { useMessages } from "@/lib/locale";
 
 import { SchoolPage } from "./SchoolPage";
 import { organisationIdSchema } from "./schemas";
+import { SCHOOL_PERM } from "./school-capabilities";
 import { studentPatchSchema, type StudentPatchValues } from "./school-student-schemas";
 import {
   useRemoveSchoolStudent,
@@ -23,6 +24,7 @@ import {
   useSchoolStudentProgress,
   useUpdateSchoolStudent,
 } from "./school-students-api";
+import { useSchoolCapabilities } from "./use-school-capabilities";
 import { ApiNote, Panel, SchoolButton, SchoolTextInput } from "./school-ui";
 
 type Grade = components["schemas"]["GradeLevelRead"];
@@ -36,6 +38,8 @@ export function SchoolStudentDetailScreen({
 }) {
   const { locale, translate } = useMessages();
   const router = useRouter();
+  const capabilities = useSchoolCapabilities(organisationId);
+  const canManageStudents = capabilities.hasPermission(SCHOOL_PERM.studentsManage);
   const validId = organisationIdSchema.safeParse(userId).success;
   const student = useSchoolStudent(organisationId, userId, validId);
   const progress = useSchoolStudentProgress(organisationId, userId, validId);
@@ -59,7 +63,7 @@ export function SchoolStudentDetailScreen({
     values: saved,
   });
   const errors = form.formState.errors;
-  const gradeId = form.watch("gradeId");
+  const [gradeId, streamId] = useWatch({ control: form.control, name: ["gradeId", "streamId"] });
   const grade = grades.data?.find((item: Grade) => item.id === gradeId);
   const needsStream = Boolean(grade?.has_streams);
   const figures = progress.data?.student.figures;
@@ -93,6 +97,7 @@ export function SchoolStudentDetailScreen({
             aria-label={translate("school.whatSchoolCanChange")}
             className="flex min-w-0 grow basis-full flex-col gap-4 rounded-2xl bg-admin-surface p-5 shadow-soft sm:p-7 lg:basis-1/2"
             onSubmit={form.handleSubmit(async (values) => {
+              if (!canManageStudents) return;
               try {
                 if (!saved) return;
                 await update.mutateAsync({
@@ -108,67 +113,75 @@ export function SchoolStudentDetailScreen({
               }
             })}
           >
-            <h2 className="text-section font-bold">{translate("school.whatSchoolCanChange")}</h2>
-            <SchoolTextInput
-              label={translate("school.name")}
-              error={fieldText(errors.name?.message, translate)}
-              {...form.register("name")}
-            />
-            <div className="flex flex-wrap gap-4">
-              <ChoiceField
-                label={translate("school.grade")}
-                value={gradeId}
-                onChange={(event) => {
-                  form.setValue("gradeId", event.target.value);
-                  form.setValue("streamId", "");
-                }}
-              >
-                {(grades.data ?? []).map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </ChoiceField>
-              {needsStream ? (
+            <fieldset disabled={!canManageStudents} className="contents">
+              <h2 className="text-section font-bold">{translate("school.whatSchoolCanChange")}</h2>
+              <SchoolTextInput
+                label={translate("school.name")}
+                error={fieldText(errors.name?.message, translate)}
+                {...form.register("name")}
+              />
+              <div className="flex flex-wrap gap-4">
                 <ChoiceField
-                  label={translate("school.stream")}
-                  value={form.watch("streamId")}
-                  onChange={(event) => form.setValue("streamId", event.target.value)}
+                  label={translate("school.grade")}
+                  value={gradeId}
+                  onChange={(event) => {
+                    form.setValue("gradeId", event.target.value);
+                    form.setValue("streamId", "");
+                  }}
                 >
-                  <option value="">{translate("school.streamLeave")}</option>
-                  {(streams.data ?? []).map((stream) => (
-                    <option key={stream.id} value={stream.id}>
-                      {stream.name}
+                  {(grades.data ?? []).map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
                     </option>
                   ))}
                 </ChoiceField>
-              ) : (
-                <p className="text-caption text-admin-soft">{translate("school.noStreams")}</p>
-              )}
+                {needsStream ? (
+                  <ChoiceField
+                    label={translate("school.stream")}
+                    value={streamId}
+                    onChange={(event) => form.setValue("streamId", event.target.value)}
+                  >
+                    <option value="">{translate("school.streamLeave")}</option>
+                    {(streams.data ?? []).map((stream) => (
+                      <option key={stream.id} value={stream.id}>
+                        {stream.name}
+                      </option>
+                    ))}
+                  </ChoiceField>
+                ) : (
+                  <p className="text-caption text-admin-soft">{translate("school.noStreams")}</p>
+                )}
+                <SchoolTextInput
+                  label={translate("school.section")}
+                  className="w-full sm:w-28"
+                  {...form.register("section")}
+                />
+              </div>
+              {needsStream ? (
+                <p className="text-caption text-admin-soft">
+                  {translate("school.streamLeaveHint")}
+                </p>
+              ) : null}
               <SchoolTextInput
-                label={translate("school.section")}
-                className="w-full sm:w-28"
-                {...form.register("section")}
+                label={translate("school.parentPhone")}
+                hint={translate("school.parentPhoneHint")}
+                error={fieldText(errors.parentPhone?.message, translate)}
+                {...form.register("parentPhone")}
               />
-            </div>
-            {needsStream ? (
-              <p className="text-caption text-admin-soft">{translate("school.streamLeaveHint")}</p>
-            ) : null}
-            <SchoolTextInput
-              label={translate("school.parentPhone")}
-              hint={translate("school.parentPhoneHint")}
-              error={fieldText(errors.parentPhone?.message, translate)}
-              {...form.register("parentPhone")}
-            />
-            <p className="text-caption text-admin-soft">{translate("school.classChangeNote")}</p>
-            {errors.root?.message ? (
-              <p role="alert" className="text-caption text-admin-danger">
-                {errors.root.message}
-              </p>
-            ) : null}
-            <SchoolButton type="submit" pending={form.formState.isSubmitting}>
-              {translate(errors.root?.type === "offline" ? "common.noConnection" : "school.save")}
-            </SchoolButton>
+              <p className="text-caption text-admin-soft">{translate("school.classChangeNote")}</p>
+              {errors.root?.message ? (
+                <p role="alert" className="text-caption text-admin-danger">
+                  {errors.root.message}
+                </p>
+              ) : null}
+              {canManageStudents ? (
+                <SchoolButton type="submit" pending={form.formState.isSubmitting}>
+                  {translate(
+                    errors.root?.type === "offline" ? "common.noConnection" : "school.save",
+                  )}
+                </SchoolButton>
+              ) : null}
+            </fieldset>
           </form>
 
           <div className="flex min-w-0 grow basis-full flex-col gap-5 lg:basis-1/2">
@@ -228,46 +241,48 @@ export function SchoolStudentDetailScreen({
               <ApiNote what={translate("school.pendingLinksNote")} />
             </Panel>
 
-            <Panel className="flex flex-col gap-3 p-5">
-              <h2 className="text-section font-bold">{translate("school.removeFromSchool")}</h2>
-              <p className="text-caption text-admin-soft">{translate("school.removeBody")}</p>
-              <ApiNote what={translate("school.removeSeatNote")} />
-              {confirmRemove ? (
-                <div className="flex flex-wrap gap-2.5">
-                  <SchoolButton
-                    tone="danger"
-                    pending={remove.isPending}
-                    onClick={() => {
-                      setRemoveError(null);
-                      void remove
-                        .mutateAsync(userId)
-                        .then(() => router.push(`/school/${organisationId}/students`))
-                        .catch((error) => {
-                          setRemoveError(
-                            errorMessage(error, translate, (seconds) =>
-                              formatRetryTime(seconds, locale),
-                            ),
-                          );
-                        });
-                    }}
-                  >
+            {canManageStudents ? (
+              <Panel className="flex flex-col gap-3 p-5">
+                <h2 className="text-section font-bold">{translate("school.removeFromSchool")}</h2>
+                <p className="text-caption text-admin-soft">{translate("school.removeBody")}</p>
+                <ApiNote what={translate("school.removeSeatNote")} />
+                {confirmRemove ? (
+                  <div className="flex flex-wrap gap-2.5">
+                    <SchoolButton
+                      tone="danger"
+                      pending={remove.isPending}
+                      onClick={() => {
+                        setRemoveError(null);
+                        void remove
+                          .mutateAsync(userId)
+                          .then(() => router.push(`/school/${organisationId}/students`))
+                          .catch((error) => {
+                            setRemoveError(
+                              errorMessage(error, translate, (seconds) =>
+                                formatRetryTime(seconds, locale),
+                              ),
+                            );
+                          });
+                      }}
+                    >
+                      {translate("school.removeStudent")}
+                    </SchoolButton>
+                    <SchoolButton tone="quiet" onClick={() => setConfirmRemove(false)}>
+                      {translate("school.cancel")}
+                    </SchoolButton>
+                  </div>
+                ) : (
+                  <SchoolButton tone="danger" onClick={() => setConfirmRemove(true)}>
                     {translate("school.removeStudent")}
                   </SchoolButton>
-                  <SchoolButton tone="quiet" onClick={() => setConfirmRemove(false)}>
-                    {translate("school.cancel")}
-                  </SchoolButton>
-                </div>
-              ) : (
-                <SchoolButton tone="danger" onClick={() => setConfirmRemove(true)}>
-                  {translate("school.removeStudent")}
-                </SchoolButton>
-              )}
-              {removeError ? (
-                <p role="alert" className="text-caption text-admin-danger">
-                  {removeError}
-                </p>
-              ) : null}
-            </Panel>
+                )}
+                {removeError ? (
+                  <p role="alert" className="text-caption text-admin-danger">
+                    {removeError}
+                  </p>
+                ) : null}
+              </Panel>
+            ) : null}
           </div>
         </div>
       </QueryGate>

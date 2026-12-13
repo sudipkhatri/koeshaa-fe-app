@@ -74,7 +74,12 @@ export function AccountSettings({
                 label: translate("account.tabs.authenticator"),
                 icon: "roles",
                 hint: translate(data.mfa_enabled ? "account.tabs.on" : "account.tabs.off"),
-                panel: <AuthenticatorPanel mfaEnabled={data.mfa_enabled} />,
+                panel: (
+                  <AuthenticatorPanel
+                    mfaEnabled={data.mfa_enabled}
+                    canDisable={data.account_type !== "staff"}
+                  />
+                ),
               },
               {
                 id: "devices",

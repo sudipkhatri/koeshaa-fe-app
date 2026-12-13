@@ -12,8 +12,9 @@ import {
   type ReactNode,
 } from "react";
 
+import { AccessDenied } from "@/components/ui/AccessDenied";
 import { AdminSkeleton } from "@/components/ui/Skeleton";
-import { StateView } from "@/components/ui/StateView";
+import { PageState } from "@/components/ui/PageState";
 import { RedirectToLogin, SessionProvider, SignInScreen, useSession } from "@/features/session";
 import { LocaleProvider, useMessages } from "@/lib/locale";
 import { QueryProvider } from "@/lib/query";
@@ -79,14 +80,13 @@ function SchoolFrame({ children }: { children: ReactNode }) {
       return <AdminSkeleton label={translate("ui.loading")} />;
     }
     return (
-      <main className="mx-auto w-full max-w-5xl px-6 py-8">
-        <StateView
-          title={translate("state.errorTitle")}
-          message={translate("state.errorMessage")}
-          retryLabel={translate("ui.retry")}
-          onRetry={session.restore}
-        />
-      </main>
+      <PageState
+        role="alert"
+        title={translate("state.errorTitle")}
+        message={translate("state.errorMessage")}
+        retryLabel={translate("ui.retry")}
+        onRetry={session.restore}
+      />
     );
   }
 
@@ -114,20 +114,40 @@ function SchoolFrame({ children }: { children: ReactNode }) {
         <Suspense fallback={null}>
           <SchoolChrome onClose={closeMenu} />
         </Suspense>
-        <div className="flex h-dvh min-w-0 flex-col md:pl-68">{children}</div>
+        <Suspense fallback={<SchoolContent withSidebar>{children}</SchoolContent>}>
+          <SchoolContentForRoute>{children}</SchoolContentForRoute>
+        </Suspense>
       </div>
     </SchoolShellContext.Provider>
   );
 }
 
-function SchoolChrome({ onClose }: { onClose: () => void }) {
-  const params = useParams<{ organisationId?: string }>();
-  const organisationId = params.organisationId;
-  const { menuOpen } = useSchoolShell();
+/** The school in the address when the signed-in user belongs to it; `loading` until the list arrives. */
+function useCurrentSchool() {
+  const { organisationId } = useParams<{ organisationId?: string }>();
   const mine = useMySchools();
-  if (!organisationId || !mine.data) return null;
-  const school = mine.data.find((item) => item.organisation_id === organisationId);
-  if (!school) return null;
+  const school = organisationId
+    ? mine.data?.find((item) => item.organisation_id === organisationId)
+    : undefined;
+  return { organisationId, school, loading: mine.isPending };
+}
+
+function SchoolContentForRoute({ children }: { children: ReactNode }) {
+  const { organisationId, school, loading } = useCurrentSchool();
+  const withSidebar = Boolean(organisationId) && (loading || Boolean(school));
+  return <SchoolContent withSidebar={withSidebar}>{children}</SchoolContent>;
+}
+
+function SchoolContent({ withSidebar, children }: { withSidebar: boolean; children: ReactNode }) {
+  return (
+    <div className={`flex h-dvh min-w-0 flex-col ${withSidebar ? "md:pl-68" : ""}`}>{children}</div>
+  );
+}
+
+function SchoolChrome({ onClose }: { onClose: () => void }) {
+  const { organisationId, school } = useCurrentSchool();
+  const { menuOpen } = useSchoolShell();
+  if (!organisationId || !school) return null;
   return (
     <SchoolNav
       organisationId={organisationId}
@@ -149,29 +169,27 @@ export function SchoolMembershipGate({
   const membership = useMembership(organisationId);
   const mine = useMySchools();
 
-  if (mine.isPending || membership === undefined) {
-    return <AdminSkeleton label={translate("ui.loading")} />;
-  }
   if (mine.isError) {
     return (
-      <main className="px-4 py-8 sm:px-7">
-        <StateView
-          title={translate("state.errorTitle")}
-          message={translate("state.errorMessage")}
-          retryLabel={translate("ui.retry")}
-          onRetry={() => void mine.refetch()}
-        />
-      </main>
+      <PageState
+        role="alert"
+        title={translate("state.errorTitle")}
+        message={translate("state.errorMessage")}
+        retryLabel={translate("ui.retry")}
+        onRetry={() => void mine.refetch()}
+      />
     );
   }
+  if (membership === undefined) return <AdminSkeleton label={translate("ui.loading")} />;
   if (membership === null) {
     return (
-      <main className="px-4 py-8 sm:px-7">
-        <StateView
-          title={translate("school.forbiddenTitle")}
-          message={translate("school.forbiddenBody")}
-        />
-      </main>
+      <AccessDenied
+        level="page"
+        title={translate("school.forbiddenTitle")}
+        message={translate("school.forbiddenBody")}
+        actionHref="/schools"
+        actionLabel={translate("school.pickerTitle")}
+      />
     );
   }
   return <>{children}</>;

@@ -12,7 +12,7 @@ import { formatDay } from "@/lib/format";
 import { canDoLabel, useMe, useRemoveMember, type Member } from "./school-api";
 import { ApiTag, SchoolButton } from "./school-ui";
 
-export type SchoolMemberRow = Member;
+type SchoolMemberRow = Member;
 
 const helper = createColumnHelper<DataTableFeatures, SchoolMemberRow>();
 
@@ -91,9 +91,10 @@ export function schoolPeopleColumns(opts: {
   locale: Locale;
   translate: (key: MessageKey, params?: Readonly<Record<string, string | number>>) => string;
   organisationId: string;
+  canRemove: boolean;
   onRemoved: () => void;
 }) {
-  const { locale, translate, organisationId, onRemoved } = opts;
+  const { locale, translate, organisationId, canRemove, onRemoved } = opts;
   return helper.columns([
     helper.accessor("name", {
       header: translate("school.name"),
@@ -138,17 +139,21 @@ export function schoolPeopleColumns(opts: {
         <span className="text-caption tabular-nums">{formatDay(info.getValue(), locale)}</span>
       ),
     }),
-    helper.display({
-      id: "actions",
-      header: () => <span className="sr-only">{translate("school.remove")}</span>,
-      meta: { align: "right" },
-      cell: (info) => (
-        <MemberRemoveCell
-          organisationId={organisationId}
-          member={info.row.original}
-          onRemoved={onRemoved}
-        />
-      ),
-    }),
+    ...(canRemove
+      ? [
+          helper.display({
+            id: "actions",
+            header: () => <span className="sr-only">{translate("school.remove")}</span>,
+            meta: { align: "right" },
+            cell: (info) => (
+              <MemberRemoveCell
+                organisationId={organisationId}
+                member={info.row.original}
+                onRemoved={onRemoved}
+              />
+            ),
+          }),
+        ]
+      : []),
   ]);
 }

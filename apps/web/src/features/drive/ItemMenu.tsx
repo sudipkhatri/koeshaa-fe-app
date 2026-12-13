@@ -53,15 +53,23 @@ export function ItemMenu({
       { action: "details", label: translate("drive.details"), icon: "info" },
     ],
     [
-      ...(isFile && node.scan_status === "clean"
-        ? [
+      ...(isFile
+        ? node.scan_status === "clean"
+          ? [
+              {
+                action: "download" as const,
+                label: translate("drive.download"),
+                icon: "arrowDown" as const,
+              },
+            ]
+          : []
+        : [
             {
               action: "download" as const,
-              label: translate("drive.download"),
+              label: translate("drive.downloadZip"),
               icon: "arrowDown" as const,
             },
-          ]
-        : []),
+          ]),
       ...(isFile
         ? [
             {

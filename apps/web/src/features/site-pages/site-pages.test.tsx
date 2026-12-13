@@ -122,7 +122,7 @@ describe("admin site pages", () => {
       ),
     );
     renderAdmin(<SitePageScreen />);
-    expect(await screen.findByRole("heading", { name: "You cannot do this." })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Access denied" })).toBeTruthy();
     expect(screen.getByLabelText("Title")).toBeTruthy();
   });
 

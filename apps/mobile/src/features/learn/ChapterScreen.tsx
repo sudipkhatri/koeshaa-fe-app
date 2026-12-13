@@ -9,6 +9,7 @@ import {
   LinkButton,
   ListRow,
   Screen,
+  Segmented,
   StateView,
   Text,
   subjectFill,
@@ -20,15 +21,18 @@ import { useLocale } from "@/lib/locale";
 import type { MessageKey } from "@keoshaa/i18n";
 
 import { ReportProblemSheet } from "@/features/feedback/ReportProblemSheet";
-import { chapterRefSchema, routeParam } from "@/features/shared/route-params";
+import { chapterRefSchema, chapterTabSchema, routeParam } from "@/features/shared/route-params";
 
 import { localized } from "./locale";
 import { useSubject } from "./api";
+import { ExamTab } from "./components/ExamTab";
+import { ExerciseTab } from "./components/ExerciseTab";
 import { SubjectMissing } from "./components/SubjectMissing";
 import { getTopics } from "./mock";
 import {
   chaptersFromIndex,
   mapTopicCard,
+  useChapterFrame,
   useChapterTopics,
   useHideUpdateNotice,
   useSaveReadingPosition,
@@ -64,8 +68,15 @@ function ReportChapter({ chapterId }: { chapterId: string }) {
   );
 }
 
-export function ChapterScreen({ chapterRef }: { chapterRef: string | string[] | undefined }) {
+export function ChapterScreen({
+  chapterRef,
+  tab,
+}: {
+  chapterRef: string | string[] | undefined;
+  tab?: string | string[] | undefined;
+}) {
   const { t, locale, formatNumber } = useLocale();
+  const requestedTab = routeParam(chapterTabSchema).parse(tab);
   const parsed = routeParam(chapterRefSchema).safeParse(chapterRef);
   const ref = parsed.success ? parsed.data : null;
   const { subject: base, ...state } = useSubject(ref?.subjectId ?? null);
@@ -84,13 +95,24 @@ export function ChapterScreen({ chapterRef }: { chapterRef: string | string[] | 
   const chapter = subject?.chapters[ref?.index ?? -1];
   const chapterId = chapter?.chapterId;
   const topicsQuery = useChapterTopics(chapterId, Boolean(chapterId));
+  const frameQuery = useChapterFrame(chapterId, Boolean(chapterId));
+  const hasExam = frameQuery.data?.tabs.includes("exam") ?? false;
+  const hasExercise = frameQuery.data?.tabs.includes("exercise") ?? false;
+  const showTabs = hasExam || hasExercise;
+  const activeTab =
+    requestedTab === "exam" && hasExam
+      ? "exam"
+      : requestedTab === "exercise" && hasExercise
+        ? "exercise"
+        : "topics";
   const hideNotice = useHideUpdateNotice(chapterId ?? "");
   const savePosition = useSaveReadingPosition(chapterId ?? "");
+  const topicsNeeded = Boolean(chapterId) && activeTab === "topics";
   const combined = {
     ...state,
     isPending:
-      state.isPending || chaptersQuery.isPending || (Boolean(chapterId) && topicsQuery.isPending),
-    isError: state.isError || chaptersQuery.isError || topicsQuery.isError,
+      state.isPending || chaptersQuery.isPending || (topicsNeeded && topicsQuery.isPending),
+    isError: state.isError || chaptersQuery.isError || (topicsNeeded && topicsQuery.isError),
     error: topicsQuery.error ?? chaptersQuery.error ?? state.error,
     refetch: () => {
       state.refetch();
@@ -100,13 +122,18 @@ export function ChapterScreen({ chapterRef }: { chapterRef: string | string[] | 
   };
   const kind = useQueryStateKind({
     ...combined,
-    hasData: chapterId ? Boolean(topicsQuery.data) : Boolean(subject && chapter),
+    hasData: topicsNeeded ? Boolean(topicsQuery.data) : Boolean(subject && chapter),
   });
 
   if (!subject || !chapter) return <SubjectMissing state={combined} />;
 
   const apiTopics = (topicsQuery.data?.topics ?? []).map(mapTopicCard);
   const notice = topicsQuery.data?.update_notice;
+  const tabOptions = [
+    { value: "topics" as const, label: t("exam.tabTopics") },
+    ...(hasExam ? [{ value: "exam" as const, label: t("exam.tabExam") }] : []),
+    ...(hasExercise ? [{ value: "exercise" as const, label: t("exam.tabExercise") }] : []),
+  ];
 
   return (
     <Screen scroll edges={["top"]}>
@@ -120,7 +147,22 @@ export function ChapterScreen({ chapterRef }: { chapterRef: string | string[] | 
         <StatusBadge status={chapter.locked ? "locked" : "free"} />
       </View>
 
-      {chapter.chapterId ? (
+      {showTabs ? (
+        <View className="mb-4">
+          <Segmented
+            label={t("exam.tabs")}
+            value={activeTab}
+            onChange={(next) => router.setParams({ tab: next })}
+            options={tabOptions}
+          />
+        </View>
+      ) : null}
+
+      {chapter.chapterId && activeTab === "exam" ? (
+        <ExamTab chapterId={chapter.chapterId} />
+      ) : chapter.chapterId && activeTab === "exercise" ? (
+        <ExerciseTab chapterId={chapter.chapterId} />
+      ) : chapter.chapterId ? (
         kind === "loading" || kind === "error" || kind === "offline" ? (
           <StateView kind={kind} onRetry={combined.refetch} />
         ) : (

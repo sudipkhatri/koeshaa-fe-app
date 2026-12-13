@@ -5,7 +5,10 @@ import { cardShadow } from "@/components/ui/Card";
 import { useLocale } from "@/lib/locale";
 import { useTheme } from "@/lib/theme";
 
-import { useDailySetToday, usePracticeCandidates } from "@/features/learn/study-api";
+import { useDailySetToday, usePracticeCandidates, useWeek } from "@/features/learn/study-api";
+import { useFirstMinute, useOverview } from "@/features/learn/study-reads-api";
+
+import { TodayPracticeActions } from "./TodayPracticeActions";
 
 /**
  * Home “Today” progress without question stems (not on candidates/cards in OpenAPI).
@@ -16,6 +19,9 @@ export function TodayShell() {
   const { scheme } = useTheme();
   const daily = useDailySetToday();
   const candidates = usePracticeCandidates();
+  const week = useWeek();
+  const firstMinute = useFirstMinute();
+  const overview = useOverview();
 
   if (daily.isPending || candidates.isPending) {
     return (
@@ -86,9 +92,34 @@ export function TodayShell() {
           />
         </View>
       ) : null}
+      {week.data ? (
+        <Text variant="caption" className="mt-1 text-on-subject opacity-80">
+          {t("home.weekStreak", {
+            streak: formatNumber(week.data.streak),
+            studied: formatNumber(week.data.studied_count),
+          })}
+        </Text>
+      ) : (
+        <Text variant="caption" className="mt-1 text-on-subject opacity-80">
+          {t("home.todayCardsSoon")}
+        </Text>
+      )}
       <Text variant="caption" className="mt-1 text-on-subject opacity-80">
-        {t("home.todayCardsSoon")}
+        {t("home.todayWritesSoon")}
       </Text>
+      {firstMinute.data && firstMinute.data.items.length > 0 ? (
+        <Text variant="caption" className="mt-1 text-on-subject opacity-80">
+          {t("home.firstMinuteReady", { n: formatNumber(firstMinute.data.items.length) })}
+        </Text>
+      ) : null}
+      {overview.data && overview.data.pending_change_requests.length > 0 ? (
+        <Text variant="caption" className="mt-1 text-on-subject opacity-80">
+          {t("home.pendingChanges", {
+            n: formatNumber(overview.data.pending_change_requests.length),
+          })}
+        </Text>
+      ) : null}
+      <TodayPracticeActions set={set} firstMinute={firstMinute.data} />
     </View>
   );
 }

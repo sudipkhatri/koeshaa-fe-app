@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { requireData } from "@/lib/pagination";
 import { api } from "@/lib/api";
 
+import { accountKeys } from "./api";
 import type { CloseValues, PasswordChangeValues } from "./schemas";
 
 export type Device = components["schemas"]["DeviceRead"];
@@ -76,5 +77,40 @@ export function useNewRecoveryCodes() {
       const { data } = await api.POST("/api/v1/me/mfa/recovery-codes", { body: { code } });
       return requireData(data);
     },
+  });
+}
+
+type MfaSetup = components["schemas"]["MfaSetupRead"];
+type MfaEnabled = components["schemas"]["MfaEnabledRead"];
+
+export function useSetupMfa() {
+  return useMutation({
+    mutationFn: async (currentPassword: string): Promise<MfaSetup> => {
+      const { data } = await api.POST("/api/v1/me/mfa/setup", {
+        body: { current_password: currentPassword },
+      });
+      return requireData(data);
+    },
+  });
+}
+
+export function useEnableMfa() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (code: string): Promise<MfaEnabled> => {
+      const { data } = await api.POST("/api/v1/me/mfa/enable", { body: { code } });
+      return requireData(data);
+    },
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: accountKeys.me, exact: true }),
+  });
+}
+
+export function useDisableMfa() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: { password?: string | null; code?: string | null }): Promise<void> => {
+      await api.POST("/api/v1/me/mfa/disable", { body });
+    },
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: accountKeys.me, exact: true }),
   });
 }

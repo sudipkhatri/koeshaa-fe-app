@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 
-import { chapterStatus, summariseChapters } from "./progress";
+import { chapterStatus, findChapter, summariseChapters } from "./progress";
 import type { Chapter, Subject } from "./types";
 
 const chapter = (partial: Partial<Chapter> & Pick<Chapter, "index" | "name">): Chapter => ({
@@ -68,5 +68,18 @@ describe("chapterStatus", () => {
     expect(chapterStatus(subject, 0)).toBe("done");
     expect(chapterStatus(subject, 1)).toBe("inProgress");
     expect(chapterStatus(subject, 2)).toBe("locked");
+  });
+});
+
+describe("findChapter", () => {
+  const chapters = [{ id: "c1" }, { id: "c2" }];
+
+  it("returns the chapter and its zero-based position", () => {
+    expect(findChapter(chapters, "c2")).toEqual({ chapter: { id: "c2" }, index: 1 });
+  });
+
+  it("returns null when the chapter is no longer listed", () => {
+    expect(findChapter(chapters, "gone")).toBeNull();
+    expect(findChapter([], "c1")).toBeNull();
   });
 });

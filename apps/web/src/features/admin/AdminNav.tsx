@@ -8,6 +8,7 @@ import { useMessages } from "@/lib/locale";
 
 import { AdminIcon } from "@/components/admin/AdminIcon";
 import { useAdminShell } from "@/components/admin/admin-shell";
+import { useAdminCapabilities } from "./use-admin-capabilities";
 import { useNavBadges, type BadgeTone, type NavBadge } from "./nav-counts";
 import { isChildCurrent, isItemCurrent, NAV_GROUPS, OVERVIEW, type NavItem } from "./nav-items";
 
@@ -28,6 +29,7 @@ export function CurrentAdminNav({ onClose }: { onClose: () => void }) {
 export function AdminNav({ pathname, onClose }: { pathname: string; onClose: () => void }) {
   const { translate } = useMessages();
   const { menuOpen, collapsed, toggleCollapsed } = useAdminShell();
+  const capabilities = useAdminCapabilities();
   const badges = useNavBadges(translate);
   const [peek, setPeek] = useState(false);
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
@@ -35,6 +37,17 @@ export function AdminNav({ pathname, onClose }: { pathname: string; onClose: () 
   const rail = collapsed && !menuOpen && !peek;
   const width = rail ? "w-62 md:w-18" : "w-62";
   const floating = collapsed && peek && !menuOpen;
+  const groups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => {
+      if (capabilities.isSchoolAccount) return capabilities.canOpenNavItem(item.href);
+      return (
+        !capabilities.isReady ||
+        !capabilities.platformGrantsAreKnown ||
+        capabilities.canOpenNavItem(item.href)
+      );
+    }),
+  })).filter((group) => group.items.length > 0);
   const link = (item: NavItem) => (
     <NavLink
       item={item}
@@ -91,7 +104,7 @@ export function AdminNav({ pathname, onClose }: { pathname: string; onClose: () 
         className={`flex min-h-0 flex-col overflow-y-auto ${rail ? "items-center gap-0.5" : "gap-0.5"}`}
       >
         <li>{link(OVERVIEW)}</li>
-        {NAV_GROUPS.map((group) => (
+        {groups.map((group) => (
           <Fragment key={group.label}>
             {rail ? (
               <li aria-hidden="true" className="my-2 h-px w-6.5 shrink-0 bg-admin-rule" />

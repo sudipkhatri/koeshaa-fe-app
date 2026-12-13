@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -14,6 +14,7 @@ const MATH = "01J9Z8Y7X6W5V4T3S2R1Q0P9S1";
 const NEPALI = "01J9Z8Y7X6W5V4T3S2R1Q0P9S2";
 const LIVE = "01J9Z8Y7X6W5V4T3S2R1Q0P9R7";
 const DRAFT = "01J9Z8Y7X6W5V4T3S2R1Q0P9R1";
+const USER = "01J9Z8Y7X6W5V4T3S2R1Q0P9N7";
 
 function listed(data: unknown[], total = data.length) {
   return HttpResponse.json({
@@ -206,6 +207,63 @@ describe("admin content", () => {
       ),
     );
     renderAdmin(<ContentScreen />);
-    expect(await screen.findByRole("heading", { name: "You cannot do this." })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Access denied" })).toBeTruthy();
+    expect(
+      screen.getByText(
+        "You don't have permission to view this. Ask an administrator if you need access.",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("hides Add content when platform grants lack content:manage", async () => {
+    mockContent();
+    server.use(
+      http.get(`${API}/api/v1/me`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            user: {
+              id: USER,
+              account_kind: "staff",
+              status: "active",
+              name: "Nirmala",
+              date_of_birth: null,
+              dob_source: null,
+              source: "staff",
+              locale: "en",
+              mfa_required: false,
+              must_change_password: false,
+              under_13: false,
+              identifiers: [],
+              created_at: "2026-01-02T04:15:00Z",
+              purge_after: null,
+            },
+            account_type: "staff",
+            mfa_enabled: false,
+            missing_consents: [],
+          },
+        }),
+      ),
+      http.get(`${API}/api/v1/rbac/users/${USER}`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            user_id: USER,
+            account_kind: "staff",
+            status: "active",
+            roles: [],
+            direct_permissions: [],
+            effective_platform: ["content:read", "curriculum:read"],
+            effective_by_organisation: {},
+          },
+        }),
+      ),
+    );
+    renderAdmin(<ContentScreen />);
+    expect(await screen.findByRole("heading", { name: "Content" })).toBeTruthy();
+    expect(await screen.findByRole("link", { name: /Pending edits/ })).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.queryByRole("link", { name: "Add content" })).toBeNull();
+    });
   });
 });

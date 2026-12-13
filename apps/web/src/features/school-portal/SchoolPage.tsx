@@ -6,8 +6,8 @@ import type { ReactNode } from "react";
 
 import type { AdminIconName } from "@/components/admin/AdminIcon";
 import { AppFooter } from "@/components/admin/AppFooter";
-import { PageTitle } from "@/components/admin/PageTitle";
 import { TasksPanel } from "@/components/admin/TasksPanel";
+import { PageTitle } from "@/components/admin/PageTitle";
 import { NotificationsPanel } from "@/features/account";
 import { LocaleSwitch } from "@/components/ui/LocaleSwitch";
 

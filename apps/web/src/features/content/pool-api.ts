@@ -23,11 +23,9 @@ export interface PoolChange {
   pickTo: number;
 }
 
-export const poolKeys = {
+const poolKeys = {
   versions: (grade: string, stream: string) =>
     ["admin", "pools", "versions", grade, stream] as const,
-  published: (grade: string, stream: string) =>
-    ["admin", "pools", "published", grade, stream] as const,
 };
 
 function readPage<T>(body: { data: T[]; meta?: { pagination?: Pagination } } | undefined): {
@@ -40,18 +38,13 @@ function readPage<T>(body: { data: T[]; meta?: { pagination?: Pagination } } | u
   return { items: envelope.data, total };
 }
 
-async function collectVersions(
-  grade: string,
-  stream: string,
-  published: boolean | undefined,
-): Promise<PoolVersion[]> {
+async function collectVersions(grade: string, stream: string): Promise<PoolVersion[]> {
   return collectAll(async (limit, offset) => {
     const { data } = await api.GET("/api/v1/curriculum/pool-versions", {
       params: {
         query: {
           limit,
           offset,
-          ...(published === undefined ? {} : { published }),
           ...(grade !== "all" ? { grade_level_id: grade } : {}),
           ...(stream !== "" && stream !== "all" ? { stream_id: stream } : {}),
         },
@@ -66,16 +59,7 @@ export function usePoolVersions(grade: string, stream: string) {
     queryKey: poolKeys.versions(grade, stream),
     enabled: grade !== "" && grade !== "all",
     staleTime: LIST_STALE_MS,
-    queryFn: () => collectVersions(grade, stream, undefined),
-  });
-}
-
-export function usePublishedPools(grade: string, stream: string) {
-  return useQuery({
-    queryKey: poolKeys.published(grade, stream),
-    enabled: grade !== "",
-    staleTime: LIST_STALE_MS,
-    queryFn: () => collectVersions(grade, stream, true),
+    queryFn: () => collectVersions(grade, stream),
   });
 }
 

@@ -4,6 +4,7 @@ import { enApp } from "./en-app";
 import { enAuth } from "./en-auth";
 import { enDomainErrors } from "./en-domain-errors";
 import { enDrive } from "./en-drive";
+import { enLearning } from "./en-learning";
 import { enSchool } from "./en-school";
 
 export const en = {
@@ -13,6 +14,7 @@ export const en = {
   ...enSchool,
   ...enAccount,
   ...enDrive,
+  ...enLearning,
   app: {
     name: "Keoshaa",
     tagline: "Learn, revise and play, class by class.",
@@ -242,6 +244,10 @@ export const en = {
     notFoundTitle: "Page not found",
     notFoundMessage: "This page is not here, or the link is wrong.",
     goHome: "Go to the home page",
+    forbiddenTitle: "Access denied",
+    forbiddenMessage:
+      "You don't have permission to view this. Ask an administrator if you need access.",
+    backToOverview: "Back to overview",
   },
   settings: {
     language: "Language",
@@ -255,6 +261,14 @@ export const en = {
     dataSaverBody:
       "Smaller pictures and no video unless you ask. A chapter costs a few megabytes instead of tens.",
     dataSaverNotSaved: "Data saver did not change. {reason}",
+    dashboardTitle: "Home layout",
+    dashboardDefault: "Using the default Home layout",
+    dashboardSaved: "Custom layout · {n} widgets",
+    dashboardReset: "Reset",
+    dashboardResetDone: "Home layout reset",
+    dashboardResetFailed: "Could not reset the layout. Try again.",
+    dashboardLoading: "Loading Home layout…",
+    dashboardFailed: "Could not load the Home layout.",
   },
   kit: {
     title: "Component kit",

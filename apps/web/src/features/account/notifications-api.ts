@@ -20,7 +20,7 @@ export type Mode = components["schemas"]["Mode"];
 
 const LIST_STALE_MS = 15_000;
 
-export const notificationKeys = {
+const notificationKeys = {
   all: ["me", "notifications"] as const,
   page: (unread: boolean, limit: number, cursor: string | null) =>
     ["me", "notifications", "page", unread, limit, cursor] as const,

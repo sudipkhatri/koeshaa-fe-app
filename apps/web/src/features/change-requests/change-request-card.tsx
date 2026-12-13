@@ -8,11 +8,15 @@ import { useId, useState } from "react";
 import { errorMessage, formatRetryTime } from "@/lib/errors";
 import { useMessages } from "@/lib/locale";
 
-import { useAdminUser } from "@/features/accounts";
-import { AdminIcon } from "@/components/admin/AdminIcon";
 import { AdminButton } from "@/components/admin/AdminButton";
-import { ApiNote, ApiTag } from "@/components/admin/ApiNote";
+import { AdminIcon } from "@/components/admin/AdminIcon";
 import { FieldLabel } from "@/components/admin/AdminTextInput";
+import { ApiNote, ApiTag } from "@/components/admin/ApiNote";
+import { StatusPill } from "@/components/ui/StatusPill";
+import { useGradeLevels, useStreams, useSubjectDirectory } from "@/features/curriculum";
+import { useOrganisation } from "@/features/organisations";
+import { formatDay } from "@/lib/format";
+
 import {
   isChangeType,
   isReasonCode,
@@ -21,10 +25,8 @@ import {
   requestTone,
   useDecideChangeRequest,
   type ChangeRequest,
+  type RequestScope,
 } from "./change-requests-api";
-import { useGradeLevels, useStreams, useSubjectDirectory } from "@/features/curriculum";
-import { StatusPill } from "@/components/ui/StatusPill";
-import { formatDay } from "@/lib/format";
 
 const typeLabel: Record<string, MessageKey> = {
   change_class: "admin.requestTypeClass",
@@ -46,29 +48,42 @@ const statusLabel: Record<string, MessageKey> = {
   refused: "admin.requestRefused",
 };
 
+export interface QueueCardProps {
+  request: ChangeRequest;
+  expanded: boolean;
+  onOpen: () => void;
+}
+
+export interface RequestPeople {
+  studentName: string | undefined;
+  studentHref: string | null;
+  deciderName: string | undefined;
+}
+
 export function ChangeRequestCard({
   request,
   expanded,
   onOpen,
-}: {
-  request: ChangeRequest;
-  expanded: boolean;
-  onOpen: () => void;
-}) {
+  scope,
+  people,
+  canDecide = true,
+}: QueueCardProps & { scope: RequestScope; people: RequestPeople; canDecide?: boolean }) {
   const { locale, translate } = useMessages();
-  const student = useAdminUser(request.student_id);
-  const decider = useAdminUser(request.decided_by ?? "", Boolean(request.decided_by));
   const grades = useGradeLevels();
   const streams = useStreams();
   const subjects = useSubjectDirectory();
-  const decide = useDecideChangeRequest();
+  const decide = useDecideChangeRequest(scope);
   const noteId = useId();
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [offline, setOffline] = useState(false);
 
-  const name = student.data?.name?.trim() || "—";
+  const name = people.studentName?.trim() || "—";
   const waiting = request.status === "submitted";
+  const schoolId =
+    !scope.organisationId && request.route_to === "school"
+      ? request.routed_to_organisation_id
+      : null;
   const typeKey = isChangeType(request.type) ? typeLabel[request.type] : null;
   const reasonKey = isReasonCode(request.reason_code) ? reasonLabel[request.reason_code] : null;
   const statusKey = statusLabel[request.status];
@@ -114,7 +129,7 @@ export function ChangeRequestCard({
             <h2 className="text-section font-bold">
               {waiting ? (
                 <>
-                  <StudentLink id={request.student_id} name={name} />
+                  <StudentLink href={people.studentHref} name={name} />
                   {" · "}
                   {typeKey ? translate(typeKey) : request.type}
                 </>
@@ -133,6 +148,7 @@ export function ChangeRequestCard({
                   {translate("admin.requestAsked", {
                     date: formatDay(request.created_at, locale),
                   })}
+                  {schoolId ? <SentToSchool organisationId={schoolId} /> : null}
                   {" · "}
                   <ApiTag />
                 </>
@@ -140,9 +156,10 @@ export function ChangeRequestCard({
                 <>
                   {translate("admin.requestDecidedBy", {
                     status: statusKey ? translate(statusKey) : request.status,
-                    who: decider.data?.name ?? "—",
+                    who: people.deciderName ?? "—",
                     date: request.decided_at ? formatDay(request.decided_at, locale) : "—",
                   })}
+                  {schoolId ? <SentToSchool organisationId={schoolId} /> : null}
                   {request.decision_note ? ` · “${request.decision_note}”` : null}
                 </>
               )}
@@ -167,13 +184,14 @@ export function ChangeRequestCard({
         <Avatar label={name} />
         <span className="min-w-0 grow">
           <h2 className="text-section font-bold">
-            <StudentLink id={request.student_id} name={name} />
+            <StudentLink href={people.studentHref} name={name} />
             {" · "}
             {typeKey ? translate(typeKey) : request.type}
           </h2>
           <span className="mt-0.5 block text-caption text-admin-soft">
             {gradeName ? `${gradeName} · ` : null}
             {translate("admin.requestAsked", { date: formatDay(request.created_at, locale) })}
+            {schoolId ? <SentToSchool organisationId={schoolId} /> : null}
             {" · "}
             <ApiTag />
           </span>
@@ -251,39 +269,41 @@ export function ChangeRequestCard({
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-admin-rule bg-admin-page px-5 py-4">
-        <div className="flex flex-col gap-1.5">
-          <FieldLabel htmlFor={noteId}>{translate("admin.note")}</FieldLabel>
-          <textarea
-            id={noteId}
-            rows={2}
-            value={note}
-            placeholder={translate("admin.requestNoteHint")}
-            onChange={(event) => setNote(event.target.value)}
-            className="w-full resize-y rounded-square border border-admin-border bg-admin-subtle px-3 py-2.5 text-admin-ink placeholder:text-admin-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          />
+      {canDecide ? (
+        <div className="flex flex-col gap-3 border-t border-admin-rule bg-admin-page px-5 py-4">
+          <div className="flex flex-col gap-1.5">
+            <FieldLabel htmlFor={noteId}>{translate("admin.note")}</FieldLabel>
+            <textarea
+              id={noteId}
+              rows={2}
+              value={note}
+              placeholder={translate("admin.requestNoteHint")}
+              onChange={(event) => setNote(event.target.value)}
+              className="w-full resize-y rounded-square border border-admin-border bg-admin-subtle px-3 py-2.5 text-admin-ink placeholder:text-admin-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="min-w-0 grow text-caption text-admin-soft">
+              {translate("admin.requestNoteOptional")}
+            </p>
+            <AdminButton
+              tone="dangerQuiet"
+              disabled={decide.isPending}
+              onClick={() => void decideRequest("refused")}
+            >
+              {translate(offline ? "common.noConnection" : "admin.refuse")}
+            </AdminButton>
+            <AdminButton
+              pending={decide.isPending}
+              disabled={decide.isPending}
+              onClick={() => void decideRequest("approved")}
+            >
+              {translate(offline ? "common.noConnection" : "admin.approveTheChange")}
+            </AdminButton>
+          </div>
+          {error ? <p className="text-caption text-admin-danger">{error}</p> : null}
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="min-w-0 grow text-caption text-admin-soft">
-            {translate("admin.requestNoteOptional")}
-          </p>
-          <AdminButton
-            tone="dangerQuiet"
-            disabled={decide.isPending}
-            onClick={() => void decideRequest("refused")}
-          >
-            {translate(offline ? "common.noConnection" : "admin.refuse")}
-          </AdminButton>
-          <AdminButton
-            pending={decide.isPending}
-            disabled={decide.isPending}
-            onClick={() => void decideRequest("approved")}
-          >
-            {translate(offline ? "common.noConnection" : "admin.approveTheChange")}
-          </AdminButton>
-        </div>
-        {error ? <p className="text-caption text-admin-danger">{error}</p> : null}
-      </div>
+      ) : null}
     </article>
   );
 }
@@ -298,13 +318,28 @@ function Avatar({ label, muted = false }: { label: string; muted?: boolean }) {
   );
 }
 
-function StudentLink({ id, name }: { id: string; name: string }) {
-  if (name === "—") return <span>{name}</span>;
+function SentToSchool({ organisationId }: { organisationId: string }) {
+  const { translate } = useMessages();
+  const school = useOrganisation(organisationId, true);
   return (
-    <Link
-      href={`/admin/accounts/${id}`}
-      className="text-primary underline hover:text-primary-pressed"
-    >
+    <>
+      {" · "}
+      <Link
+        href={`/admin/organisations/${organisationId}`}
+        className="text-primary underline hover:text-primary-pressed"
+      >
+        {translate("admin.requestSentTo", {
+          school: school.data?.name ?? translate("admin.requestSentToSchool"),
+        })}
+      </Link>
+    </>
+  );
+}
+
+function StudentLink({ href, name }: { href: string | null; name: string }) {
+  if (name === "—" || !href) return <span>{name}</span>;
+  return (
+    <Link href={href} className="text-primary underline hover:text-primary-pressed">
       {name}
     </Link>
   );

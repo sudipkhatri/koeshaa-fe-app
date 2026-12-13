@@ -18,7 +18,7 @@ export interface ReviewPage {
 /** Sent for review without a sign-off; only someone other than the uploader may decide. */
 const OPEN_STATUS = "in_review";
 
-export const reviewKeys = {
+const reviewKeys = {
   all: ["admin", "content", "reviews"] as const,
   open: (limit: number, offset: number) =>
     ["admin", "content", "reviews", OPEN_STATUS, limit, offset] as const,
@@ -50,6 +50,19 @@ export function useApproveReview() {
         params: { path: { review_id: reviewId } },
         body: { decision: "approved" },
       });
+    },
+    onSettled: () => refreshOpenReviews(queryClient),
+  });
+}
+
+export function useSubmitReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (reviewId: string) => {
+      const { data } = await api.POST("/api/v1/content/reviews/{review_id}/submit", {
+        params: { path: { review_id: reviewId } },
+      });
+      return data;
     },
     onSettled: () => refreshOpenReviews(queryClient),
   });

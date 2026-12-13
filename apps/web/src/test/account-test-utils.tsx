@@ -10,7 +10,7 @@ export { renderAdmin as renderAccount } from "./admin-test-utils";
 
 export const USER_ID = "01JBK7R4M2QX8T3WF6N0ZVYC9D";
 export const EMAIL_ID = "01J9Z8Y7X6W5V4T3S2R1Q0P9E1";
-export const PHONE_ID = "01J9Z8Y7X6W5V4T3S2R1Q0P9P1";
+const PHONE_ID = "01J9Z8Y7X6W5V4T3S2R1Q0P9P1";
 export const ME = `${API}/api/v1/me`;
 
 export const email: Identifier = {

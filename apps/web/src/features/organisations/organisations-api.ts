@@ -16,6 +16,7 @@ import { changedFields } from "@/lib/changed-fields";
 
 import { cursorPage, LIST_STALE_MS, PAGE_LIMIT, requireData } from "@/lib/pagination";
 import {
+  memberAddSchema,
   organisationBody,
   organisationIdSchema,
   type MemberAddValues,
@@ -201,12 +202,13 @@ export function useAddMember(organisationId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (values: MemberAddValues) => {
+      const parsed = memberAddSchema.parse(values);
       const { data } = await api.POST("/api/v1/organisations/{organisation_id}/members", {
         params: { path: { organisation_id: organisationId } },
         body: {
-          user_id: values.user_id,
-          role: values.role,
-          title: values.title === "" ? null : values.title,
+          user_id: parsed.user_id,
+          role: parsed.role,
+          title: parsed.title === "" ? null : parsed.title,
         },
       });
       const member = requireData(data);

@@ -19,7 +19,9 @@ import {
   useMySchools,
   type Member,
 } from "./school-api";
+import { SCHOOL_PERM } from "./school-capabilities";
 import { schoolPeopleColumns } from "./school-people-columns";
+import { useSchoolCapabilities } from "./use-school-capabilities";
 import { Panel, SchoolButton, SchoolTextInput } from "./school-ui";
 
 const addSchema = z.object({
@@ -33,6 +35,8 @@ const emptyMembers: Member[] = [];
 
 export function SchoolPeopleScreen({ organisationId }: { organisationId: string }) {
   const { locale, translate } = useMessages();
+  const capabilities = useSchoolCapabilities(organisationId);
+  const canManageStaff = capabilities.hasPermission(SCHOOL_PERM.manageStaff);
   const mine = useMySchools();
   const school = mine.data?.find((item) => item.organisation_id === organisationId);
   const members = useMembers(organisationId, true);
@@ -45,6 +49,7 @@ export function SchoolPeopleScreen({ organisationId }: { organisationId: string 
     locale,
     translate,
     organisationId,
+    canRemove: canManageStaff,
     onRemoved: () => undefined,
   });
 
@@ -71,9 +76,11 @@ export function SchoolPeopleScreen({ organisationId }: { organisationId: string 
         </span>
       }
       actions={
-        <SchoolButton tone="primary" size="lg" onClick={() => setAdding((open) => !open)}>
-          {translate("school.addSomeone")}
-        </SchoolButton>
+        canManageStaff ? (
+          <SchoolButton tone="primary" size="lg" onClick={() => setAdding((open) => !open)}>
+            {translate("school.addSomeone")}
+          </SchoolButton>
+        ) : undefined
       }
     >
       <div className="rounded-xl bg-primary-tint px-4 py-3.5 text-caption text-on-primary-tint">
@@ -81,7 +88,7 @@ export function SchoolPeopleScreen({ organisationId }: { organisationId: string 
       </div>
 
       <Panel>
-        {adding ? (
+        {canManageStaff && adding ? (
           <AddPerson
             organisationId={organisationId}
             onAdded={() => {

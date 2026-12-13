@@ -40,10 +40,6 @@ export const memberAddSchema = z.object({
   title: blank.max(80),
 });
 
-export const memberRemoveSchema = z.object({
-  user_id: ulid,
-});
-
 export const contractCreateSchema = z.object({
   academic_year_id: ulid,
   seats: z
@@ -60,7 +56,6 @@ export const contractCreateSchema = z.object({
 export type OrganisationFormValues = z.infer<typeof organisationFormSchema>;
 export type OrganisationStatusValues = z.infer<typeof organisationStatusSchema>;
 export type MemberAddValues = z.infer<typeof memberAddSchema>;
-export type MemberRemoveValues = z.infer<typeof memberRemoveSchema>;
 export type ContractCreateValues = z.infer<typeof contractCreateSchema>;
 
 export function contractCreateBody(values: ContractCreateValues) {

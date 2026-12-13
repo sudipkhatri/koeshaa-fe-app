@@ -12,7 +12,7 @@ import { AdminButton } from "@/components/admin/AdminButton";
 import { AdminTextInput } from "@/components/admin/AdminTextInput";
 import { ApiNote, ApiTag } from "@/components/admin/ApiNote";
 import { useAcademicYears } from "@/features/curriculum";
-import { formatPaisa } from "@/lib/format";
+import { formatDay, formatPaisa } from "@/lib/format";
 import { contractCreateSchema, type ContractCreateValues } from "./organisation-schemas";
 import {
   currentContract,
@@ -86,6 +86,16 @@ export function OrganisationContract({ organisationId }: { organisationId: strin
             <dt className="text-caption text-admin-soft">{translate("admin.pricePerSeat")}</dt>
             <dd className="font-medium">
               {contract ? formatPaisa(contract.price_per_seat_paisa, locale) : "—"}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-3">
+            <dt className="text-caption text-admin-soft">{translate("admin.contractEnds")}</dt>
+            <dd className="font-medium">
+              {summary?.ends_on
+                ? formatDay(summary.ends_on, locale)
+                : contract?.ends_on
+                  ? formatDay(contract.ends_on, locale)
+                  : "—"}
             </dd>
           </div>
           <div className="flex justify-between gap-3">

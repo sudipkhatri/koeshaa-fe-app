@@ -29,7 +29,7 @@ function readPage(
   return { items: envelope.data, total };
 }
 
-export const changeKeys = {
+const changeKeys = {
   list: (status: string, kind: string, limit: number, offset: number) =>
     ["admin", "content", "changes", status, kind, limit, offset] as const,
   one: (changeId: string) => ["admin", "content", "changes", "one", changeId] as const,
@@ -89,6 +89,22 @@ export function useDecideChange() {
       const { data } = await api.POST("/api/v1/content/changes/{change_id}/decision", {
         params: { path: { change_id: changeId } },
         body: { decision, notes: notes ?? null },
+      });
+      return requireData(data);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["admin", "content", "changes"] });
+      void queryClient.invalidateQueries({ queryKey: contentKeys.waiting });
+    },
+  });
+}
+
+export function useSubmitChange() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (changeId: string) => {
+      const { data } = await api.POST("/api/v1/content/changes/{change_id}/submit", {
+        params: { path: { change_id: changeId } },
       });
       return requireData(data);
     },

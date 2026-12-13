@@ -5,12 +5,13 @@ import { usePathname } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { AdminSkeleton } from "@/components/ui/Skeleton";
-import { StateView } from "@/components/ui/StateView";
+import { PageState } from "@/components/ui/PageState";
 import { RedirectToLogin, SessionProvider, SignInScreen, useSession } from "@/features/session";
 import { LocaleProvider, useMessages } from "@/lib/locale";
 import { QueryProvider } from "@/lib/query";
 
 import { AdminAccount } from "./AdminAccount";
+import { AdminCapabilityGate } from "./AdminCapabilityGate";
 import { AdminNav, CurrentAdminNav } from "./AdminNav";
 import { navGroupFor } from "./nav-items";
 import { AdminShellContext } from "@/components/admin/admin-shell";
@@ -120,7 +121,7 @@ function AdminFrame({ children }: { children: ReactNode }) {
         </Suspense>
         <div className={`flex h-dvh min-w-0 flex-col ${collapsed ? "md:pl-24" : "md:pl-68"}`}>
           <ViewSessionBanner />
-          {children}
+          <AdminCapabilityGate>{children}</AdminCapabilityGate>
         </div>
       </div>
     </AdminShellContext.Provider>
@@ -142,13 +143,12 @@ function SessionHold({
   if (status === "offline") return <SignInScreen onSignedIn={onSignedIn} />;
   if (status === "restoring") return <AdminSkeleton label={translate("ui.loading")} />;
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-8">
-      <StateView
-        title={translate("state.errorTitle")}
-        message={translate("state.errorMessage")}
-        retryLabel={translate("ui.retry")}
-        onRetry={onRetry}
-      />
-    </main>
+    <PageState
+      role="alert"
+      title={translate("state.errorTitle")}
+      message={translate("state.errorMessage")}
+      retryLabel={translate("ui.retry")}
+      onRetry={onRetry}
+    />
   );
 }

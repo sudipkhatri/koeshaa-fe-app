@@ -86,6 +86,7 @@ export function useSignIn() {
       }
       if (body?.challenge) {
         const step = toAuthStep(body.challenge.step);
+        // Authenticator secret and recovery codes moved to POST /me/mfa/setup and /enable.
         session.setFlow({
           identifier,
           challenge: body.challenge.challenge,

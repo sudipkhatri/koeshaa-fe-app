@@ -12,12 +12,15 @@ import { ApiTag } from "@/components/admin/ApiNote";
 import { Panel } from "@/components/admin/Panel";
 import { AdminIcon } from "@/components/admin/AdminIcon";
 import { AdminPage } from "@/components/admin/AdminPage";
+import { AdminButtonLink } from "@/components/admin/AdminButton";
 import { flattenPages } from "@/lib/pagination";
 import { useDeliveries } from "@/features/webhooks";
 import { useSchoolLeads, homeLeadsColumns, type HomeLeadRow } from "@/features/school-leads";
 import { CountCard } from "./OverviewCards";
 import { DashboardGrid, useDashboardLayout, WidgetsMenu } from "@/components/admin/widgets";
 import { OVERVIEW_WIDGETS, type OverviewWidget } from "./overview-widgets";
+import { ADMIN_PERM } from "./admin-capabilities";
+import { useAdminCapabilities } from "./use-admin-capabilities";
 import { useOrganisations } from "@/features/organisations";
 import { QueryGate } from "@/components/admin/QueryGate";
 
@@ -29,9 +32,30 @@ const emptyLeads: HomeLeadRow[] = [];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+function overviewAllows(
+  capabilities: ReturnType<typeof useAdminCapabilities>,
+  permission: (typeof ADMIN_PERM)[keyof typeof ADMIN_PERM],
+): boolean {
+  if (capabilities.isSchoolAccount && !capabilities.isReady) return false;
+  if (!capabilities.isReady || !capabilities.platformGrantsAreKnown) return true;
+  return capabilities.hasPermission(permission);
+}
+
 export function AdminHomeScreen() {
   const { translate } = useMessages();
   const dashboard = useDashboardLayout("admin_overview", OVERVIEW_WIDGETS);
+  const capabilities = useAdminCapabilities();
+  const showSchools = overviewAllows(capabilities, ADMIN_PERM.organisationsRead);
+  const showLeads = overviewAllows(capabilities, ADMIN_PERM.schoolLeads);
+  const showDeliveries = overviewAllows(capabilities, ADMIN_PERM.notificationsManage);
+  const showCreateSchool = overviewAllows(capabilities, ADMIN_PERM.organisationsManage);
+  const showSchoolPortal =
+    capabilities.isReady &&
+    capabilities.isSchoolAccount &&
+    !showSchools &&
+    !showLeads &&
+    !showDeliveries &&
+    !showCreateSchool;
   const leads = useSchoolLeads(null);
   const organisations = useOrganisations(null, "");
   const failedDeliveries = useDeliveries("failed", null);
@@ -47,6 +71,15 @@ export function AdminHomeScreen() {
     rows.filter((row) => row.status === status).length;
   const more = (value: number, hasMore: boolean) =>
     hasMore ? translate("admin.countMore", { count: value }) : String(value);
+
+  const allowed: Record<OverviewWidget, boolean> = {
+    organisations: showSchools,
+    seats: true,
+    open_leads: showLeads,
+    failed_deliveries: showDeliveries,
+    leads_to_call: showLeads,
+    needs_a_look: true,
+  };
 
   const widgets: Record<OverviewWidget, ReactNode> = {
     organisations: (
@@ -114,7 +147,7 @@ export function AdminHomeScreen() {
     needs_a_look: (
       <Panel className="flex h-full flex-col gap-1 overflow-hidden py-2">
         <h2 className="px-6 py-3.5 text-section font-bold">{translate("admin.needsALook")}</h2>
-        {failedToday.length > 0 ? (
+        {showDeliveries && failedToday.length > 0 ? (
           <Alert
             href="/admin/deliveries"
             tone="danger"
@@ -122,12 +155,16 @@ export function AdminHomeScreen() {
             detail={failedDetail(failedToday, translate)}
           />
         ) : null}
-        <Alert
-          href="/admin/organisations"
-          tone="reward"
-          title={translate("admin.seatLimitTitle")}
-        />
-        <Alert href="/admin/organisations" tone="sky" title={translate("admin.contractsTitle")} />
+        {showSchools ? (
+          <Alert
+            href="/admin/organisations"
+            tone="reward"
+            title={translate("admin.seatLimitTitle")}
+          />
+        ) : null}
+        {showSchools ? (
+          <Alert href="/admin/organisations" tone="sky" title={translate("admin.contractsTitle")} />
+        ) : null}
       </Panel>
     ),
   };
@@ -138,21 +175,33 @@ export function AdminHomeScreen() {
       description={translate("admin.pageInfo.overview")}
       title={translate("admin.overview")}
       actions={
-        <WidgetsMenu
-          widgets={OVERVIEW_WIDGETS}
-          hidden={dashboard.hidden}
-          onToggle={dashboard.toggle}
-          onReset={dashboard.customised ? () => dashboard.reset() : undefined}
-        />
+        <>
+          <WidgetsMenu
+            widgets={OVERVIEW_WIDGETS.filter((widget) => allowed[widget.id])}
+            hidden={dashboard.hidden}
+            onToggle={dashboard.toggle}
+            onReset={dashboard.customised ? () => dashboard.reset() : undefined}
+          />
+          {showCreateSchool ? (
+            <AdminButtonLink href="/admin/organisations">
+              {translate("admin.createSchool")}
+            </AdminButtonLink>
+          ) : null}
+        </>
       }
     >
-      {dashboard.ready ? (
+      {showSchoolPortal ? (
+        <Panel className="flex flex-col items-start gap-3 p-4.5">
+          <p className="text-body">{translate("admin.schoolPortalNote")}</p>
+          <AdminButtonLink href="/school">{translate("admin.openSchoolPortal")}</AdminButtonLink>
+        </Panel>
+      ) : dashboard.ready ? (
         <DashboardGrid
           label={translate("admin.dashboardWidgets")}
           onMove={dashboard.move}
           onHide={(id) => dashboard.toggle(id as OverviewWidget, false)}
           items={dashboard.layout
-            .filter((item) => !item.hidden)
+            .filter((item) => !item.hidden && allowed[item.id])
             .map((item) => ({
               ...item,
               name: translate(

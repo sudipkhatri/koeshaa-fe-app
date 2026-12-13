@@ -3,7 +3,7 @@ import { detectIdentifier } from "@keoshaa/core";
 import type { MessageKey } from "@keoshaa/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { View } from "react-native";
 
 import { Banner, Button, Header, Screen, Text, TextField } from "@/components/ui";
@@ -35,7 +35,7 @@ export function AddIdentifierScreen() {
     resolver: zodResolver(addIdentifierSchema),
     defaultValues: { identifier: "", code: "", currentPassword: "" },
   });
-  const identifier = form.watch("identifier");
+  const identifier = useWatch({ control: form.control, name: "identifier" });
   const kind = detectIdentifier(identifier);
 
   const send = () => {
