@@ -30,3 +30,26 @@ export const mintBackupSchema = z.object({
 });
 
 export type MintBackupValues = z.infer<typeof mintBackupSchema>;
+
+export const mfaSetupPasswordSchema = z.object({ currentPassword });
+export type MfaSetupPasswordValues = z.infer<typeof mfaSetupPasswordSchema>;
+
+export const mfaDisableSchema = z
+  .object({
+    method: z.enum(["password", "code"]),
+    secret: z.string(),
+  })
+  .superRefine((values, context) => {
+    const valid =
+      values.method === "code"
+        ? /^\d{6}$/.test(values.secret.trim()) || values.secret.trim().length >= 8
+        : values.secret.trim().length > 0;
+    if (!valid) {
+      context.addIssue({
+        code: "custom",
+        path: ["secret"],
+        message: values.method === "code" ? "code.invalid" : "identifier.required",
+      });
+    }
+  });
+export type MfaDisableValues = z.infer<typeof mfaDisableSchema>;

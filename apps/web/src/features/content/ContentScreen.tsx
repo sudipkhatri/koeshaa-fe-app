@@ -24,6 +24,7 @@ import { AdminPage } from "@/components/admin/AdminPage";
 import { contentColumns, type CourseRow } from "./content-columns";
 import { useCourses, useWaitingEdits } from "./content-api";
 import { useContentTableStore } from "./content-table-store";
+import { ContentToolsPanel } from "./ContentToolsPanel";
 import { OpenReviewsPanel } from "./OpenReviewsPanel";
 import { useAcademicYears, useGradeLevels, useSubjectDirectory } from "@/features/curriculum";
 import { QueryGate } from "@/components/admin/QueryGate";
@@ -83,6 +84,7 @@ export function ContentScreen({ adding = false }: { adding?: boolean }) {
           <p>{translate("admin.contentPagesBody")}</p>
           <ApiNote what={translate("admin.contentNamesNote")} />
         </section>
+        <ContentToolsPanel />
       </QueryGate>
       {adding ? <AddQuestionRoute /> : null}
     </AdminPage>

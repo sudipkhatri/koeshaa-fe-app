@@ -214,7 +214,7 @@ describe("Account identifiers", () => {
 });
 
 describe("Security hub", () => {
-  it("opens password and devices from Me and notes missing student backup codes", async () => {
+  it("opens password and devices from Me and offers MFA setup when off", async () => {
     server.use(
       http.get(`${API}/api/v1/me`, () => HttpResponse.json(mePayload({ mfa: false }))),
       http.get(`${API}/api/v1/me/devices`, () =>
@@ -226,7 +226,7 @@ describe("Security hub", () => {
     expect(routerMock.push).toHaveBeenCalledWith("/me/security");
 
     await renderSignedIn(<SecurityScreen />);
-    expect(await screen.findByText(/API to be added for student SMS backup/)).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Turn authenticator on" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Make new codes" })).toBeNull();
   });
 

@@ -99,6 +99,22 @@ export function useDecideChange() {
   });
 }
 
+export function useSubmitChange() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (changeId: string) => {
+      const { data } = await api.POST("/api/v1/content/changes/{change_id}/submit", {
+        params: { path: { change_id: changeId } },
+      });
+      return requireData(data);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["admin", "content", "changes"] });
+      void queryClient.invalidateQueries({ queryKey: contentKeys.waiting });
+    },
+  });
+}
+
 export function changeTone(status: string): "reward" | "success" | "danger" | "quiet" {
   const value = status.toLowerCase();
   if (value === "in_review") return "reward";

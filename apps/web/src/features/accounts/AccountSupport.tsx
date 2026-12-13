@@ -16,6 +16,7 @@ import {
   useCloseUser,
   useEndSessions,
   usePauseUser,
+  useRebuildProgress,
   useReopenUser,
   useResetAuthenticator,
   useResumeUser,
@@ -54,7 +55,9 @@ export function AccountSupport({ user }: { user: User }) {
   const close = useCloseUser(user.id);
   const reopen = useReopenUser(user.id);
   const reset = useResetAuthenticator(user.id);
+  const rebuild = useRebuildProgress(user.id);
   const [failure, setFailure] = useState<string | null>(null);
+  const [rebuildDone, setRebuildDone] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const { session, ended } = useViewSessionSnap();
   const viewingThis = session?.userId === user.id;
@@ -108,6 +111,25 @@ export function AccountSupport({ user }: { user: User }) {
         {sessions.isSuccess ? (
           <p role="status" className="text-caption text-admin-soft">
             {translate("admin.signedOutDevices")}
+          </p>
+        ) : null}
+        <AdminButton
+          tone="quiet"
+          size="lg"
+          className="w-full"
+          pending={rebuild.isPending}
+          onClick={() =>
+            void run(async () => {
+              await rebuild.mutateAsync();
+              setRebuildDone(true);
+            })
+          }
+        >
+          {translate("admin.rebuildProgress")}
+        </AdminButton>
+        {rebuildDone ? (
+          <p role="status" className="text-caption text-admin-soft">
+            {translate("admin.rebuildProgressQueued")}
           </p>
         ) : null}
         {viewingThis ? <ApiNote what={translate("admin.viewSurfaceMissing")} /> : null}

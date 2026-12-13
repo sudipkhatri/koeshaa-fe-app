@@ -10,6 +10,7 @@ import { useTheme } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 
 import { useProfile } from "./api";
+import { HomeDashboardLayout } from "./HomeDashboardLayout";
 import { NotificationPrefs } from "./NotificationPrefs";
 import { useSaveDataSaver, useSaveLocale } from "./settings-api";
 
@@ -81,6 +82,8 @@ export function SettingsScreen() {
             })}
           </Banner>
         ) : null}
+
+        {profile.data?.role === "student" ? <HomeDashboardLayout /> : null}
 
         <View className="mt-4">
           <NotificationPrefs />

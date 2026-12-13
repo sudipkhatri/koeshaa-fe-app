@@ -257,6 +257,14 @@ export const en = {
     dataSaverBody:
       "Smaller pictures and no video unless you ask. A chapter costs a few megabytes instead of tens.",
     dataSaverNotSaved: "Data saver did not change. {reason}",
+    dashboardTitle: "Home layout",
+    dashboardDefault: "Using the default Home layout",
+    dashboardSaved: "Custom layout · {n} widgets",
+    dashboardReset: "Reset",
+    dashboardResetDone: "Home layout reset",
+    dashboardResetFailed: "Could not reset the layout. Try again.",
+    dashboardLoading: "Loading Home layout…",
+    dashboardFailed: "Could not load the Home layout.",
   },
   kit: {
     title: "Component kit",

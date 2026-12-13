@@ -588,6 +588,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/mfa/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start setting up my authenticator app (password required) */
+        post: operations["setup_api_v1_me_mfa_setup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/mfa/enable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Turn my authenticator on with its first code; recovery codes shown once */
+        post: operations["enable_api_v1_me_mfa_enable_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/mfa/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Turn my authenticator off (password, authenticator code or recovery code) */
+        post: operations["disable_api_v1_me_mfa_disable_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/overview": {
         parameters: {
             query?: never;
@@ -617,6 +668,25 @@ export interface paths {
         put: operations["change_study_preferences_api_v1_me_study_preferences_put"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/dashboard-layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My saved layout of a dashboard (data is null when none is saved) */
+        get: operations["get_dashboard_layout_api_v1_me_dashboard_layout_get"];
+        /** Save my layout of a dashboard (replaces the saved one) */
+        put: operations["save_dashboard_layout_api_v1_me_dashboard_layout_put"];
+        post?: never;
+        /** Reset my layout of a dashboard to the default (idempotent) */
+        delete: operations["reset_dashboard_layout_api_v1_me_dashboard_layout_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -964,6 +1034,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/week": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My week (Sunday to Saturday, Nepal time) and streak */
+        get: operations["my_week_api_v1_me_week_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/daily-sets/today": {
         parameters: {
             query?: never;
@@ -1013,6 +1100,40 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/daily-sets/{set_id}/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** First-answer percent for the cards I answered (only cards with 20+ first answers) */
+        get: operations["reveal_api_v1_me_daily_sets__set_id__reveal_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/daily-sets/{set_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Store tomorrow's idea on my set (today's or yesterday's; idempotent) */
+        patch: operations["set_tomorrow_api_v1_me_daily_sets__set_id__patch"];
         trace?: never;
     };
     "/api/v1/me/practice/candidates": {
@@ -1143,6 +1264,23 @@ export interface paths {
         };
         /** Short-lived signed links to a topic video and its captions */
         get: operations["video_source_api_v1_me_videos__video_id__source_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/topics/{topic_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a topic: steps, concepts with blocks, ideas and questions (no answer keys) */
+        get: operations["read_topic_api_v1_me_topics__topic_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1332,6 +1470,40 @@ export interface paths {
         put?: never;
         /** Record page views (batch) */
         post: operations["record_page_views_api_v1_audit_page_views_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drive/nodes/{node_id}/zip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prepare a zip of a folder (poll the export until it is ready) */
+        post: operations["request_zip_api_v1_drive_nodes__node_id__zip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drive/zip-exports/{export_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Zip export status (a fresh download URL once ready) */
+        get: operations["get_zip_export_api_v1_drive_zip_exports__export_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2027,6 +2199,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/academic-years/{year_id}/rest-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Festival rest days of a year, plus the final-exam days of one class when given */
+        get: operations["rest_days_api_v1_catalog_academic_years__year_id__rest_days_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/grade-levels/{grade}/demo": {
         parameters: {
             query?: never;
@@ -2334,6 +2523,74 @@ export interface paths {
         /** Restore Stream */
         post: operations["restore_stream_api_v1_curriculum_streams__stream_id__restore_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/rest-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add festival rest days (no class means every class) */
+        post: operations["create_rest_day_api_v1_curriculum_rest_days_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/final-exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add the final exam days of a class; they are rest days for that class */
+        post: operations["create_final_exam_api_v1_curriculum_final_exams_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/rest-days/{rest_day_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a festival rest day range */
+        delete: operations["delete_rest_day_api_v1_curriculum_rest_days__rest_day_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/final-exams/{exam_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a final exam range */
+        delete: operations["delete_final_exam_api_v1_curriculum_final_exams__exam_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2701,6 +2958,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organisations/{organisation_id}/students/attach/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Find an existing account by name, date of birth and phone (masked card only) */
+        post: operations["lookup_account_api_v1_organisations__organisation_id__students_attach_lookup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisation_id}/students/attach/codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the attach code to the account holder's own contact (never to the admin) */
+        post: operations["send_attach_code_api_v1_organisations__organisation_id__students_attach_codes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organisations/{organisation_id}/students/attach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Attach the account to the school with the code its holder shared */
+        post: operations["attach_account_api_v1_organisations__organisation_id__students_attach_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organisations/{organisation_id}/students": {
         parameters: {
             query?: never;
@@ -2850,6 +3158,23 @@ export interface paths {
         get: operations["download_passwords_api_v1_organisations__organisation_id__student_imports__import_id__passwords_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{user_id}/rebuild-progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Queue a rebuild of one user's learning progress */
+        post: operations["rebuild_progress_api_v1_admin_users__user_id__rebuild_progress_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3456,6 +3781,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/content/concepts/{concept_id}/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a lesson block to a concept (LEARN-3.1, LEARN-3.4) */
+        post: operations["create_block_api_v1_content_concepts__concept_id__blocks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/concepts/{concept_id}/blocks/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the order of a concept's blocks; published blocks wait for approval */
+        put: operations["order_blocks_api_v1_content_concepts__concept_id__blocks_order_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/blocks/{block_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a block; a published one becomes a pending change */
+        delete: operations["delete_block_api_v1_content_blocks__block_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/topics/{topic_id}/steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace a topic's step list (LEARN-5.4) */
+        put: operations["replace_steps_api_v1_content_topics__topic_id__steps_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import a chapter file; a worker writes it as drafts (KSH-708 slice C) */
+        post: operations["create_import_api_v1_content_imports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/imports/{import_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Status and report of a chapter import */
+        get: operations["get_import_api_v1_content_imports__import_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/content/demo-sets/{grade_level_id}": {
         parameters: {
             query?: never;
@@ -3466,6 +3893,23 @@ export interface paths {
         get?: never;
         /** Replace the demo question set of a class (15 to 30 questions) */
         put: operations["replace_demo_set_api_v1_content_demo_sets__grade_level_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/ideas/{idea_id}/exam-years": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exam years the idea appeared in, ascending (404 outside my enrollment) */
+        get: operations["exam_years_api_v1_me_ideas__idea_id__exam_years_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -3836,6 +4280,39 @@ export interface components {
             data: components["schemas"]["AssignmentRead"];
             meta?: components["schemas"]["ResponseMeta"];
         };
+        /** ApiResponse[AttachCandidate] */
+        ApiResponse_AttachCandidate_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["AttachCandidate"];
+            meta?: components["schemas"]["ResponseMeta"];
+        };
+        /** ApiResponse[AttachCodeAccepted] */
+        ApiResponse_AttachCodeAccepted_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["AttachCodeAccepted"];
+            meta?: components["schemas"]["ResponseMeta"];
+        };
+        /** ApiResponse[Attached] */
+        ApiResponse_Attached_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["Attached"];
+            meta?: components["schemas"]["ResponseMeta"];
+        };
         /** ApiResponse[AttemptRead] */
         ApiResponse_AttemptRead_: {
             /**
@@ -4045,6 +4522,17 @@ export interface components {
             data: components["schemas"]["DailySetRead"];
             meta?: components["schemas"]["ResponseMeta"];
         };
+        /** ApiResponse[DashboardLayoutRead] */
+        ApiResponse_DashboardLayoutRead_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["DashboardLayoutRead"];
+            meta?: components["schemas"]["ResponseMeta"];
+        };
         /** ApiResponse[DemoSetAdminRead] */
         ApiResponse_DemoSetAdminRead_: {
             /**
@@ -4166,6 +4654,17 @@ export interface components {
             data: components["schemas"]["ExamRead"];
             meta?: components["schemas"]["ResponseMeta"];
         };
+        /** ApiResponse[ExamYearsRead] */
+        ApiResponse_ExamYearsRead_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["ExamYearsRead"];
+            meta?: components["schemas"]["ResponseMeta"];
+        };
         /** ApiResponse[ExerciseImportRead] */
         ApiResponse_ExerciseImportRead_: {
             /**
@@ -4197,6 +4696,17 @@ export interface components {
              */
             success: true;
             data: components["schemas"]["FeedbackRead"];
+            meta?: components["schemas"]["ResponseMeta"];
+        };
+        /** ApiResponse[FinalExamRead] */
+        ApiResponse_FinalExamRead_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["FinalExamRead"];
             meta?: components["schemas"]["ResponseMeta"];
         };
         /** ApiResponse[FirstMinuteRead] */
@@ -4320,6 +4830,17 @@ export interface components {
             data: components["schemas"]["ImportRead"];
             meta?: components["schemas"]["ResponseMeta"];
         };
+        /** ApiResponse[ImportRunRead] */
+        ApiResponse_ImportRunRead_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["ImportRunRead"];
+            meta?: components["schemas"]["ResponseMeta"];
+        };
         /** ApiResponse[MeRead] */
         ApiResponse_MeRead_: {
             /**
@@ -4351,6 +4872,28 @@ export interface components {
              */
             success: true;
             data: components["schemas"]["MemberRead"];
+            meta?: components["schemas"]["ResponseMeta"];
+        };
+        /** ApiResponse[MfaEnabledRead] */
+        ApiResponse_MfaEnabledRead_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["MfaEnabledRead"];
+            meta?: components["schemas"]["ResponseMeta"];
+        };
+        /** ApiResponse[MfaSetupRead] */
+        ApiResponse_MfaSetupRead_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["MfaSetupRead"];
             meta?: components["schemas"]["ResponseMeta"];
         };
         /** ApiResponse[NodeRead] */
@@ -4474,6 +5017,17 @@ export interface components {
             data: components["schemas"]["ReadAllResult"];
             meta?: components["schemas"]["ResponseMeta"];
         };
+        /** ApiResponse[RebuildQueued] */
+        ApiResponse_RebuildQueued_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["RebuildQueued"];
+            meta?: components["schemas"]["ResponseMeta"];
+        };
         /** ApiResponse[RecoveryRequestRead] */
         ApiResponse_RecoveryRequestRead_: {
             /**
@@ -4494,6 +5048,28 @@ export interface components {
              */
             success: true;
             data: components["schemas"]["ReleaseRead"];
+            meta?: components["schemas"]["ResponseMeta"];
+        };
+        /** ApiResponse[RestDayRead] */
+        ApiResponse_RestDayRead_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["RestDayRead"];
+            meta?: components["schemas"]["ResponseMeta"];
+        };
+        /** ApiResponse[RevealRead] */
+        ApiResponse_RevealRead_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["RevealRead"];
             meta?: components["schemas"]["ResponseMeta"];
         };
         /** ApiResponse[ReviewRead] */
@@ -4727,6 +5303,28 @@ export interface components {
             data: components["schemas"]["TokensRead"];
             meta?: components["schemas"]["ResponseMeta"];
         };
+        /** ApiResponse[TopicReadRead] */
+        ApiResponse_TopicReadRead_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["TopicReadRead"];
+            meta?: components["schemas"]["ResponseMeta"];
+        };
+        /** ApiResponse[Union[DashboardLayoutRead, NoneType]] */
+        ApiResponse_Union_DashboardLayoutRead__NoneType__: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["DashboardLayoutRead"] | null;
+            meta?: components["schemas"]["ResponseMeta"];
+        };
         /** ApiResponse[UnreadCount] */
         ApiResponse_UnreadCount_: {
             /**
@@ -4804,6 +5402,28 @@ export interface components {
             data: components["schemas"]["WebhookRead"];
             meta?: components["schemas"]["ResponseMeta"];
         };
+        /** ApiResponse[WeekRead] */
+        ApiResponse_WeekRead_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["WeekRead"];
+            meta?: components["schemas"]["ResponseMeta"];
+        };
+        /** ApiResponse[ZipExportRead] */
+        ApiResponse_ZipExportRead_: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            data: components["schemas"]["ZipExportRead"];
+            meta?: components["schemas"]["ResponseMeta"];
+        };
         /** ApiResponse[dict[str, bool]] */
         ApiResponse_dict_str__bool__: {
             /**
@@ -4840,6 +5460,18 @@ export interface components {
             success: true;
             /** Data */
             data: components["schemas"]["AvailabilityRead"][];
+            meta?: components["schemas"]["ResponseMeta"];
+        };
+        /** ApiResponse[list[CatalogRestDayRead]] */
+        ApiResponse_list_CatalogRestDayRead__: {
+            /**
+             * Success
+             * @default true
+             * @constant
+             */
+            success: true;
+            /** Data */
+            data: components["schemas"]["CatalogRestDayRead"][];
             meta?: components["schemas"]["ResponseMeta"];
         };
         /** ApiResponse[list[ChangeRead]] */
@@ -5257,6 +5889,72 @@ export interface components {
              */
             created_at: string;
         };
+        /** AttachCandidate */
+        AttachCandidate: {
+            /** Candidate Id */
+            candidate_id: string;
+            /** Masked Name */
+            masked_name: string;
+            /** Masked Contact */
+            masked_contact: string;
+            /** Grade Level */
+            grade_level: string;
+        };
+        /** AttachCodeAccepted */
+        AttachCodeAccepted: {
+            /**
+             * Message
+             * @default If the account can be attached, its owner has been sent a code
+             */
+            message: string;
+        };
+        /**
+         * AttachCodeRequest
+         * @description Exactly one of the two: the candidate from a lookup, or the account's own sign-in id.
+         */
+        AttachCodeRequest: {
+            /** Candidate Id */
+            candidate_id?: string | null;
+            /** Identifier */
+            identifier?: string | null;
+        };
+        /**
+         * AttachLookup
+         * @description Name, date of birth and phone must all match one account.
+         */
+        AttachLookup: {
+            /** Name */
+            name: string;
+            /**
+             * Date Of Birth
+             * Format: date
+             */
+            date_of_birth: string;
+            /** Phone */
+            phone: string;
+        };
+        /** AttachRequest */
+        AttachRequest: {
+            /** Candidate Id */
+            candidate_id: string;
+            /** Code */
+            code: string;
+            /** Section */
+            section?: string | null;
+        };
+        /** Attached */
+        Attached: {
+            /**
+             * User Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            user_id: string;
+            /**
+             * Enrollment Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            enrollment_id: string;
+        };
         /** AttemptFinishIn */
         AttemptFinishIn: {
             /**
@@ -5358,6 +6056,62 @@ export interface components {
          * @enum {string}
          */
         AvailabilityStatus: "available" | "partial" | "coming_soon";
+        /**
+         * BlockCreate
+         * @description The body is checked against its kind (see the body table in the content API docs).
+         */
+        BlockCreate: {
+            /** Signed Off By */
+            signed_off_by?: string | null;
+            /** Sign Off Reference */
+            sign_off_reference?: string | null;
+            kind: components["schemas"]["BlockKind"];
+            /**
+             * Body
+             * @description Shape depends on `kind`
+             */
+            body: {
+                [key: string]: unknown;
+            };
+            /**
+             * Position
+             * @description Insert here and shift later blocks down; omitted appends
+             */
+            position?: number | null;
+        };
+        /**
+         * BlockKind
+         * @enum {string}
+         */
+        BlockKind: "hook" | "paragraph" | "formula" | "picture" | "table" | "trap" | "exam_tip" | "everyday" | "try_it";
+        /** BlockOrder */
+        BlockOrder: {
+            /**
+             * Block Ids
+             * @description Every block of the concept exactly once, in the new order
+             */
+            block_ids: string[];
+        };
+        /**
+         * BlockRead
+         * @description `body` depends on `kind`. A picture's body is `{url, expires_at, alt, caption?}` (`url` is
+         *     null when the file cannot be served now); the drive file id is never returned.
+         */
+        BlockRead: {
+            /**
+             * Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            id: string;
+            /** Position */
+            position: number;
+            /** Kind */
+            kind: string;
+            /** Body */
+            body: {
+                [key: string]: unknown;
+            };
+        };
         /** CandidateIdea */
         CandidateIdea: {
             /**
@@ -5471,6 +6225,28 @@ export interface components {
             /** Optional */
             optional: components["schemas"]["PoolSubjectRead"][];
         };
+        /** CatalogRestDayRead */
+        CatalogRestDayRead: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "festival" | "final_exam";
+            /** Name */
+            name: string | null;
+            /** Grade Level Id */
+            grade_level_id: string | null;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+        };
         /** CatalogYearRead */
         CatalogYearRead: {
             /**
@@ -5503,13 +6279,6 @@ export interface components {
              * Format: date-time
              */
             expires_at: string;
-            /**
-             * Authenticator Uri
-             * @description For the authenticator app (first-time setup only)
-             */
-            authenticator_uri?: string | null;
-            /** Authenticator Secret */
-            authenticator_secret?: string | null;
         };
         /**
          * ChallengeStep
@@ -5991,6 +6760,12 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Ends On
+             * Format: date
+             * @description Last day of the contract's academic year.
+             */
+            ends_on: string;
         };
         /**
          * CorrectionIn
@@ -6131,6 +6906,8 @@ export interface components {
             finished_at: string | null;
             /** Cards */
             cards: components["schemas"]["CardRead"][];
+            /** Tomorrow Idea Id */
+            tomorrow_idea_id?: string | null;
             /** Extras */
             readonly extras: number;
             /**
@@ -6147,6 +6924,27 @@ export interface components {
             answered: number;
             /** Done */
             done: boolean;
+        };
+        /** DashboardLayoutIn */
+        DashboardLayoutIn: {
+            /** Version */
+            version: number;
+            /** Widgets */
+            widgets: components["schemas"]["WidgetPlacement"][];
+        };
+        /** DashboardLayoutRead */
+        DashboardLayoutRead: {
+            /** Dashboard */
+            dashboard: string;
+            /** Version */
+            version: number;
+            /** Widgets */
+            widgets: components["schemas"]["WidgetPlacement"][];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** DecisionIn */
         DecisionIn: {
@@ -6625,6 +7423,11 @@ export interface components {
             /** Most Asked */
             most_asked: components["schemas"]["MostAskedIdea"][];
         };
+        /** ExamYearsRead */
+        ExamYearsRead: {
+            /** Years */
+            years: number[];
+        };
         /** ExerciseImport */
         ExerciseImport: {
             /** Items */
@@ -6751,6 +7554,57 @@ export interface components {
             chapters_done: number;
             /** Active Days Per Week */
             active_days_per_week: number;
+        };
+        /** FinalExamCreate */
+        FinalExamCreate: {
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /**
+             * Academic Year Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            academic_year_id: string;
+            /**
+             * Grade Level Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            grade_level_id: string;
+        };
+        /** FinalExamRead */
+        FinalExamRead: {
+            /**
+             * Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            id: string;
+            /**
+             * Academic Year Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            academic_year_id: string;
+            /**
+             * Grade Level Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            grade_level_id: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
         };
         /** FirstMinuteItem */
         FirstMinuteItem: {
@@ -7100,14 +7954,6 @@ export interface components {
             id: string;
             status: components["schemas"]["ImportStatus"];
         };
-        /** ImportCreate */
-        ImportCreate: {
-            /**
-             * File Id
-             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
-             */
-            file_id: string;
-        };
         /** ImportDetail */
         ImportDetail: {
             /**
@@ -7116,7 +7962,7 @@ export interface components {
              */
             id: string;
             status: components["schemas"]["ImportStatus"];
-            report: components["schemas"]["ImportReport"];
+            report: components["schemas"]["app__domains__school_student_imports__schemas__ImportReport"];
             /**
              * Created At
              * Format: date-time
@@ -7127,6 +7973,17 @@ export interface components {
             /** Rows */
             rows: components["schemas"]["RowRead"][];
         };
+        /** ImportErrorRead */
+        ImportErrorRead: {
+            /** Path */
+            path: string;
+            /** Key */
+            key?: string | null;
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+        };
         /** ImportRead */
         ImportRead: {
             /**
@@ -7135,7 +7992,7 @@ export interface components {
              */
             id: string;
             status: components["schemas"]["ImportStatus"];
-            report: components["schemas"]["ImportReport"];
+            report: components["schemas"]["app__domains__school_student_imports__schemas__ImportReport"];
             /**
              * Created At
              * Format: date-time
@@ -7144,22 +8001,39 @@ export interface components {
             /** Confirmed At */
             confirmed_at: string | null;
         };
-        /** ImportReport */
-        ImportReport: {
-            /** Total */
-            total: number;
-            /** Counts */
-            counts: {
-                [key: string]: number;
-            };
-            /** Free Seats */
-            free_seats: number;
+        /** ImportRunRead */
+        ImportRunRead: {
             /**
-             * Finished
-             * @default false
+             * Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
              */
-            finished: boolean;
+            id: string;
+            /**
+             * Subject Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            subject_id: string;
+            /** Chapter Key */
+            chapter_key: string;
+            status: components["schemas"]["ImportRunStatus"];
+            /** Attempts */
+            attempts: number;
+            report: components["schemas"]["app__domains__content__import_schemas__ImportReport"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Started At */
+            started_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
         };
+        /**
+         * ImportRunStatus
+         * @enum {string}
+         */
+        ImportRunStatus: "queued" | "running" | "completed" | "completed_with_errors" | "failed";
         /**
          * ImportStatus
          * @enum {string}
@@ -7207,8 +8081,16 @@ export interface components {
              * @description Derived from the account kind and system role; null when neither applies
              */
             account_type: ("student" | "parent" | "staff") | null;
-            /** Mfa Enabled */
+            /**
+             * Mfa Enabled
+             * @description Kept for compatibility; true when mfa_enabled_at is set
+             */
             mfa_enabled: boolean;
+            /**
+             * Mfa Enabled At
+             * @description When the caller turned their authenticator on
+             */
+            mfa_enabled_at?: string | null;
             /** Missing Consents */
             missing_consents: string[];
             /**
@@ -7279,6 +8161,42 @@ export interface components {
             joined_at: string;
         };
         /**
+         * MfaDisableIn
+         * @description Prove it is you with the password, or with an authenticator or recovery code.
+         */
+        MfaDisableIn: {
+            /** Password */
+            password?: string | null;
+            /** Code */
+            code?: string | null;
+        };
+        /** MfaEnabledRead */
+        MfaEnabledRead: {
+            /**
+             * Recovery Codes
+             * @description Shown once
+             */
+            recovery_codes: string[];
+        };
+        /** MfaSetupIn */
+        MfaSetupIn: {
+            /** Current Password */
+            current_password: string;
+        };
+        /** MfaSetupRead */
+        MfaSetupRead: {
+            /**
+             * Secret
+             * @description For typing into the authenticator app by hand
+             */
+            secret: string;
+            /**
+             * Otpauth Uri
+             * @description Show as a QR code
+             */
+            otpauth_uri: string;
+        };
+        /**
          * Mode
          * @description A user's choice per notification kind and channel. No stored choice means OFF.
          * @enum {string}
@@ -7327,7 +8245,7 @@ export interface components {
          * MysteryKind
          * @enum {string}
          */
-        MysteryKind: "trap" | "local";
+        MysteryKind: "trap" | "local" | "numerical";
         /** NodeRead */
         NodeRead: {
             /**
@@ -7359,6 +8277,11 @@ export interface components {
              * @description `pending`, `clean`, `infected`, `rejected` or `failed` (files only).
              */
             scan_status: string | null;
+            /**
+             * Child Count
+             * @description Items directly inside a folder, as listed (not recursive); `null` for files and trashed items.
+             */
+            child_count: number | null;
             /**
              * Created By
              * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
@@ -8019,6 +8942,63 @@ export interface components {
             /** Marked Read */
             marked_read: number;
         };
+        /** ReaderConceptRead */
+        ReaderConceptRead: {
+            /**
+             * Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Blocks */
+            blocks: components["schemas"]["BlockRead"][];
+            /** Ideas */
+            ideas: components["schemas"]["ReaderIdeaRead"][];
+        };
+        /** ReaderIdeaRead */
+        ReaderIdeaRead: {
+            /**
+             * Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            id: string;
+            /** Statement */
+            statement: string;
+            /** Tier */
+            tier: string;
+            /** Revision */
+            revision: number;
+            /** Questions */
+            questions: components["schemas"]["ReaderQuestionRead"][];
+        };
+        /**
+         * ReaderQuestionRead
+         * @description No answer key and no explanation: feedback comes from the answers route.
+         */
+        ReaderQuestionRead: {
+            /**
+             * Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Stem */
+            stem: string;
+            /** Options */
+            options: {
+                [key: string]: unknown;
+            } | null;
+            /** Labels */
+            labels: string[];
+            /** Marks */
+            marks: string | null;
+            /** Language */
+            language: string;
+            /** Revision */
+            revision: number;
+        };
         /** ReadingPositionIn */
         ReadingPositionIn: {
             /** Step Slug */
@@ -8029,6 +9009,11 @@ export interface components {
          * @enum {string}
          */
         ReasonCode: "wrong_class" | "wrong_stream" | "wrong_optionals" | "school_change" | "other";
+        /** RebuildQueued */
+        RebuildQueued: {
+            /** Queued */
+            queued: boolean;
+        };
         /**
          * RecoveryRequestIn
          * @description A person locked out with no phone or email on the account (ACC-13.2). Support calls back
@@ -8138,6 +9123,77 @@ export interface components {
             request_id?: string | null;
             /** Pagination */
             pagination?: components["schemas"]["OffsetPagination"] | components["schemas"]["CursorPagination"] | null;
+        };
+        /** RestDayCreate */
+        RestDayCreate: {
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /**
+             * Academic Year Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            academic_year_id: string;
+            /** Grade Level Id */
+            grade_level_id?: string | null;
+            /** Name */
+            name: string;
+        };
+        /** RestDayRead */
+        RestDayRead: {
+            /**
+             * Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            id: string;
+            /**
+             * Academic Year Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            academic_year_id: string;
+            /** Grade Level Id */
+            grade_level_id: string | null;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Name */
+            name: string;
+        };
+        /**
+         * RevealCard
+         * @description First-answer stats of one answered card (LOOP-4.23). `percent` is rounded down.
+         */
+        RevealCard: {
+            /**
+             * Question Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            question_id: string;
+            /** First Answers */
+            first_answers: number;
+            /** First Right */
+            first_right: number;
+            /** Percent */
+            percent: number;
+        };
+        /** RevealRead */
+        RevealRead: {
+            /** Cards */
+            cards: components["schemas"]["RevealCard"][];
         };
         /** ReviewDecision */
         ReviewDecision: {
@@ -8454,6 +9510,11 @@ export interface components {
             used: number;
             /** Free */
             free: number;
+            /**
+             * Ends On
+             * @description Last day of the current academic year; null without one.
+             */
+            ends_on: string | null;
         };
         /** ServiceStatus */
         ServiceStatus: {
@@ -8643,6 +9704,39 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /**
+         * StepIn
+         * @description One step of a topic's path. `slug` names it for good (reading positions and saved items
+         *     point at it), so an existing slug keeps its kind and target (LEARN-5.4).
+         */
+        StepIn: {
+            /** Slug */
+            slug: string;
+            kind: components["schemas"]["StepKind"];
+            /**
+             * Concept Id
+             * @description Required for a concept step, absent otherwise
+             */
+            concept_id?: string | null;
+            /**
+             * Video Id
+             * @description Required for a video step, absent otherwise
+             */
+            video_id?: string | null;
+        };
+        /**
+         * StepKind
+         * @enum {string}
+         */
+        StepKind: "video" | "concept" | "worked" | "try" | "ideas" | "quick_check";
+        /** StepsReplace */
+        StepsReplace: {
+            /**
+             * Steps
+             * @description The whole step list, in order
+             */
+            steps: components["schemas"]["StepIn"][];
+        };
         /** StreamCreate */
         StreamCreate: {
             /** Code */
@@ -8708,6 +9802,11 @@ export interface components {
              * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
              */
             enrollment_id: string;
+            /**
+             * Matches Existing Account
+             * @default false
+             */
+            matches_existing_account: boolean;
         };
         /** StudentDetail */
         StudentDetail: {
@@ -8997,11 +10096,17 @@ export interface components {
              */
             session_id: string;
             user: components["schemas"]["UserRead"];
+        };
+        /**
+         * TomorrowIn
+         * @description Tomorrow's idea (LOOP-4.24): the first card candidate when the set finishes.
+         */
+        TomorrowIn: {
             /**
-             * Recovery Codes
-             * @description Shown once, after setting up an authenticator app
+             * Tomorrow Idea Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
              */
-            recovery_codes?: string[] | null;
+            tomorrow_idea_id: string;
         };
         /** TopicCardRead */
         TopicCardRead: {
@@ -9029,6 +10134,22 @@ export interface components {
             /** Step Slug */
             step_slug: string | null;
         };
+        /** TopicChapterRead */
+        TopicChapterRead: {
+            /**
+             * Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            id: string;
+            /** Number */
+            number: number;
+            /** Name */
+            name: string;
+            /** Locked */
+            locked: boolean;
+            /** Reviewed */
+            reviewed: boolean;
+        };
         /** TopicCreate */
         TopicCreate: {
             /** Signed Off By */
@@ -9050,6 +10171,56 @@ export interface components {
             name: string;
             /** Overview */
             overview: string;
+        };
+        /** TopicHeadRead */
+        TopicHeadRead: {
+            /**
+             * Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            id: string;
+            /** Number */
+            number: number;
+            /** Slug */
+            slug: string;
+            /** Question */
+            question: string;
+            /** Name */
+            name: string;
+            /** Overview */
+            overview: string;
+        };
+        /** TopicReadRead */
+        TopicReadRead: {
+            topic: components["schemas"]["TopicHeadRead"];
+            chapter: components["schemas"]["TopicChapterRead"];
+            /** Steps */
+            steps: components["schemas"]["TopicStepRead"][];
+            /** Concepts */
+            concepts: components["schemas"]["ReaderConceptRead"][];
+        };
+        /** TopicStepRead */
+        TopicStepRead: {
+            /**
+             * Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            id: string;
+            /** Position */
+            position: number;
+            /** Slug */
+            slug: string;
+            /** Kind */
+            kind: string;
+            /** Concept Id */
+            concept_id: string | null;
+            /** Video Id */
+            video_id: string | null;
+            /**
+             * Video Ready
+             * @description Ask /me/videos/{id}/source for the link when true
+             */
+            video_ready: boolean;
         };
         /** UnreadCount */
         UnreadCount: {
@@ -9391,6 +10562,19 @@ export interface components {
             /** Active */
             active?: boolean | null;
         };
+        /** WeekDayRead */
+        WeekDayRead: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "studied" | "protected" | "rest" | "missed" | "today" | "future";
+        };
         /** WeekFigures */
         WeekFigures: {
             /**
@@ -9404,6 +10588,143 @@ export interface components {
             activities_completed: number;
             /** Active Days */
             active_days: number;
+        };
+        /** WeekRead */
+        WeekRead: {
+            /** Days */
+            days: components["schemas"]["WeekDayRead"][];
+            /** Studied Count */
+            studied_count: number;
+            /** Streak */
+            streak: number;
+        };
+        /** WidgetPlacement */
+        WidgetPlacement: {
+            /** Id */
+            id: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** W */
+            w: number;
+            /** H */
+            h: number;
+            /** Hidden */
+            hidden: boolean;
+        };
+        /** ZipExportRead */
+        ZipExportRead: {
+            /**
+             * Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            id: string;
+            /**
+             * Node Id
+             * @description The folder; `null` once it has been purged.
+             */
+            node_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "ready" | "failed";
+            /**
+             * Filename
+             * @description `<folder>.zip`.
+             */
+            filename: string;
+            /**
+             * Included Count
+             * @description Files in the zip (known once ready).
+             */
+            included_count: number | null;
+            /**
+             * Skipped Count
+             * @description Files left out because they are not scanned clean; listed in the zip's `_MANIFEST.txt`.
+             */
+            skipped_count: number | null;
+            /**
+             * Size
+             * @description Zip size in bytes (when ready).
+             */
+            size: number | null;
+            /**
+             * Url
+             * @description Short-lived signed download URL (when ready); poll again for a fresh one.
+             */
+            url: string | null;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Error Code
+             * @description Why it failed (when failed).
+             */
+            error_code: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * ImportCreate
+         * @description Give the file either as a Drive file id (an upload you made) or inline as `document`.
+         */
+        app__domains__content__import_schemas__ImportCreate: {
+            /**
+             * Subject Id
+             * @description The subject the chapter belongs to
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            subject_id: string;
+            /**
+             * File Id
+             * @description A clean .json file you uploaded to the Drive
+             */
+            file_id?: string | null;
+            /**
+             * Document
+             * @description The chapter file itself, schema_version 1
+             */
+            document?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /**
+         * ImportReport
+         * @description `counts` is per entity (chapters, topics, steps, concepts, blocks, ideas,
+         *     exam_appearances, questions) and outcome (created, updated, unchanged, pending_change,
+         *     skipped).
+         */
+        app__domains__content__import_schemas__ImportReport: {
+            /** Counts */
+            counts?: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            /** Errors */
+            errors?: components["schemas"]["ImportErrorRead"][];
+            /**
+             * Errors Truncated
+             * @default false
+             */
+            errors_truncated: boolean;
+            /**
+             * Topics Total
+             * @default 0
+             */
+            topics_total: number;
+            /**
+             * Topics Done
+             * @default 0
+             */
+            topics_done: number;
         };
         /** StudentRow */
         app__domains__school_progress__schemas__StudentRow: {
@@ -9421,6 +10742,30 @@ export interface components {
             last_active_on: string | null;
             /** Inactive Days */
             inactive_days: number | null;
+        };
+        /** ImportCreate */
+        app__domains__school_student_imports__schemas__ImportCreate: {
+            /**
+             * File Id
+             * @example 01J9Z8Y7X6W5V4T3S2R1Q0P9N8
+             */
+            file_id: string;
+        };
+        /** ImportReport */
+        app__domains__school_student_imports__schemas__ImportReport: {
+            /** Total */
+            total: number;
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Free Seats */
+            free_seats: number;
+            /**
+             * Finished
+             * @default false
+             */
+            finished: boolean;
         };
         /** StudentRow */
         app__domains__school_students__schemas__StudentRow: {
@@ -11427,6 +12772,184 @@ export interface operations {
             };
         };
     };
+    setup_api_v1_me_mfa_setup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaSetupIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_MfaSetupRead_"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    enable_api_v1_me_mfa_enable_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthenticatorCodeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_MfaEnabledRead_"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    disable_api_v1_me_mfa_disable_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaDisableIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
     overview_api_v1_me_overview_get: {
         parameters: {
             query?: never;
@@ -11504,6 +13027,182 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiResponse_MeSettingsRead_"];
                 };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_dashboard_layout_api_v1_me_dashboard_layout_get: {
+        parameters: {
+            query: {
+                dashboard: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Union_DashboardLayoutRead__NoneType__"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    save_dashboard_layout_api_v1_me_dashboard_layout_put: {
+        parameters: {
+            query: {
+                dashboard: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DashboardLayoutIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_DashboardLayoutRead_"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    reset_dashboard_layout_api_v1_me_dashboard_layout_delete: {
+        parameters: {
+            query: {
+                dashboard: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Missing, invalid or expired token */
             401: {
@@ -12852,6 +14551,62 @@ export interface operations {
             };
         };
     };
+    my_week_api_v1_me_week_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WeekRead_"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
     today_set_api_v1_me_daily_sets_today_get: {
         parameters: {
             query?: never;
@@ -12996,6 +14751,126 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_DailySetRead_"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    reveal_api_v1_me_daily_sets__set_id__reveal_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                set_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RevealRead_"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    set_tomorrow_api_v1_me_daily_sets__set_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                set_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TomorrowIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -13475,6 +15350,64 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_VideoSourceRead_"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    read_topic_api_v1_me_topics__topic_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TopicReadRead_"];
                 };
             };
             /** @description Missing, invalid or expired token */
@@ -14126,6 +16059,122 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_PageViewReceipt_"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    request_zip_api_v1_drive_nodes__node_id__zip_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ZipExportRead_"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_zip_export_api_v1_drive_zip_exports__export_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                export_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ZipExportRead_"];
                 };
             };
             /** @description Missing, invalid or expired token */
@@ -16987,6 +19036,48 @@ export interface operations {
             };
         };
     };
+    rest_days_api_v1_catalog_academic_years__year_id__rest_days_get: {
+        parameters: {
+            query?: {
+                grade_level_id?: string | null;
+            };
+            header?: never;
+            path: {
+                year_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_CatalogRestDayRead__"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
     grade_level_demo_api_v1_catalog_grade_levels__grade__demo_get: {
         parameters: {
             query?: never;
@@ -18350,6 +20441,238 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiResponse_StreamRead_"];
                 };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    create_rest_day_api_v1_curriculum_rest_days_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestDayCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RestDayRead_"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    create_final_exam_api_v1_curriculum_final_exams_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinalExamCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_FinalExamRead_"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_rest_day_api_v1_curriculum_rest_days__rest_day_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rest_day_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_final_exam_api_v1_curriculum_final_exams__exam_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Missing, invalid or expired token */
             401: {
@@ -19901,6 +22224,192 @@ export interface operations {
             };
         };
     };
+    lookup_account_api_v1_organisations__organisation_id__students_attach_lookup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachLookup"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AttachCandidate_"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    send_attach_code_api_v1_organisations__organisation_id__students_attach_codes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AttachCodeAccepted_"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    attach_account_api_v1_organisations__organisation_id__students_attach_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                organisation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Attached_"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
     list_students_api_v1_organisations__organisation_id__students_get: {
         parameters: {
             query?: {
@@ -20277,7 +22786,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ImportCreate"];
+                "application/json": components["schemas"]["app__domains__school_student_imports__schemas__ImportCreate"];
             };
         };
         responses: {
@@ -20532,6 +23041,64 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    rebuild_progress_api_v1_admin_users__user_id__rebuild_progress_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RebuildQueued_"];
+                };
             };
             /** @description Missing, invalid or expired token */
             401: {
@@ -21821,7 +24388,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                entity_type: "chapter" | "topic" | "concept" | "question";
+                entity_type: "chapter" | "topic" | "concept" | "block" | "question";
                 entity_id: string;
             };
             cookie?: never;
@@ -22963,6 +25530,391 @@ export interface operations {
             };
         };
     };
+    create_block_api_v1_content_concepts__concept_id__blocks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concept_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CreatedRead_"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    order_blocks_api_v1_content_concepts__concept_id__blocks_order_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concept_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockOrder"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ChangeRead_"];
+                };
+            };
+            /** @description Order applied now */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_block_api_v1_content_blocks__block_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ChangeRead_"];
+                };
+            };
+            /** @description An unpublished block is gone */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    replace_steps_api_v1_content_topics__topic_id__steps_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StepsReplace"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_EditResult_"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    create_import_api_v1_content_imports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__domains__content__import_schemas__ImportCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ImportRunRead_"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_import_api_v1_content_imports__import_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                import_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ImportRunRead_"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
     replace_demo_set_api_v1_content_demo_sets__grade_level_id__put: {
         parameters: {
             query?: never;
@@ -22985,6 +25937,64 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_DemoSetAdminRead_"];
+                };
+            };
+            /** @description Missing, invalid or expired token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Request validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Unexpected server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    exam_years_api_v1_me_ideas__idea_id__exam_years_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idea_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ExamYearsRead_"];
                 };
             };
             /** @description Missing, invalid or expired token */

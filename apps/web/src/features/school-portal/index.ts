@@ -5,6 +5,7 @@ export { SchoolApp, SchoolMembershipGate, SchoolShellStub } from "./SchoolApp";
 export { SchoolClassProgressScreen } from "./SchoolClassProgressScreen";
 export { SchoolDetailsScreen } from "./SchoolDetailsScreen";
 export { SchoolHomeScreen } from "./SchoolHomeScreen";
+export { SchoolImportScreen } from "./SchoolImportScreen";
 export { SchoolPeopleScreen } from "./SchoolPeopleScreen";
 export { SchoolPickerScreen } from "./SchoolPickerScreen";
 export { SchoolProgressScreen } from "./SchoolProgressScreen";

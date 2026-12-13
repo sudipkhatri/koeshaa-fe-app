@@ -17,6 +17,7 @@ import {
   proposedLines,
   useChange,
   useDecideChange,
+  useSubmitChange,
   type Change,
 } from "./content-changes-api";
 import { StatusPill } from "@/components/ui/StatusPill";
@@ -101,6 +102,7 @@ export function ChangeCard({ change }: { change: Change }) {
   const { locale, translate } = useMessages();
   const author = useAdminUser(change.author_id);
   const decide = useDecideChange();
+  const submit = useSubmitChange();
   const [rejecting, setRejecting] = useState(false);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
@@ -109,6 +111,7 @@ export function ChangeCard({ change }: { change: Change }) {
   const detail = useChange(change.id, seeing);
   const status = change.status.toLowerCase();
   const waiting = status === "in_review";
+  const draft = status === "draft";
   const approved = status === "approved";
   const kindName = changeKindName(change.entity_type, translate);
   const listProposed = proposedLines(change.proposed);
@@ -132,6 +135,17 @@ export function ChangeCard({ change }: { change: Change }) {
     }
   }
 
+  async function submitDraft() {
+    setError("");
+    setOffline(false);
+    try {
+      await submit.mutateAsync(change.id);
+    } catch (failure) {
+      setOffline(failure instanceof NetworkError);
+      setError(errorMessage(failure, translate, (seconds) => formatRetryTime(seconds, locale)));
+    }
+  }
+
   return (
     <article className="overflow-hidden rounded-xl border border-admin-border bg-admin-surface">
       <div className="flex flex-wrap items-center gap-2.5 px-5 py-3.5">
@@ -146,6 +160,16 @@ export function ChangeCard({ change }: { change: Change }) {
         <StatusPill tone={changeTone(change.status)}>
           {statusKey ? translate(statusKey) : change.status}
         </StatusPill>
+        {draft ? (
+          <AdminButton
+            size="sm"
+            pending={submit.isPending}
+            disabled={submit.isPending}
+            onClick={() => void submitDraft()}
+          >
+            {translate(offline ? "common.noConnection" : "admin.submitChange")}
+          </AdminButton>
+        ) : null}
         {approved ? (
           <AdminButton
             tone="quiet"
@@ -158,6 +182,15 @@ export function ChangeCard({ change }: { change: Change }) {
           </AdminButton>
         ) : null}
       </div>
+
+      {draft && error ? (
+        <p
+          role="alert"
+          className="border-t border-admin-rule px-5 py-3 text-caption text-admin-danger"
+        >
+          {error}
+        </p>
+      ) : null}
 
       {waiting ? (
         <>

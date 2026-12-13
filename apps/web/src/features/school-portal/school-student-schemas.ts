@@ -83,3 +83,25 @@ export function studentCreateBody(values: StudentCreateValues) {
     parent_phone: phoneOrNull(values.parentPhone),
   };
 }
+
+export const attachLookupSchema = z.object({
+  name: z.string().trim().min(1, { error: "school.nameRequired" }).max(120),
+  dateOfBirth: day,
+  phone: z
+    .string()
+    .trim()
+    .min(1, { error: "school.invalidPhone" })
+    .refine((value) => normalisePhone(value) !== null, { error: "school.invalidPhone" }),
+});
+
+export type AttachLookupValues = z.infer<typeof attachLookupSchema>;
+
+export const attachCodeSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, { error: "school.attachCodeInvalid" }),
+  section: z.string().max(16),
+});
+
+export type AttachCodeValues = z.infer<typeof attachCodeSchema>;

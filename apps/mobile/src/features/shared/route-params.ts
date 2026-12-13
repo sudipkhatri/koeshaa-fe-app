@@ -11,7 +11,7 @@ const indexSchema = z
   .regex(/^\d{1,3}$/)
   .transform(Number);
 
-export const chapterTabSchema = z.enum(["topics", "exam"]).catch("topics");
+export const chapterTabSchema = z.enum(["topics", "exam", "exercise"]).catch("topics");
 
 export const chapterRefSchema = z
   .string()

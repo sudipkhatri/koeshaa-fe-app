@@ -37,7 +37,10 @@ export function AccountSecurity({
             />
           </div>
           <div className="min-w-0 grow basis-70">
-            <AuthenticatorPanel mfaEnabled={data.mfa_enabled} />
+            <AuthenticatorPanel
+              mfaEnabled={data.mfa_enabled}
+              canDisable={data.account_type !== "staff"}
+            />
           </div>
         </div>
       ) : null}

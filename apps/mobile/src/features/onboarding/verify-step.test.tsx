@@ -36,7 +36,7 @@ function Ready({ children, step }: { children: ReactNode; step: AuthStep }) {
     session.setFlow({
       challenge: "c".repeat(20),
       step,
-      setupSecret: step === "mfa_setup" ? "SECRET-KEY-ONCE" : null,
+      setupSecret: null,
     });
     setReady(true);
   }, [session, step]);
@@ -44,18 +44,14 @@ function Ready({ children, step }: { children: ReactNode; step: AuthStep }) {
 }
 
 describe("authenticator sign-in step", () => {
-  it("shows recovery codes once and keeps them out of the route and the token store", async () => {
+  it("signs in after MFA setup without recovery codes on the tokens", async () => {
     let posted: { challenge?: string; code?: string } = {};
     server.use(
       http.post(`${API}/api/v1/auth/sign-in/verify`, async ({ request }) => {
         posted = (await request.json()) as { challenge: string; code: string };
-        const tokens = {
-          ...tokensBody("a1", "r1").data,
-          recovery_codes: ["RECOVER-1", "RECOVER-2"],
-        };
         return HttpResponse.json({
           success: true,
-          data: { tokens, challenge: null },
+          data: { tokens: tokensBody("a1", "r1").data, challenge: null },
           meta: {},
         });
       }),
@@ -68,18 +64,12 @@ describe("authenticator sign-in step", () => {
       undefined,
       testCore(store),
     );
-    expect(await screen.findByText("SECRET-KEY-ONCE")).toBeTruthy();
+    expect(await screen.findByText("Set up an authenticator")).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText("Digit 1"), "123456");
-    expect(await screen.findByText("RECOVER-1")).toBeTruthy();
-    expect(screen.getByText("RECOVER-2")).toBeTruthy();
-    expect(screen.queryByText("SECRET-KEY-ONCE")).toBeNull();
-    expect(routerMock.replace).not.toHaveBeenCalled();
-    expect(JSON.stringify(routerMock.push.mock.calls)).not.toContain("RECOVER");
+    await waitFor(() => expect(routerMock.replace).toHaveBeenCalledWith("/home"));
     expect(posted).toEqual({ challenge: "c".repeat(20), code: "123456" });
     expect(store.getAccessToken()).toBe("a1");
     expect(await store.getRefreshToken()).toBe("r1");
-    await fireEvent.press(screen.getByRole("button", { name: "I have saved these" }));
-    await waitFor(() => expect(routerMock.replace).toHaveBeenCalledWith("/home"));
     expect(screen.queryByText("RECOVER-1")).toBeNull();
   });
 

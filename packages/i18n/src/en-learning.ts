@@ -24,6 +24,7 @@ export const enLearning = {
     tabs: "Chapter sections",
     tabTopics: "Topics",
     tabExam: "Exam",
+    tabExercise: "Exercise",
     stamped: "Exam ready: you have learnt every idea this chapter needs.",
     missingTitle: "What is still missing",
     meterLine: "{learnt} of {total} learnt · {missing} missing",

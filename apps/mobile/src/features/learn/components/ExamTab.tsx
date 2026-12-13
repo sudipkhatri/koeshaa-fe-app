@@ -7,6 +7,7 @@ import { useLocale } from "@/lib/locale";
 import { useToast } from "@/lib/toast";
 
 import { useChapterExam, useSavedItem } from "../exam-api";
+import { useExamYears } from "../study-reads-api";
 
 type TierMeter = components["schemas"]["TierMeter"];
 type QuizSummary = components["schemas"]["QuizSummary"];
@@ -59,7 +60,9 @@ function IdeaRow({ idea }: { idea: MostAskedIdea }) {
   const { t, formatNumber, formatDigits } = useLocale();
   const toast = useToast();
   const saveIdea = useSavedItem("idea");
+  const examYears = useExamYears(idea.idea_id);
   const [saved, setSaved] = useState(false);
+  const years = examYears.data?.years ?? idea.years;
 
   function toggle() {
     const next = !saved;
@@ -81,7 +84,7 @@ function IdeaRow({ idea }: { idea: MostAskedIdea }) {
       <View className="flex-row flex-wrap items-center gap-2">
         <Text variant="caption" muted className="flex-1">
           {t("exam.askedTimes", { n: formatNumber(idea.times_asked) })}
-          {idea.years.length > 0 ? ` · ${idea.years.map(formatDigits).join(", ")}` : ""}
+          {years.length > 0 ? ` · ${years.map(formatDigits).join(", ")}` : ""}
         </Text>
         {idea.learnt ? <Chip variant="tiny" label={t("exam.learnt")} tone="success" /> : null}
         <Button

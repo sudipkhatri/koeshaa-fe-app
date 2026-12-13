@@ -55,4 +55,17 @@ export function useApproveReview() {
   });
 }
 
+export function useSubmitReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (reviewId: string) => {
+      const { data } = await api.POST("/api/v1/content/reviews/{review_id}/submit", {
+        params: { path: { review_id: reviewId } },
+      });
+      return data;
+    },
+    onSettled: () => refreshOpenReviews(queryClient),
+  });
+}
+
 export type { Review };

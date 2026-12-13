@@ -27,6 +27,7 @@ export const neLearning: Widen<typeof enLearning> = {
     tabs: "अध्यायका भाग",
     tabTopics: "शीर्षक",
     tabExam: "परीक्षा",
+    tabExercise: "अभ्यास",
     stamped: "परीक्षाका लागि तयार: यो अध्यायलाई चाहिने सबै विचार सिक्नुभयो।",
     missingTitle: "अझै बाँकी",
     meterLine: "{total} मध्ये {learnt} सिकियो · {missing} बाँकी",
