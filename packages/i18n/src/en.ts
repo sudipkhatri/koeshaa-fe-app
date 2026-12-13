@@ -244,6 +244,10 @@ export const en = {
     notFoundTitle: "Page not found",
     notFoundMessage: "This page is not here, or the link is wrong.",
     goHome: "Go to the home page",
+    forbiddenTitle: "Access denied",
+    forbiddenMessage:
+      "You don't have permission to view this. Ask an administrator if you need access.",
+    backToOverview: "Back to overview",
   },
   settings: {
     language: "Language",
