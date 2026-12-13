@@ -137,7 +137,7 @@ describe("school people", () => {
     );
     renderSchool(<SchoolPeopleScreen organisationId={ORG} />);
     await screen.findByText("Hari Adhikari");
-    fireEvent.click(screen.getByRole("button", { name: "Add someone" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add someone" }));
     fireEvent.change(screen.getByLabelText("Phone or email"), {
       target: { value: "9800000071" },
     });
@@ -164,7 +164,7 @@ describe("school people", () => {
     );
     renderSchool(<SchoolPeopleScreen organisationId={ORG} />);
     await screen.findByText("Hari Adhikari");
-    fireEvent.click(screen.getByRole("button", { name: "Add someone" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add someone" }));
     fireEvent.change(screen.getByLabelText("Phone or email"), {
       target: { value: "nobody@example.com" },
     });
@@ -175,7 +175,7 @@ describe("school people", () => {
   it("rejects a username, which the server cannot resolve", async () => {
     renderSchool(<SchoolPeopleScreen organisationId={ORG} />);
     await screen.findByText("Hari Adhikari");
-    fireEvent.click(screen.getByRole("button", { name: "Add someone" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add someone" }));
     fireEvent.change(screen.getByLabelText("Phone or email"), { target: { value: "anita_r" } });
     fireEvent.click(screen.getByRole("button", { name: "Find and add" }));
     expect(await screen.findByText("Enter a phone number, email or account id.")).toBeTruthy();
@@ -183,10 +183,30 @@ describe("school people", () => {
 });
 
 describe("school details", () => {
-  it("loads the school and saves a patch", async () => {
+  it("shows a read-only profile for school handlers without organisations:manage", async () => {
+    mockMeAndSchools([school(ORG, "Everest School"), school(OTHER, "Janata")]);
+    server.use(http.get(`${API}/api/v1/organisations/:id`, () => ok(organisation())));
+    renderSchool(<SchoolDetailsScreen organisationId={ORG} />);
+    expect(await screen.findByRole("link", { name: "Janata" })).toBeTruthy();
+    expect(screen.queryByRole("textbox", { name: /Name/ })).toBeNull();
+    expect(screen.getByRole("heading", { name: "The school" })).toBeTruthy();
+  });
+
+  it("loads the school and saves a patch when the caller has organisations:manage", async () => {
     let body: unknown;
     mockMeAndSchools([school(ORG, "Everest School"), school(OTHER, "Janata")]);
     server.use(
+      http.get(`${API}/api/v1/rbac/users/${USER}`, () =>
+        ok({
+          user_id: USER,
+          account_kind: "staff",
+          status: "active",
+          roles: [],
+          direct_permissions: [],
+          effective_platform: ["organisations:read", "organisations:manage"],
+          effective_by_organisation: {},
+        }),
+      ),
       http.get(`${API}/api/v1/organisations/:id`, () => ok(organisation())),
       http.patch(`${API}/api/v1/organisations/:id`, async ({ request }) => {
         body = await request.json();

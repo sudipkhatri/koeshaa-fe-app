@@ -93,7 +93,7 @@ function parseMember(value: unknown): Member {
   return parsed.data;
 }
 
-export const schoolKeys = {
+const schoolKeys = {
   mine: ["me", "schools"] as const,
   me: ["me"] as const,
   one: (organisationId: string) => ["school", "organisation", organisationId] as const,

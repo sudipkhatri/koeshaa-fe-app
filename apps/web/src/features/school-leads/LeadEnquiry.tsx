@@ -88,7 +88,7 @@ function callDetail(lead: SchoolLead): MessageKey {
   return "admin.stepCallWaiting";
 }
 
-export function leadSteps(lead: SchoolLead): StepState[] {
+function leadSteps(lead: SchoolLead): StepState[] {
   const agreed = lead.status === "won" || lead.organisation_id != null;
   const linked = lead.organisation_id != null;
   if (lead.status === "lost" && !linked) return ["done", "current", "upcoming", "upcoming"];

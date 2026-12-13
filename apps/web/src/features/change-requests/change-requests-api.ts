@@ -46,7 +46,7 @@ export interface DecisionInput {
   note?: string | null;
 }
 
-export const changeRequestKeys = {
+const changeRequestKeys = {
   all: (scope: RequestScope) => ["change-requests", scope.organisationId ?? "admin"] as const,
   list: (scope: RequestScope, status: string, limit: number, offset: number) =>
     [...changeRequestKeys.all(scope), "list", status, limit, offset] as const,
@@ -124,8 +124,6 @@ export function useDecideChangeRequest(scope: RequestScope) {
     },
   });
 }
-
-export type DecideChangeRequest = ReturnType<typeof useDecideChangeRequest>;
 
 export function requestTone(status: string): "reward" | "success" | "danger" | "quiet" {
   if (status === "submitted") return "reward";

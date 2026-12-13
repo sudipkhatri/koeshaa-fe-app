@@ -18,7 +18,7 @@ export interface ReviewPage {
 /** Sent for review without a sign-off; only someone other than the uploader may decide. */
 const OPEN_STATUS = "in_review";
 
-export const reviewKeys = {
+const reviewKeys = {
   all: ["admin", "content", "reviews"] as const,
   open: (limit: number, offset: number) =>
     ["admin", "content", "reviews", OPEN_STATUS, limit, offset] as const,

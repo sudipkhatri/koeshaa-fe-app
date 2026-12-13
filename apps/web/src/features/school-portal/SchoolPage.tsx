@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import type { AdminIconName } from "@/components/admin/AdminIcon";
 import { AppFooter } from "@/components/admin/AppFooter";
 import { PageTitle } from "@/components/admin/PageTitle";
-import { TasksPanel } from "@/components/admin/TasksPanel";
 import { NotificationsPanel } from "@/features/account";
 import { LocaleSwitch } from "@/components/ui/LocaleSwitch";
 import { useMessages } from "@/lib/locale";
@@ -47,7 +46,6 @@ export function SchoolPage({
           {translate(menuOpen ? "landing.closeMenu" : "landing.openMenu")}
         </button>
         <div className="ml-auto flex items-center gap-1.5">
-          <TasksPanel />
           <NotificationsPanel />
           <LocaleSwitch variant="admin" />
         </div>

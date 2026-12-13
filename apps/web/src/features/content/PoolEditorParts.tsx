@@ -12,7 +12,7 @@ import { poolChange, type PoolKind, type PoolVersion } from "./pool-api";
 export type Subject = components["schemas"]["SubjectRead"];
 export type Availability = components["schemas"]["AvailabilityRead"];
 
-export function named(subjects: Subject[], ids: string[], locale: Locale): string {
+function named(subjects: Subject[], ids: string[], locale: Locale): string {
   const labels = ids.map((id) => subjects.find((subject) => subject.id === id)?.name ?? id);
   return new Intl.ListFormat(locale === "ne" ? "ne" : "en", {
     style: "long",
@@ -174,7 +174,7 @@ export function ItemList({
   );
 }
 
-export function ReadyPill({ ready, locale }: { ready: Availability | null; locale: Locale }) {
+function ReadyPill({ ready, locale }: { ready: Availability | null; locale: Locale }) {
   const { translate } = useMessages();
   if (!ready) return <span className="text-caption text-admin-soft">—</span>;
   const soon = ready.status === "coming_soon" && ready.expected_on;

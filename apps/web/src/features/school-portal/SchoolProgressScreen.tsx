@@ -8,11 +8,14 @@ import { useMessages } from "@/lib/locale";
 
 import { ProgressDocument } from "./ProgressDocument";
 import { SchoolPage } from "./SchoolPage";
+import { SCHOOL_PERM } from "./school-capabilities";
 import { useSchoolProgress } from "./school-students-api";
+import { useSchoolCapabilities } from "./use-school-capabilities";
 import { ApiNote, Panel } from "./school-ui";
 
 export function SchoolProgressScreen({ organisationId }: { organisationId: string }) {
   const { locale, translate } = useMessages();
+  const capabilities = useSchoolCapabilities(organisationId);
   const progress = useSchoolProgress(organisationId, true);
   const classes = progress.data?.classes ?? [];
 
@@ -29,7 +32,9 @@ export function SchoolProgressScreen({ organisationId }: { organisationId: strin
       }
     >
       <p className="text-caption text-admin-soft">{translate("school.progressIntro")}</p>
-      <ProgressDocument organisationId={organisationId} />
+      {capabilities.hasPermission(SCHOOL_PERM.documentsCreate) ? (
+        <ProgressDocument organisationId={organisationId} />
+      ) : null}
       <QueryGate
         query={progress}
         isEmpty={classes.length === 0}

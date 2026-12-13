@@ -9,7 +9,7 @@ export const DRIVE = `${API}/api/v1/drive`;
 export const UPLOAD_ID = "01J9Z8Y7X6W5V4T3S2R1Q0P9U1";
 export const FOLDER_ID = "01J9Z8Y7X6W5V4T3S2R1Q0P9F1";
 export const FILE_ID = "01J9Z8Y7X6W5V4T3S2R1Q0P9F2";
-export const PENDING_ID = "01J9Z8Y7X6W5V4T3S2R1Q0P9F3";
+const PENDING_ID = "01J9Z8Y7X6W5V4T3S2R1Q0P9F3";
 
 export function node(overrides: Partial<DriveNode> = {}): DriveNode {
   return {
@@ -39,7 +39,7 @@ export const folder = node({
   child_count: 2,
 });
 
-export const pending = node({
+const pending = node({
   id: PENDING_ID,
   name: "Biology diagram.png",
   scan_status: "pending",

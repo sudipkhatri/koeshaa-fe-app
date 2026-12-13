@@ -1,7 +1,7 @@
 import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 
-import { SchoolShellStub } from "@/features/school-portal";
+import { SCHOOL_ROLE_DEFAULT_PERMISSIONS, SchoolShellStub } from "@/features/school-portal";
 
 import { renderAdmin } from "./admin-test-utils";
 import { ORG, USER } from "./school-portal-ids";
@@ -62,10 +62,27 @@ export function mockMeAndSchools(schools = [school()]) {
           created_at: "2026-01-02T04:15:00Z",
           purge_after: null,
         },
-        permissions: [],
+        account_type: null,
+        mfa_enabled: false,
+        missing_consents: [],
       }),
     ),
     http.get(`${API}/api/v1/me/schools`, () => ok(schools)),
+    http.get(`${API}/api/v1/rbac/users/:userId`, () => {
+      const byOrg: Record<string, string[]> = {};
+      for (const row of schools) {
+        byOrg[row.organisation_id] = [...(SCHOOL_ROLE_DEFAULT_PERMISSIONS[row.role] ?? [])];
+      }
+      return ok({
+        user_id: USER,
+        account_kind: "member",
+        status: "active",
+        roles: [],
+        direct_permissions: [],
+        effective_platform: [],
+        effective_by_organisation: byOrg,
+      });
+    }),
   );
 }
 

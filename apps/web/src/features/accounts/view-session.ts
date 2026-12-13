@@ -42,12 +42,6 @@ export function getViewEndedNote(): ViewEndedNote | null {
   return endedNote;
 }
 
-export function clearViewEndedNote(): void {
-  if (endedNote === null) return;
-  endedNote = null;
-  notify();
-}
-
 export function startViewSession(input: {
   accessToken: string;
   userId: string;

@@ -66,7 +66,8 @@ export function ChangeRequestCard({
   onOpen,
   scope,
   people,
-}: QueueCardProps & { scope: RequestScope; people: RequestPeople }) {
+  canDecide = true,
+}: QueueCardProps & { scope: RequestScope; people: RequestPeople; canDecide?: boolean }) {
   const { locale, translate } = useMessages();
   const grades = useGradeLevels();
   const streams = useStreams();
@@ -270,39 +271,41 @@ export function ChangeRequestCard({
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-admin-rule bg-admin-page px-5 py-4">
-        <div className="flex flex-col gap-1.5">
-          <FieldLabel htmlFor={noteId}>{translate("admin.note")}</FieldLabel>
-          <textarea
-            id={noteId}
-            rows={2}
-            value={note}
-            placeholder={translate("admin.requestNoteHint")}
-            onChange={(event) => setNote(event.target.value)}
-            className="w-full resize-y rounded-lg border border-admin-border bg-admin-surface px-3 py-2.5 text-admin-ink placeholder:text-admin-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          />
+      {canDecide ? (
+        <div className="flex flex-col gap-3 border-t border-admin-rule bg-admin-page px-5 py-4">
+          <div className="flex flex-col gap-1.5">
+            <FieldLabel htmlFor={noteId}>{translate("admin.note")}</FieldLabel>
+            <textarea
+              id={noteId}
+              rows={2}
+              value={note}
+              placeholder={translate("admin.requestNoteHint")}
+              onChange={(event) => setNote(event.target.value)}
+              className="w-full resize-y rounded-lg border border-admin-border bg-admin-surface px-3 py-2.5 text-admin-ink placeholder:text-admin-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="min-w-0 grow text-caption text-admin-soft">
+              {translate("admin.requestNoteOptional")}
+            </p>
+            <AdminButton
+              tone="dangerQuiet"
+              disabled={decide.isPending}
+              onClick={() => void decideRequest("refused")}
+            >
+              {translate(offline ? "common.noConnection" : "admin.refuse")}
+            </AdminButton>
+            <AdminButton
+              pending={decide.isPending}
+              disabled={decide.isPending}
+              onClick={() => void decideRequest("approved")}
+            >
+              {translate(offline ? "common.noConnection" : "admin.approveTheChange")}
+            </AdminButton>
+          </div>
+          {error ? <p className="text-caption text-admin-danger">{error}</p> : null}
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="min-w-0 grow text-caption text-admin-soft">
-            {translate("admin.requestNoteOptional")}
-          </p>
-          <AdminButton
-            tone="dangerQuiet"
-            disabled={decide.isPending}
-            onClick={() => void decideRequest("refused")}
-          >
-            {translate(offline ? "common.noConnection" : "admin.refuse")}
-          </AdminButton>
-          <AdminButton
-            pending={decide.isPending}
-            disabled={decide.isPending}
-            onClick={() => void decideRequest("approved")}
-          >
-            {translate(offline ? "common.noConnection" : "admin.approveTheChange")}
-          </AdminButton>
-        </div>
-        {error ? <p className="text-caption text-admin-danger">{error}</p> : null}
-      </div>
+      ) : null}
     </article>
   );
 }

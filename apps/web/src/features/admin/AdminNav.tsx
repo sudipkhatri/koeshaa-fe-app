@@ -9,6 +9,7 @@ import { useMessages } from "@/lib/locale";
 import { AdminAccount } from "./AdminAccount";
 import { AdminIcon } from "@/components/admin/AdminIcon";
 import { useAdminShell } from "@/components/admin/admin-shell";
+import { useAdminCapabilities } from "./use-admin-capabilities";
 import { useNavBadges, type BadgeTone, type NavBadge } from "./nav-counts";
 import { isCurrent, NAV_GROUPS, OVERVIEW, type NavItem } from "./nav-items";
 
@@ -54,11 +55,23 @@ export function AdminNav({
 }) {
   const { translate } = useMessages();
   const { menuOpen, collapsed, toggleCollapsed } = useAdminShell();
+  const capabilities = useAdminCapabilities();
   const badges = useNavBadges(translate);
   const [peek, setPeek] = useState(false);
   const rail = collapsed && !menuOpen && !peek;
   const width = rail ? "w-60 md:w-16" : "w-60";
   const floating = collapsed && peek && !menuOpen;
+  const groups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => {
+      if (capabilities.isSchoolAccount) return capabilities.canOpenNavItem(item.href);
+      return (
+        !capabilities.isReady ||
+        !capabilities.platformGrantsAreKnown ||
+        capabilities.canOpenNavItem(item.href)
+      );
+    }),
+  })).filter((group) => group.items.length > 0);
   const link = (item: NavItem) => (
     <NavLink
       item={item}
@@ -116,7 +129,7 @@ export function AdminNav({
         className={`flex min-h-0 flex-col overflow-y-auto ${rail ? "items-center gap-1" : "-mx-1 gap-0.5 px-1"}`}
       >
         <li>{link(OVERVIEW)}</li>
-        {NAV_GROUPS.map((group) => (
+        {groups.map((group) => (
           <Fragment key={group.label}>
             {rail ? (
               <li aria-hidden="true" className="my-2 h-px w-6.5 shrink-0 bg-admin-rule" />

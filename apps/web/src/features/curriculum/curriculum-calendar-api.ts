@@ -12,7 +12,7 @@ type RestDayCreate = components["schemas"]["RestDayCreate"];
 type FinalExamCreate = components["schemas"]["FinalExamCreate"];
 type CatalogRestDay = components["schemas"]["CatalogRestDayRead"];
 
-export const calendarKeys = {
+const calendarKeys = {
   catalogRestDays: (yearId: string, gradeLevelId: string | null) =>
     ["catalog", "rest-days", yearId, gradeLevelId ?? "all"] as const,
 };

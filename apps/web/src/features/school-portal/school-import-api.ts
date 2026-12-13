@@ -17,7 +17,7 @@ type ImportDetail = components["schemas"]["ImportDetail"];
 type ImportConfirmed = components["schemas"]["ImportConfirmed"];
 type TemplateFormat = components["schemas"]["TemplateFormat"];
 
-export const schoolImportKeys = {
+const schoolImportKeys = {
   detail: (organisationId: string, importId: string) =>
     [...organisationKeys.one(organisationId), "student-import", importId] as const,
 };

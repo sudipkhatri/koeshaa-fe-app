@@ -12,10 +12,12 @@ import {
 import { useMessages } from "@/lib/locale";
 
 import { SchoolPage } from "./SchoolPage";
+import { SCHOOL_PERM } from "./school-capabilities";
 import { useMembersPage } from "./school-api";
 import { useSchoolStudent } from "./school-students-api";
+import { useSchoolCapabilities } from "./use-school-capabilities";
 
-function schoolRequestCard(organisationId: string) {
+function schoolRequestCard(organisationId: string, canDecide: boolean) {
   const scope: RequestScope = { organisationId };
   return function SchoolChangeRequestCard(props: QueueCardProps) {
     const { student_id: studentId, decided_by: deciderId } = props.request;
@@ -26,6 +28,7 @@ function schoolRequestCard(organisationId: string) {
       <ChangeRequestCard
         {...props}
         scope={scope}
+        canDecide={canDecide}
         people={{
           studentName: student.data?.name,
           studentHref: `/school/${organisationId}/students/${studentId}`,
@@ -38,8 +41,13 @@ function schoolRequestCard(organisationId: string) {
 
 export function SchoolChangeRequestsScreen({ organisationId }: { organisationId: string }) {
   const { translate } = useMessages();
+  const capabilities = useSchoolCapabilities(organisationId);
+  const canDecideChanges = capabilities.hasPermission(SCHOOL_PERM.studentsManage);
   const scope = useMemo<RequestScope>(() => ({ organisationId }), [organisationId]);
-  const Card = useMemo(() => schoolRequestCard(organisationId), [organisationId]);
+  const Card = useMemo(
+    () => schoolRequestCard(organisationId, canDecideChanges),
+    [organisationId, canDecideChanges],
+  );
   const waitingTotal = useSubmittedRequestCount(scope).data;
 
   return (

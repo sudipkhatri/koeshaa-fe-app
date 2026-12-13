@@ -30,8 +30,6 @@ import { useOrganisationsTableStore } from "./organisations-table-store";
 import { QueryGate } from "@/components/admin/QueryGate";
 import { SchoolCards } from "./SchoolCards";
 
-export { organisationStatusLabel, organisationTone } from "./organisation-labels";
-
 type Organisation = components["schemas"]["OrganisationRead"];
 type OrganisationKind = components["schemas"]["OrganisationKind"];
 

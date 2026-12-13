@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { AccessDenied } from "@/components/ui/AccessDenied";
 import { AdminSkeleton } from "@/components/ui/Skeleton";
 import { PageState } from "@/components/ui/PageState";
 import { SessionProvider, useSession, SignInScreen } from "@/features/session";
@@ -184,9 +185,12 @@ export function SchoolMembershipGate({
   if (membership === undefined) return <AdminSkeleton label={translate("ui.loading")} />;
   if (membership === null) {
     return (
-      <PageState
+      <AccessDenied
+        level="page"
         title={translate("school.forbiddenTitle")}
         message={translate("school.forbiddenBody")}
+        actionHref="/schools"
+        actionLabel={translate("school.pickerTitle")}
       />
     );
   }

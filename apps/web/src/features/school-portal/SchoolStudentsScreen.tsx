@@ -14,7 +14,9 @@ import { useMessages } from "@/lib/locale";
 import { AddStudentForm } from "./AddStudentForm";
 import { AttachStudentForm } from "./AttachStudentForm";
 import { SchoolPage } from "./SchoolPage";
+import { SCHOOL_PERM } from "./school-capabilities";
 import { flattenSchoolStudents, useSchoolStudents } from "./school-students-api";
+import { useSchoolCapabilities } from "./use-school-capabilities";
 import { Panel, SchoolButton, SchoolTextInput } from "./school-ui";
 
 type Grade = components["schemas"]["GradeLevelRead"];
@@ -22,6 +24,8 @@ type PanelMode = "none" | "add" | "attach";
 
 export function SchoolStudentsScreen({ organisationId }: { organisationId: string }) {
   const { locale, translate } = useMessages();
+  const capabilities = useSchoolCapabilities(organisationId);
+  const canManageStudents = capabilities.hasPermission(SCHOOL_PERM.studentsManage);
   const grades = useGradeLevels();
   const [draft, setDraft] = useState("");
   const [gradeId, setGradeId] = useState("");
@@ -50,36 +54,38 @@ export function SchoolStudentsScreen({ organisationId }: { organisationId: strin
           : undefined
       }
       actions={
-        <div className="flex flex-wrap gap-2">
-          <SchoolButton
-            aria-expanded={panel === "add"}
-            onClick={() => setPanel((mode) => (mode === "add" ? "none" : "add"))}
-            disabled={noSeats}
-          >
-            {translate("school.addAStudent")}
-          </SchoolButton>
-          <SchoolButton
-            tone="quiet"
-            aria-expanded={panel === "attach"}
-            onClick={() => setPanel((mode) => (mode === "attach" ? "none" : "attach"))}
-            disabled={noSeats}
-          >
-            {translate("school.attachStudent")}
-          </SchoolButton>
-        </div>
+        canManageStudents ? (
+          <div className="flex flex-wrap gap-2">
+            <SchoolButton
+              aria-expanded={panel === "add"}
+              onClick={() => setPanel((mode) => (mode === "add" ? "none" : "add"))}
+              disabled={noSeats}
+            >
+              {translate("school.addAStudent")}
+            </SchoolButton>
+            <SchoolButton
+              tone="quiet"
+              aria-expanded={panel === "attach"}
+              onClick={() => setPanel((mode) => (mode === "attach" ? "none" : "attach"))}
+              disabled={noSeats}
+            >
+              {translate("school.attachStudent")}
+            </SchoolButton>
+          </div>
+        ) : undefined
       }
     >
       {noSeats ? (
         <p className="text-caption text-admin-danger">{translate("school.noSeatsLeft")}</p>
       ) : null}
-      {panel === "add" ? (
+      {canManageStudents && panel === "add" ? (
         <AddStudentForm
           organisationId={organisationId}
           grades={orderedGrades}
           onDone={() => setPanel("none")}
         />
       ) : null}
-      {panel === "attach" ? (
+      {canManageStudents && panel === "attach" ? (
         <AttachStudentForm organisationId={organisationId} onDone={() => setPanel("none")} />
       ) : null}
       <Panel className="flex flex-col gap-3.5 p-4.5">

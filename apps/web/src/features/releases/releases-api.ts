@@ -23,7 +23,7 @@ function readPage<T>(body: { data: T[]; meta?: { pagination?: Pagination } } | u
   return { items: envelope.data, total };
 }
 
-export const releaseKeys = {
+const releaseKeys = {
   yearCourses: (yearId: string) => ["admin", "releases", "courses", yearId] as const,
 };
 
