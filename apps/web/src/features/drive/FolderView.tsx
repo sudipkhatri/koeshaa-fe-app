@@ -245,6 +245,7 @@ export function FolderView({
           {paging.onFirstPage && nextCursor === null ? null : (
             <div className="mt-4 overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
               <TablePager
+                pageIndex={paging.pageIndex}
                 shown={items.length}
                 pageSize={paging.pageSize}
                 onPageSize={paging.setPageSize}

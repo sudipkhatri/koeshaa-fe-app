@@ -6,7 +6,7 @@ import { useTable, type SortingState, type Updater } from "@tanstack/react-table
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
+import { DataTable, dataTableFeatures, useClientPager } from "@/components/ui/data-table";
 import { StateView } from "@/components/ui/StateView";
 import { recordFormFailure, fieldText } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
@@ -17,7 +17,7 @@ import { ApiNote } from "@/components/admin/ApiNote";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { flattenPages } from "@/lib/pagination";
 import { useSettingHistory, useSettings, useUpdateSetting } from "./settings-api";
-import { QueryGate, LoadMore } from "@/components/admin/QueryGate";
+import { QueryGate } from "@/components/admin/QueryGate";
 import { settingKeySchema, settingValueSchema } from "./setting-schemas";
 import { settingHistoryColumns, type SettingChangeRow } from "./setting-history-columns";
 
@@ -184,6 +184,11 @@ function SettingHistory({ settingKey }: { settingKey: string }) {
     },
     getRowId: (row) => `${row.changed_at}-${row.new_value}-${row.old_value}`,
   });
+  const pager = useClientPager(table, {
+    hasNextPage: Boolean(history.hasNextPage),
+    isFetchingNextPage: history.isFetchingNextPage,
+    fetchNextPage: history.fetchNextPage,
+  });
 
   return (
     <section className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
@@ -202,12 +207,9 @@ function SettingHistory({ settingKey }: { settingKey: string }) {
           bare
           roomy
           minWidth="min-w-140"
+          pageWindow={pager.pageWindow}
+          footer={pager.footer}
           fetching={history.isFetching && !history.isLoading}
-        />
-        <LoadMore
-          hasNextPage={history.hasNextPage}
-          pending={history.isFetchingNextPage}
-          onLoad={() => void history.fetchNextPage()}
         />
       </QueryGate>
     </section>

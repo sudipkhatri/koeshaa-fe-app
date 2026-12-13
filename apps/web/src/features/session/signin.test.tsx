@@ -77,37 +77,6 @@ describe("staff sign in", () => {
     expect(screen.queryByLabelText("Password")).toBeNull();
   });
 
-  it("shows the authenticator QR code from the setup link", async () => {
-    const secret = "OUJ57SM5TS7HWKHZQ3CJ2QSXYX2DMKY2";
-    server.use(
-      http.post(`${API}/api/v1/auth/sign-in`, () =>
-        HttpResponse.json({
-          success: true,
-          data: {
-            challenge: {
-              challenge: "challenge-mfa",
-              step: "mfa_setup",
-              expires_at: "2026-01-01T00:10:00Z",
-              authenticator_secret: secret,
-              authenticator_uri: `otpauth://totp/Keoshaa:Sudip?secret=${secret}&issuer=Keoshaa`,
-            },
-          },
-        }),
-      ),
-    );
-    renderSignIn();
-    fireEvent.change(screen.getByLabelText("Phone, email or username"), {
-      target: { value: "sudip.khatri@koeshaa.com" },
-    });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "keoshaa123" } });
-    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
-
-    expect(await screen.findByRole("img", { name: "Authenticator QR code" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Set up an authenticator" })).toBeTruthy();
-    expect(screen.getByText("OUJ5 7SM5 TS7H WKHZ Q3CJ 2QSX YX2D MKY2")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Verify and turn on" })).toBeTruthy();
-  });
-
   it("shows the development code and fills it in", async () => {
     server.use(
       http.post(`${API}/api/v1/auth/sign-in`, () =>
@@ -134,53 +103,6 @@ describe("staff sign in", () => {
     expect((await screen.findByRole("note")).textContent).toContain("123456");
     fireEvent.click(screen.getByRole("button", { name: "Use this code" }));
     expect(screen.getByLabelText("Code")).toHaveProperty("value", "123456");
-  });
-
-  it("shows recovery codes before opening the console", async () => {
-    const signedIn = viSignedIn();
-    server.use(
-      http.post(`${API}/api/v1/auth/sign-in`, () =>
-        HttpResponse.json({
-          success: true,
-          data: {
-            challenge: {
-              challenge: "challenge-mfa",
-              step: "mfa_setup",
-              expires_at: "2026-01-01T00:10:00Z",
-              authenticator_secret: "OUJ57SM5TS7HWKHZQ3CJ2QSXYX2DMKY2",
-              authenticator_uri:
-                "otpauth://totp/Keoshaa:Sudip?secret=OUJ57SM5TS7HWKHZQ3CJ2QSXYX2DMKY2&issuer=Keoshaa",
-            },
-          },
-        }),
-      ),
-      http.post(`${API}/api/v1/auth/sign-in/verify`, () =>
-        HttpResponse.json({
-          success: true,
-          data: {
-            tokens: {
-              access_token: "access-1",
-              expires_in: 900,
-              recovery_codes: ["7FQ2-M41K", "B8XR-0TLP"],
-            },
-          },
-        }),
-      ),
-    );
-    renderSignIn(signedIn.done);
-    fireEvent.change(screen.getByLabelText("Phone, email or username"), {
-      target: { value: "sudip.khatri@koeshaa.com" },
-    });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "keoshaa123" } });
-    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    fireEvent.change(await screen.findByLabelText("Code"), { target: { value: "123456" } });
-    fireEvent.click(screen.getByRole("button", { name: "Verify and turn on" }));
-
-    expect(await screen.findByRole("heading", { name: "Save your recovery codes" })).toBeTruthy();
-    expect(screen.getByText("7FQ2-M41K")).toBeTruthy();
-    expect(screen.getByText("B8XR-0TLP")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "I have saved these" }));
-    await signedIn.settled;
   });
 
   it("keeps what was typed when the network fails", async () => {

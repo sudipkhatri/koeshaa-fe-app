@@ -4,23 +4,23 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTable, type SortingState, type Updater } from "@tanstack/react-table";
 import { useMemo } from "react";
 
-import { ChoiceField } from "@/components/ui/ChoiceField";
+import { FilterPills } from "@/components/ui/FilterPills";
 import {
   DataTable,
   dataTableFeatures,
   DataTableToolbar,
   SelectionBar,
   TableCard,
+  useClientPager,
 } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
-import { AdminTextInput } from "@/components/admin/AdminTextInput";
 import { ApiNote } from "@/components/admin/ApiNote";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { useSettings } from "./settings-api";
 import { QueryGate } from "@/components/admin/QueryGate";
 import { settingsColumns, type SettingRow } from "./settings-columns";
-import { useSettingsTableStore, type SettingScopeFilter } from "./settings-table-store";
+import { useSettingsTableStore } from "./settings-table-store";
 
 const SCOPE_OPTIONS = [
   { value: "" as const, label: "admin.allScopes" as const },
@@ -71,48 +71,38 @@ export function SettingsScreen() {
     },
     getRowId: (row) => row.key,
   });
+  const pager = useClientPager(table);
 
   return (
     <AdminPage
       icon="settings"
-      description={translate("admin.pageInfo.settings")}
+      description={translate("admin.settingsIntro")}
       title={translate("admin.settings")}
       gap="gap-4"
     >
-      <p className="max-w-prose text-admin-soft">{translate("admin.settingsIntro")}</p>
-      <div className="flex flex-wrap items-end gap-3">
-        <AdminTextInput
-          className="grow basis-70"
-          type="search"
-          label={translate("admin.search")}
-          placeholder={translate("admin.searchSettingsPlaceholder")}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        <div className="w-full sm:w-50">
-          <ChoiceField
-            label={translate("admin.scope")}
-            value={scope}
-            onChange={(event) => setScope(event.target.value as SettingScopeFilter)}
-          >
-            {SCOPE_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {translate(option.label)}
-              </option>
-            ))}
-          </ChoiceField>
-        </div>
-      </div>
       {scope === "grade_level" ? <ApiNote what={translate("admin.gradeScopeWhat")} /> : null}
-      <SelectionBar table={table} exportName="settings.csv" />
-
       <TableCard>
         <DataTableToolbar
           table={table}
+          search={search}
+          onSearch={setSearch}
+          searchLabel={translate("admin.search")}
+          filters={
+            <FilterPills
+              label={translate("admin.scope")}
+              value={scope}
+              onChange={setScope}
+              options={SCOPE_OPTIONS.map((option) => ({
+                value: option.value,
+                label: translate(option.label),
+              }))}
+            />
+          }
           exportName="settings.csv"
           onRefresh={() => void queryClient.invalidateQueries({ queryKey: ["admin", "settings"] })}
         />
 
+        <SelectionBar table={table} exportName="settings.csv" />
         <QueryGate
           query={settings}
           isEmpty={rows.length === 0}
@@ -121,12 +111,13 @@ export function SettingsScreen() {
         >
           <DataTable
             table={table}
+            pageWindow={pager.pageWindow}
+            footer={pager.footer}
             minWidth="min-w-190"
             fetching={settings.isFetching && !settings.isLoading}
           />
         </QueryGate>
       </TableCard>
-      <p className="text-caption text-admin-soft">{translate("admin.settingsListNote")}</p>
     </AdminPage>
   );
 }

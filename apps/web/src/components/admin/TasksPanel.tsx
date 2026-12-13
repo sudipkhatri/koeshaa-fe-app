@@ -49,7 +49,7 @@ export function TasksPanel() {
         tasks.length > running ? (
           <button
             type="button"
-            className="cursor-pointer text-caption font-semibold text-primary hover:underline"
+            className="cursor-pointer text-caption font-semibold text-primary"
             onClick={clearFinished}
           >
             {translate("admin.tasks.clear")}

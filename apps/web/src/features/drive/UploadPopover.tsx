@@ -142,7 +142,7 @@ export function UploadPopover({
             {translate("drive.dropOrBrowse")}
             <button
               type="button"
-              className="cursor-pointer font-semibold text-primary underline"
+              className="cursor-pointer font-semibold text-primary hover:text-primary-pressed"
               onClick={() => files.current?.click()}
             >
               {translate("drive.browseFiles")}
@@ -150,7 +150,7 @@ export function UploadPopover({
             <span aria-hidden="true">·</span>
             <button
               type="button"
-              className="cursor-pointer font-semibold text-primary underline"
+              className="cursor-pointer font-semibold text-primary hover:text-primary-pressed"
               onClick={() => folder.current?.click()}
             >
               {translate("drive.browseFolder")}

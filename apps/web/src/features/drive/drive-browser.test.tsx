@@ -198,6 +198,7 @@ describe("drive browser", () => {
     await waitFor(() => expect(calls).toEqual(["delete"]));
 
     fireEvent.click(screen.getByRole("button", { name: "Trash" }));
+    expect(screen.queryByRole("button", { name: "List view" })).toBeNull();
     fireEvent.click(
       await screen.findByRole("button", { name: "Restore Chemistry past paper.pdf" }),
     );

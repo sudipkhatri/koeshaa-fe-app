@@ -167,6 +167,13 @@ const paths = {
       strokeLinejoin="round"
     />
   ),
+  restore: (
+    <path
+      d="M4.5 10a5.5 5.5 0 1 0 1.6-3.9M4.5 4v3.5H8M10 7.5V10l2 1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
   trash: (
     <path
       d="M4.5 6h11M8 6V4.5h4V6M6 6l.7 9.5h6.6L14 6"

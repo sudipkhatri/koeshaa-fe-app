@@ -58,7 +58,6 @@ describe("admin settings list", () => {
     );
     expect(names()).toEqual(["auth.device_limit", "sparks.daily_cap"]);
     expect(screen.getByText(/^16 Jul/)).toBeTruthy();
-    expect(screen.getByText(/no pagination/)).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText("Search"), { target: { value: "spark" } });
     expect(names()).toEqual(["sparks.daily_cap"]);
@@ -83,9 +82,10 @@ describe("admin settings list", () => {
     );
     renderAdmin(<SettingsScreen />);
     await screen.findByRole("link", { name: "auth.device_limit" });
-    fireEvent.click(screen.getByLabelText("Scope"));
     fireEvent.click(
-      within(screen.getByRole("listbox")).getByRole("option", { name: "Grade level" }),
+      within(screen.getByRole("group", { name: "Scope" })).getByRole("button", {
+        name: "Grade level",
+      }),
     );
     expect(await screen.findByRole("heading", { name: "No settings match" })).toBeTruthy();
     expect(screen.queryByText(/grade-level settings/)).toBeNull();

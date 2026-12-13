@@ -36,7 +36,7 @@ function ParentLink({ id }: { id: string }) {
   return (
     <Link
       href={`/admin/accounts/${id}`}
-      className="font-medium text-primary underline hover:text-primary-pressed"
+      className="font-semibold text-admin-ink hover:text-primary"
     >
       {parent.data?.name ?? id}
     </Link>

@@ -133,7 +133,7 @@ export function AccountsScreen() {
         <p role="status" className="text-caption text-admin-soft">
           <Link
             href={`/admin/accounts/${created.id}`}
-            className="font-semibold text-primary underline hover:text-primary-pressed"
+            className="font-semibold text-primary hover:text-primary-pressed"
           >
             {translate("admin.accountCreated", { name: created.name })}
           </Link>
@@ -233,6 +233,7 @@ export function AccountsScreen() {
             fetching={page.isFetching && !page.isLoading}
             footer={
               <TablePager
+                pageIndex={cursors.length - 1}
                 shown={users.length}
                 pageSize={pageSize}
                 onPageSize={setPageSize}

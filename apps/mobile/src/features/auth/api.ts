@@ -91,7 +91,7 @@ export function useSignIn() {
           challenge: body.challenge.challenge,
           sentTo: body.challenge.sent_to ?? "",
           step,
-          setupSecret: step === "mfa_setup" ? (body.challenge.authenticator_secret ?? null) : null,
+          setupSecret: null,
           code: "",
         });
         return {
@@ -124,10 +124,9 @@ export function useVerifySignIn() {
         body: { challenge: session.flow.challenge ?? "", code },
       });
       const tokens = requireAccessToken(data?.data.tokens);
-      const recoveryCodes = (tokens.recovery_codes ?? []).filter((code) => code.length > 0);
       await session.signIn(tokens);
       session.setFlow({ setupSecret: null, challenge: null });
-      return { name: tokens.user.name, recoveryCodes };
+      return { name: tokens.user.name, recoveryCodes: [] };
     },
   });
 }

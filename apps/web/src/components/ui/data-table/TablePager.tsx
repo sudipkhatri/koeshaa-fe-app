@@ -64,14 +64,17 @@ export function TablePager({
 }) {
   const { translate } = useMessages();
   const pageSizeId = useId();
-  const [before, after] = translate("admin.showing", { count: "\u0000" }).split("\u0000");
+  const start = shown === 0 ? 0 : pageIndex * pageSize + 1;
+  const end = pageIndex * pageSize + shown;
   return (
     <div className="flex flex-wrap items-center gap-3 border-t border-admin-rule px-5 py-3">
       {summary ?? (
         <p className="text-caption text-admin-soft tabular-nums">
-          {before}
-          <strong className="font-semibold text-admin-ink">{shown}</strong>
-          {after}
+          {translate("admin.showingRange", {
+            start: String(start),
+            end: String(end),
+            total: hasNext ? translate("admin.countMore", { count: end }) : String(end),
+          })}
         </p>
       )}
       {tools}

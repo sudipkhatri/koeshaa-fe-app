@@ -47,7 +47,7 @@ export function LinkParentForm({ userId, onDone }: { userId: string; onDone: () 
   }
 
   return (
-    <div className="flex flex-col gap-3 border-b border-admin-rule bg-admin-page px-6 py-4">
+    <div className="mx-6 mb-4 flex flex-col gap-3 rounded-xl border border-admin-border bg-admin-surface p-4">
       <form
         noValidate
         className="flex flex-wrap items-end gap-3"
@@ -57,12 +57,13 @@ export function LinkParentForm({ userId, onDone }: { userId: string; onDone: () 
         }}
       >
         <AdminTextInput
+          className="min-w-64 grow"
           label={translate("admin.parentIdentifier")}
           value={draft}
           error={inputError || undefined}
           onChange={(event) => setDraft(event.target.value)}
         />
-        <AdminButton type="submit" tone="quiet" pending={found.isFetching}>
+        <AdminButton type="submit" pending={found.isFetching}>
           {translate("admin.findParent")}
         </AdminButton>
         <AdminButton tone="quiet" onClick={onDone}>

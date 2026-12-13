@@ -3,12 +3,11 @@
 import type { components } from "@keoshaa/api-client";
 import { useTable } from "@tanstack/react-table";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 
 import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
-import { AdminButtonLink } from "@/components/admin/AdminButton";
 import { ApiTag } from "@/components/admin/ApiNote";
 import { Panel } from "@/components/admin/Panel";
 import { AdminIcon } from "@/components/admin/AdminIcon";
@@ -17,6 +16,8 @@ import { flattenPages } from "@/lib/pagination";
 import { useDeliveries } from "@/features/webhooks";
 import { useSchoolLeads, homeLeadsColumns, type HomeLeadRow } from "@/features/school-leads";
 import { CountCard } from "./OverviewCards";
+import { DashboardGrid, useDashboardLayout, WidgetsMenu } from "@/components/admin/widgets";
+import { OVERVIEW_WIDGETS, type OverviewWidget } from "./overview-widgets";
 import { useOrganisations } from "@/features/organisations";
 import { QueryGate } from "@/components/admin/QueryGate";
 
@@ -30,6 +31,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function AdminHomeScreen() {
   const { translate } = useMessages();
+  const dashboard = useDashboardLayout("admin_overview", OVERVIEW_WIDGETS);
   const leads = useSchoolLeads(null);
   const organisations = useOrganisations(null, "");
   const failedDeliveries = useDeliveries("failed", null);
@@ -46,90 +48,120 @@ export function AdminHomeScreen() {
   const more = (value: number, hasMore: boolean) =>
     hasMore ? translate("admin.countMore", { count: value }) : String(value);
 
+  const widgets: Record<OverviewWidget, ReactNode> = {
+    organisations: (
+      <CountCard
+        label={translate("admin.organisations")}
+        query={organisations}
+        value={more(schools.length, organisations.hasNextPage)}
+        detail={translate("admin.schoolsActiveMix", {
+          active: count(schools, "active"),
+          suspended: count(schools, "suspended"),
+        })}
+      />
+    ),
+    seats: (
+      <CountCard
+        label={translate("admin.seatsHeld")}
+        value="—"
+        detail={translate("admin.seatsBought")}
+      >
+        <ApiTag />
+      </CountCard>
+    ),
+    open_leads: (
+      <CountCard
+        label={translate("admin.openLeads")}
+        query={leads}
+        value={more(openLeads.length, leads.hasNextPage)}
+        detail={translate("admin.leadMix", {
+          fresh: count(openLeads, "new"),
+          contacted: count(openLeads, "contacted"),
+        })}
+      />
+    ),
+    failed_deliveries: (
+      <CountCard
+        label={translate("admin.failedDeliveriesLabel")}
+        query={failedDeliveries}
+        value={String(failedToday.length)}
+        danger={failedToday.length > 0}
+        detail={translate("admin.failedLastDay")}
+      />
+    ),
+    leads_to_call: (
+      <Panel className="flex h-full flex-col overflow-hidden">
+        <div className="flex items-center gap-3 px-6 py-4">
+          <h2 className="grow text-section font-bold">{translate("admin.leadsToCall")}</h2>
+          <Link
+            className="text-small font-semibold text-primary hover:text-primary-pressed"
+            href="/admin/school-leads"
+          >
+            {translate("admin.allLeads")}
+          </Link>
+        </div>
+        <QueryGate
+          query={leads}
+          isEmpty={openLeads.length === 0}
+          emptyTitle="admin.emptyLeads"
+          emptyMessage="admin.emptyLeadsBody"
+          inset
+        >
+          <LeadsToCall leads={openLeads} translate={translate} />
+        </QueryGate>
+      </Panel>
+    ),
+    needs_a_look: (
+      <Panel className="flex h-full flex-col gap-1 overflow-hidden py-2">
+        <h2 className="px-6 py-3.5 text-section font-bold">{translate("admin.needsALook")}</h2>
+        {failedToday.length > 0 ? (
+          <Alert
+            href="/admin/deliveries"
+            tone="danger"
+            title={failedTitle(failedToday.length, translate)}
+            detail={failedDetail(failedToday, translate)}
+          />
+        ) : null}
+        <Alert
+          href="/admin/organisations"
+          tone="reward"
+          title={translate("admin.seatLimitTitle")}
+        />
+        <Alert href="/admin/organisations" tone="sky" title={translate("admin.contractsTitle")} />
+      </Panel>
+    ),
+  };
+
   return (
     <AdminPage
       icon="overview"
       description={translate("admin.pageInfo.overview")}
       title={translate("admin.overview")}
       actions={
-        <AdminButtonLink href="/admin/organisations">
-          {translate("admin.createSchool")}
-        </AdminButtonLink>
+        <WidgetsMenu
+          widgets={OVERVIEW_WIDGETS}
+          hidden={dashboard.hidden}
+          onToggle={dashboard.toggle}
+          onReset={dashboard.customised ? () => dashboard.reset() : undefined}
+        />
       }
     >
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        <CountCard
-          label={translate("admin.organisations")}
-          query={organisations}
-          value={more(schools.length, organisations.hasNextPage)}
-          detail={translate("admin.schoolsActiveMix", {
-            active: count(schools, "active"),
-            suspended: count(schools, "suspended"),
-          })}
+      {dashboard.ready ? (
+        <DashboardGrid
+          label={translate("admin.dashboardWidgets")}
+          onMove={dashboard.move}
+          onHide={(id) => dashboard.toggle(id as OverviewWidget, false)}
+          items={dashboard.layout
+            .filter((item) => !item.hidden)
+            .map((item) => ({
+              ...item,
+              name: translate(
+                OVERVIEW_WIDGETS.find((widget) => widget.id === item.id)?.label ?? "admin.widgets",
+              ),
+              content: widgets[item.id],
+            }))}
         />
-        <CountCard
-          label={translate("admin.seatsHeld")}
-          value="—"
-          detail={translate("admin.seatsBought")}
-        >
-          <ApiTag />
-        </CountCard>
-        <CountCard
-          label={translate("admin.openLeads")}
-          query={leads}
-          value={more(openLeads.length, leads.hasNextPage)}
-          detail={translate("admin.leadMix", {
-            fresh: count(openLeads, "new"),
-            contacted: count(openLeads, "contacted"),
-          })}
-        />
-        <CountCard
-          label={translate("admin.failedDeliveriesLabel")}
-          query={failedDeliveries}
-          value={String(failedToday.length)}
-          danger={failedToday.length > 0}
-          detail={translate("admin.failedLastDay")}
-        />
-      </div>
-      <div className="flex flex-wrap items-start gap-6">
-        <Panel className="grow-2 basis-105">
-          <div className="flex items-center gap-3 px-6 py-4">
-            <h2 className="grow text-section font-bold">{translate("admin.leadsToCall")}</h2>
-            <Link
-              className="text-small font-semibold text-primary hover:text-primary-pressed"
-              href="/admin/school-leads"
-            >
-              {translate("admin.allLeads")}
-            </Link>
-          </div>
-          <QueryGate
-            query={leads}
-            isEmpty={openLeads.length === 0}
-            emptyTitle="admin.emptyLeads"
-            emptyMessage="admin.emptyLeadsBody"
-            inset
-          >
-            <LeadsToCall leads={openLeads} translate={translate} />
-          </QueryGate>
-        </Panel>
-        <Panel className="flex grow basis-70 flex-col gap-1 py-2">
-          <h2 className="px-6 py-3.5 text-section font-bold">{translate("admin.needsALook")}</h2>
-          {failedToday.length > 0 ? (
-            <Alert
-              href="/admin/deliveries"
-              tone="danger"
-              title={failedTitle(failedToday.length, translate)}
-              detail={failedDetail(failedToday, translate)}
-            />
-          ) : null}
-          <Alert
-            href="/admin/organisations"
-            tone="reward"
-            title={translate("admin.seatLimitTitle")}
-          />
-          <Alert href="/admin/organisations" tone="sky" title={translate("admin.contractsTitle")} />
-        </Panel>
-      </div>
+      ) : null}
     </AdminPage>
   );
 }

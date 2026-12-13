@@ -170,29 +170,23 @@ export function usePublishPool(versionId: string) {
 }
 
 export function draftVersion(versions: PoolVersion[]): PoolVersion | null {
-  return versions.find((version) => version.published_at === null) ?? null;
+  return versions.find((version) => version.state === "draft") ?? null;
 }
 
 export function liveVersion(versions: PoolVersion[]): PoolVersion | null {
-  return (
-    versions
-      .filter((version) => version.published_at !== null)
-      .sort((left, right) => right.version - left.version)[0] ?? null
-  );
+  return versions.find((version) => version.state === "live") ?? null;
 }
 
 export function membership(
   versions: PoolVersion[],
   subject: Pick<SubjectGrade, "id" | "grade_level_id" | "stream_id">,
 ): PoolKind | null {
-  const live = versions
-    .filter(
-      (version) =>
-        version.published_at !== null &&
-        version.grade_level_id === subject.grade_level_id &&
-        (version.stream_id ?? null) === (subject.stream_id ?? null),
-    )
-    .sort((left, right) => right.version - left.version)[0];
+  const live = versions.find(
+    (version) =>
+      version.state === "live" &&
+      version.grade_level_id === subject.grade_level_id &&
+      (version.stream_id ?? null) === (subject.stream_id ?? null),
+  );
   return live?.items.find((item) => item.subject_id === subject.id)?.kind ?? null;
 }
 

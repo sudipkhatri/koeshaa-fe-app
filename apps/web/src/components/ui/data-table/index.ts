@@ -18,3 +18,4 @@ export {
 } from "./table-features";
 export { ROW_CHOICES, type RowChoice, type TableMinWidth } from "./types";
 export { TableCard } from "./TableCard";
+export { useClientPager } from "./useClientPager";

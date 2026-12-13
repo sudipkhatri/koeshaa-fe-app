@@ -43,6 +43,7 @@ export const neDrive: Widen<typeof enDrive> = {
     deleteNamed: "{name} मेटाउनुहोस्",
     restore: "फर्काउनुहोस्",
     restoreNamed: "{name} फर्काउनुहोस्",
+    deleted: "मेटाइएको",
     deletedOn: "{date} मा मेटाइयो",
     emptyFolder: "यो फोल्डर खाली छ",
     emptyFolderBody: "फाइल वा नयाँ फोल्डर थप्नुहोस्।",

@@ -103,7 +103,7 @@ describe("admin curriculum", () => {
     renderAdmin(<CurriculumScreen />);
     expect(await screen.findByRole("heading", { name: "Academic years" })).toBeTruthy();
     expect(await screen.findByText("Current")).toBeTruthy();
-    expect(screen.getByText("Next")).toBeTruthy();
+    expect(within(screen.getByRole("table")).getByText("Next")).toBeTruthy();
     expect(screen.getByText("Past")).toBeTruthy();
     const text = document.body.textContent ?? "";
     expect(text.indexOf("2083")).toBeLessThan(text.indexOf("2084"));
@@ -130,6 +130,12 @@ describe("admin curriculum", () => {
     expect(await screen.findByRole("heading", { name: "Streams" })).toBeTruthy();
     expect(await screen.findByText("Science")).toBeTruthy();
     expect(screen.getByText("sci")).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: /Stream/ })).toBeTruthy();
+    const toolbar = screen.getByRole("button", { name: "Add a stream" }).parentElement!;
+    const buttons = within(toolbar)
+      .getAllByRole("button")
+      .map((button) => button.textContent);
+    expect(buttons.indexOf("Add a stream")).toBe(buttons.indexOf("Export") - 1);
   });
 
   it("hides retired grades until Show retired is checked", async () => {

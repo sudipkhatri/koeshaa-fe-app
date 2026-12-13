@@ -40,6 +40,7 @@ export const enDrive = {
     deleteNamed: "Delete {name}",
     restore: "Restore",
     restoreNamed: "Restore {name}",
+    deleted: "Deleted",
     deletedOn: "Deleted {date}",
     emptyFolder: "This folder is empty",
     emptyFolderBody: "Add a file or a new folder.",

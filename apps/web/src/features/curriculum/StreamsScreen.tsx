@@ -15,6 +15,7 @@ export function StreamsScreen() {
       icon="curriculum"
       title={translate("admin.streams")}
       description={translate("admin.streamsSubtitle")}
+      gap="gap-4"
     >
       <StreamsPanel includeRetired={showRetired} onIncludeRetiredChange={setShowRetired} />
     </AdminPage>

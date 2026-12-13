@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { useMessages } from "@/lib/locale";
 
 import type { DriveNode } from "./api";
@@ -14,11 +16,13 @@ function ItemCard({
   selected,
   onToggle,
   onAction,
+  rowAction,
 }: {
   node: DriveNode;
   selected: boolean;
   onToggle: (id: string, range: boolean) => void;
   onAction: (action: NodeAction, node: DriveNode) => void;
+  rowAction?: (node: DriveNode) => ReactNode;
 }) {
   const { locale, translate } = useMessages();
   const isFolder = node.kind === "folder";
@@ -33,17 +37,19 @@ function ItemCard({
     <li
       className={`group relative flex w-full items-center gap-2.5 rounded-xl border py-2 pr-1 pl-2.5 sm:w-60 ${selected ? "border-primary bg-admin-brand-soft" : "border-admin-border bg-admin-surface hover:border-admin-faint hover:bg-admin-subtle"}`}
     >
-      <input
-        type="checkbox"
-        aria-label={translate("drive.selectNamed", { name: node.name })}
-        checked={selected}
-        className={`relative z-10 size-4 shrink-0 cursor-pointer accent-primary ${selected ? "" : "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100"}`}
-        onClick={(event) => onToggle(node.id, event.shiftKey)}
-        onChange={() => undefined}
-      />
+      {rowAction ? null : (
+        <input
+          type="checkbox"
+          aria-label={translate("drive.selectNamed", { name: node.name })}
+          checked={selected}
+          className={`relative z-10 size-4 shrink-0 cursor-pointer accent-primary ${selected ? "" : "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100"}`}
+          onClick={(event) => onToggle(node.id, event.shiftKey)}
+          onChange={() => undefined}
+        />
+      )}
       <NodeGlyph node={node} className="size-5" />
       <div className="min-w-0 grow">
-        {isFolder ? (
+        {isFolder && !rowAction ? (
           <button
             type="button"
             aria-label={translate("drive.openNamed", { name: node.name })}
@@ -60,7 +66,7 @@ function ItemCard({
         <p className="truncate text-micro text-admin-faint">{detail}</p>
       </div>
       <div className="relative z-10">
-        <ItemMenu node={node} onAction={onAction} />
+        {rowAction ? rowAction(node) : <ItemMenu node={node} onAction={onAction} />}
       </div>
     </li>
   );
@@ -72,11 +78,13 @@ export function DriveGrid({
   selected,
   onToggle,
   onAction,
+  rowAction,
 }: {
   items: DriveNode[];
   selected: ReadonlySet<string>;
   onToggle: (id: string, range: boolean) => void;
   onAction: (action: NodeAction, node: DriveNode) => void;
+  rowAction?: (node: DriveNode) => ReactNode;
 }) {
   const { translate } = useMessages();
   const groups = [
@@ -102,6 +110,7 @@ export function DriveGrid({
                   selected={selected.has(node.id)}
                   onToggle={onToggle}
                   onAction={onAction}
+                  rowAction={rowAction}
                 />
               ))}
             </ul>

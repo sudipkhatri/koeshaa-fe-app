@@ -11,10 +11,12 @@ import {
   SelectionBar,
   dataTableFeatures,
   TableCard,
+  useClientPager,
 } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
 import { AdminButton } from "@/components/admin/AdminButton";
+import { AdminIcon } from "@/components/admin/AdminIcon";
 import { orderedYears, useAcademicYears, yearPlace } from "./curriculum-api";
 import { kathmanduDate } from "@/lib/format";
 import { QueryGate } from "@/components/admin/QueryGate";
@@ -58,9 +60,10 @@ export function AcademicYears() {
     },
     getRowId: (row) => row.id,
   });
+  const pager = useClientPager(table);
 
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex min-h-0 min-w-0 flex-col gap-4">
       {adding ? <YearForm onDone={() => setAdding(false)} /> : null}
       {editing ? (
         <YearForm key={editing.id} year={editing} onDone={() => setEditingId(null)} />
@@ -76,7 +79,6 @@ export function AcademicYears() {
           actions={
             <>
               <AdminButton
-                tone="primary"
                 aria-expanded={adding}
                 size="toolbar"
                 onClick={() => {
@@ -84,6 +86,7 @@ export function AcademicYears() {
                   setEditingId(null);
                 }}
               >
+                <AdminIcon name="plus" className="size-3.5" />
                 {translate("admin.addYear")}
               </AdminButton>
             </>
@@ -99,6 +102,8 @@ export function AcademicYears() {
           <SelectionBar table={table} exportName="academic-years.csv" />
           <DataTable
             table={table}
+            pageWindow={pager.pageWindow}
+            footer={pager.footer}
             minWidth="min-w-190"
             fetching={years.isFetching && !years.isLoading}
             rowClassName={(row) =>

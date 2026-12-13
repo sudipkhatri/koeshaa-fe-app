@@ -135,6 +135,7 @@ export function SchoolLeadsScreen() {
             fetching={page.isFetching && !page.isLoading}
             footer={
               <TablePager
+                pageIndex={cursors.length - 1}
                 shown={leads.length}
                 pageSize={pageSize}
                 onPageSize={setPageSize}

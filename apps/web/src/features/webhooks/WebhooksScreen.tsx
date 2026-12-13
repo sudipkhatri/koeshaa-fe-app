@@ -10,6 +10,7 @@ import {
   DataTableToolbar,
   SelectionBar,
   TableCard,
+  useClientPager,
 } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
@@ -17,7 +18,7 @@ import { AdminButton } from "@/components/admin/AdminButton";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { flattenPages } from "@/lib/pagination";
 import { useWebhooks } from "./webhooks-api";
-import { LoadMore, QueryGate } from "@/components/admin/QueryGate";
+import { QueryGate } from "@/components/admin/QueryGate";
 import { ADD_WEBHOOK_ID, AddWebhook, SigningSecret } from "./WebhookForm";
 import { webhooksColumns } from "./webhooks-columns";
 import { useWebhooksTableStore } from "./webhooks-table-store";
@@ -43,6 +44,7 @@ export function WebhooksScreen() {
     },
     getRowId: (row) => row.id,
   });
+  const pager = useClientPager(table, webhooks);
 
   return (
     <AdminPage
@@ -79,14 +81,9 @@ export function WebhooksScreen() {
         >
           <DataTable
             table={table}
+            pageWindow={pager.pageWindow}
+            footer={pager.footer}
             fetching={webhooks.isFetching && !webhooks.isLoading}
-            footer={
-              <LoadMore
-                hasNextPage={webhooks.hasNextPage}
-                pending={webhooks.isFetchingNextPage}
-                onLoad={() => void webhooks.fetchNextPage()}
-              />
-            }
           />
         </QueryGate>
       </TableCard>

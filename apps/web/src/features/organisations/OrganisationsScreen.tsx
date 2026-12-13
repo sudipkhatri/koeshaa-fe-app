@@ -66,7 +66,7 @@ export function OrganisationsScreen() {
           {translate("admin.schoolCreatedNamed", { name: created.name })}{" "}
           <Link
             href={`/admin/organisations/${created.id}`}
-            className="font-semibold text-primary underline hover:text-primary-pressed"
+            className="font-semibold text-primary hover:text-primary-pressed"
           >
             {translate("admin.openTheSchool")}
           </Link>
@@ -171,6 +171,7 @@ function AllOrganisations({ onCreate }: { onCreate: () => void }) {
             fetching={page.isFetching && !page.isLoading}
             footer={
               <TablePager
+                pageIndex={cursors.length - 1}
                 shown={organisations.length}
                 pageSize={pageSize}
                 onPageSize={setPageSize}

@@ -136,7 +136,7 @@ export function ColumnFilter<TData extends RowData>({
               {active ? (
                 <button
                   type="button"
-                  className="cursor-pointer self-start text-micro font-semibold text-primary hover:underline"
+                  className="cursor-pointer self-start text-micro font-semibold text-primary"
                   onClick={() => column.setFilterValue(undefined)}
                 >
                   {translate("admin.clearFilter")}

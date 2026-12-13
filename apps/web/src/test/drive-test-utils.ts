@@ -20,6 +20,7 @@ export function node(overrides: Partial<DriveNode> = {}): DriveNode {
     size: 2_516_582,
     content_type: "application/pdf",
     scan_status: "clean",
+    child_count: null,
     created_by: "01JBK7R4M2QX8T3WF6N0ZVYC9D",
     created_at: "2026-11-17T04:15:00Z",
     updated_at: "2026-11-17T04:15:00Z",

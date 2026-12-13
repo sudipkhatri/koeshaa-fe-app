@@ -125,7 +125,7 @@ export function SchoolHomeScreen({ organisationId }: { organisationId: string })
             </h2>
             <Link
               href={`/school/${organisationId}/progress`}
-              className="text-caption font-semibold text-primary underline hover:text-primary-pressed"
+              className="text-caption font-semibold text-primary hover:text-primary-pressed"
             >
               {translate("school.allProgress")}
             </Link>

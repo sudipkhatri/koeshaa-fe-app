@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { DataTable, dataTableFeatures } from "@/components/ui/data-table";
+import { DataTable, dataTableFeatures, useClientPager } from "@/components/ui/data-table";
 import { recordFormFailure, fieldText } from "@/lib/form-errors";
 import { useMessages } from "@/lib/locale";
 
@@ -15,7 +15,7 @@ import { SchoolPage } from "./SchoolPage";
 import {
   accountReference,
   useAddMember,
-  useMembersPage,
+  useMembers,
   useMySchools,
   type Member,
 } from "./school-api";
@@ -35,10 +35,9 @@ export function SchoolPeopleScreen({ organisationId }: { organisationId: string 
   const { locale, translate } = useMessages();
   const mine = useMySchools();
   const school = mine.data?.find((item) => item.organisation_id === organisationId);
-  const [cursorStack, setCursorStack] = useState<(string | null)[]>([null]);
-  const cursor = cursorStack[cursorStack.length - 1] ?? null;
-  const members = useMembersPage(organisationId, cursor, true);
-  const rows = members.data?.items ?? emptyMembers;
+  const members = useMembers(organisationId, true);
+  const loaded = members.data?.pages.flatMap((page) => page.items);
+  const rows = loaded?.length ? loaded : emptyMembers;
   const [adding, setAdding] = useState(false);
   const [sorting, setSorting] = useState<SortingState>([]);
 
@@ -46,7 +45,7 @@ export function SchoolPeopleScreen({ organisationId }: { organisationId: string 
     locale,
     translate,
     organisationId,
-    onRemoved: () => setCursorStack([null]),
+    onRemoved: () => undefined,
   });
 
   const table = useTable({
@@ -59,6 +58,7 @@ export function SchoolPeopleScreen({ organisationId }: { organisationId: string 
     },
     getRowId: (row) => row.user_id,
   });
+  const pager = useClientPager(table, members);
 
   return (
     <SchoolPage
@@ -86,7 +86,6 @@ export function SchoolPeopleScreen({ organisationId }: { organisationId: string 
             organisationId={organisationId}
             onAdded={() => {
               setAdding(false);
-              setCursorStack([null]);
             }}
           />
         ) : null}
@@ -107,34 +106,8 @@ export function SchoolPeopleScreen({ organisationId }: { organisationId: string 
             bare
             minWidth="min-w-190"
             fetching={members.isFetching && !members.isLoading}
-            footer={
-              <div className="flex flex-wrap items-center gap-3 border-t border-admin-rule bg-admin-subtle px-4.5 py-3">
-                <p className="text-caption text-admin-soft">
-                  {translate("school.showing", { count: String(rows.length) })}
-                </p>
-                <div className="ml-auto flex gap-1.5">
-                  <SchoolButton
-                    tone="quiet"
-                    size="sm"
-                    disabled={cursorStack.length <= 1 || members.isFetching}
-                    onClick={() => setCursorStack((stack) => stack.slice(0, -1))}
-                  >
-                    {translate("school.previous")}
-                  </SchoolButton>
-                  <SchoolButton
-                    tone="quiet"
-                    size="sm"
-                    disabled={!members.data?.nextCursor || members.isFetching}
-                    onClick={() => {
-                      const next = members.data?.nextCursor;
-                      if (next) setCursorStack((stack) => [...stack, next]);
-                    }}
-                  >
-                    {translate("school.next")}
-                  </SchoolButton>
-                </div>
-              </div>
-            }
+            pageWindow={pager.pageWindow}
+            footer={pager.footer}
           />
         )}
       </Panel>

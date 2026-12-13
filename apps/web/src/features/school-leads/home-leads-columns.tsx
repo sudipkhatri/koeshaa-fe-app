@@ -32,7 +32,7 @@ export function homeLeadsColumns(opts: { locale: Locale; translate: (key: Messag
       cell: (info) => (
         <>
           <Link
-            className="font-medium text-primary underline hover:text-primary-pressed"
+            className="font-semibold text-admin-ink hover:text-primary"
             href={`/admin/school-leads/${info.row.original.id}`}
           >
             {info.getValue()}

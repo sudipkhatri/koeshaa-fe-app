@@ -66,7 +66,7 @@ export function SchoolClassProgressScreen({
       actions={
         <Link
           href={`/school/${organisationId}/progress`}
-          className="text-caption font-semibold text-primary underline"
+          className="text-caption font-semibold text-primary hover:text-primary-pressed"
         >
           {translate("school.progress")}
         </Link>
@@ -129,7 +129,7 @@ export function SchoolClassProgressScreen({
               >
                 <Link
                   href={`/school/${organisationId}/students/${row.student_id}`}
-                  className="font-semibold text-primary underline"
+                  className="font-semibold text-admin-ink hover:text-primary"
                 >
                   {row.name}
                 </Link>
@@ -179,7 +179,7 @@ export function SchoolClassProgressScreen({
                 <li key={row.student_id} className="flex justify-between gap-3 text-caption">
                   <Link
                     href={`/school/${organisationId}/students/${row.student_id}`}
-                    className="font-semibold text-primary underline"
+                    className="font-semibold text-admin-ink hover:text-primary"
                   >
                     {row.name}
                   </Link>

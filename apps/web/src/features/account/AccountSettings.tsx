@@ -7,18 +7,21 @@ import { PageTabs } from "@/components/admin/PageTabs";
 import { useMessages } from "@/lib/locale";
 
 import type { AccountSection } from "./AccountTabs";
-import { AccountNotifications } from "./AccountNotifications";
 import { AccountProfile } from "./AccountProfile";
 import { AuthenticatorPanel } from "./AuthenticatorPanel";
 import { useMe } from "./api";
 import { CloseAccount } from "./CloseAccount";
 import { DevicesPanel } from "./DevicesPanel";
+import { useNotificationStream } from "./notification-stream";
+import { useUnreadCount } from "./notifications-api";
+import { NotificationList } from "./NotificationList";
+import { NotificationPreferences } from "./NotificationPreferences";
 import { PasswordForm } from "./PasswordForm";
 
 const FIRST_TAB: Record<AccountSection, string> = {
   profile: "profile",
   security: "password",
-  notifications: "notifications",
+  notifications: "inbox",
 };
 
 /** Every account setting as a section list beside its panel; session handlers come from the shell so it can clear its own state. */
@@ -37,6 +40,8 @@ export function AccountSettings({
   const me = useMe();
   const data = me.data;
   const [tab, setTab] = useState(FIRST_TAB[section]);
+  const live = useNotificationStream();
+  const unread = useUnreadCount().data ?? 0;
   return (
     <QueryGate
       query={me}
@@ -78,10 +83,18 @@ export function AccountSettings({
                 panel: <DevicesPanel onSignOutEverywhere={onSignOutEverywhere} />,
               },
               {
-                id: "notifications",
-                label: translate("account.notifications"),
+                id: "notificationSettings",
+                label: translate("account.tabs.notificationSettings"),
                 icon: "bell",
-                panel: <AccountNotifications />,
+                panel: <NotificationPreferences />,
+              },
+              {
+                id: "inbox",
+                label: translate("account.tabs.inbox"),
+                icon: "bell",
+                hint: unread > 0 ? String(unread) : undefined,
+                hintTone: "alert",
+                panel: <NotificationList live={live} />,
               },
               {
                 id: "close",

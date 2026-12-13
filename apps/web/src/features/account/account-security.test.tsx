@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
 
-import { server } from "@/test/server";
+import { API, server } from "@/test/server";
 
 import { AccountSettings } from "./AccountSettings";
 import { ME, apiError, me, phone, renderAccount, serveMe } from "@/test/account-test-utils";
@@ -66,6 +66,20 @@ function card(title: string): HTMLElement {
 }
 
 describe("account security", () => {
+  it("splits notification settings from the inbox and shows the unread count", async () => {
+    serveMe();
+    server.use(
+      http.get(`${API}/api/v1/notifications/unread-count`, () =>
+        HttpResponse.json({ success: true, data: { unread: 3 } }),
+      ),
+    );
+    renderSecurity();
+    expect(await screen.findByRole("tab", { name: "Notification settings" })).toBeTruthy();
+    const inbox = await screen.findByRole("tab", { name: /^Notifications inbox/ });
+    await waitFor(() => expect(within(inbox).getByText("3")).toBeTruthy());
+    expect(screen.getByRole("tab", { name: "Devices and sessions" })).toBeTruthy();
+  });
+
   it("changes the password with the current one", async () => {
     let body: unknown;
     serveMe();

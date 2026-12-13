@@ -49,7 +49,7 @@ export function SchoolProgressScreen({ organisationId }: { organisationId: strin
                 </div>
                 <Link
                   href={`/school/${organisationId}/progress/${card.grade_level_id}${card.section ? `?section=${encodeURIComponent(card.section)}` : ""}`}
-                  className="text-caption font-semibold text-primary underline hover:text-primary-pressed"
+                  className="text-caption font-semibold text-primary hover:text-primary-pressed"
                 >
                   {translate("school.openClass")}
                 </Link>

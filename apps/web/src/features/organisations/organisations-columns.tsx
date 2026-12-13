@@ -31,7 +31,7 @@ export function organisationsColumns(opts: {
       cell: (info) => (
         <Link
           href={`/admin/organisations/${info.row.original.id}`}
-          className="font-medium text-primary underline hover:text-primary-pressed"
+          className="font-semibold text-admin-ink hover:text-primary"
         >
           {info.getValue()}
         </Link>

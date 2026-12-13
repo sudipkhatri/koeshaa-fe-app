@@ -148,7 +148,7 @@ export function AccountSupport({ user }: { user: User }) {
           <p className="text-caption text-admin-soft">{translate("admin.closeWait")}</p>
           <Link
             href="/admin/account-states"
-            className="text-caption font-semibold text-primary underline hover:text-primary-pressed"
+            className="text-caption font-semibold text-primary hover:text-primary-pressed"
           >
             {translate("admin.closeStop")}
           </Link>
@@ -173,7 +173,7 @@ export function AccountSupport({ user }: { user: User }) {
         <p className="text-caption text-admin-soft">
           <Link
             href={`/admin/accounts/${user.id}/access`}
-            className="font-semibold text-primary underline hover:text-primary-pressed"
+            className="font-semibold text-primary hover:text-primary-pressed"
           >
             {translate("admin.accessScreen")}
           </Link>

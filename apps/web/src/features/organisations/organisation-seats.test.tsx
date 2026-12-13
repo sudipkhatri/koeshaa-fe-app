@@ -262,6 +262,7 @@ describe("currentContract", () => {
         price_per_seat_paisa: 100,
         status: "active",
         created_at: "2026-01-01T00:00:00Z",
+        ends_on: "2027-03-31",
       },
       {
         id: "2",
@@ -273,6 +274,7 @@ describe("currentContract", () => {
         price_per_seat_paisa: 200,
         status: "active",
         created_at: "2026-01-02T00:00:00Z",
+        ends_on: "2027-03-31",
       },
     ];
     expect(currentContract(contracts, YEAR_ID)?.id).toBe("2");

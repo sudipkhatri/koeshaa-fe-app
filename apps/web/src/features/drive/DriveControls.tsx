@@ -8,7 +8,9 @@ import { useMessages } from "@/lib/locale";
 
 import { FILE_TYPES, type FileType, type SortDirection, type SortKey } from "./drive-filter";
 
-export type Layout = "grid" | "list";
+import { LayoutSwitch, type Layout } from "./LayoutSwitch";
+
+export type { Layout };
 
 const SORTS: readonly [SortKey, "drive.sortName" | "drive.sortSize" | "drive.sortUpdated"][] = [
   ["name", "drive.sortName"],
@@ -122,23 +124,7 @@ export function DriveControls({
             {upload}
           </>
         ) : null}
-        <div
-          role="group"
-          className="inline-flex rounded-square border border-admin-border bg-admin-surface p-0.75"
-        >
-          {(["grid", "list"] as const).map((item) => (
-            <button
-              key={item}
-              type="button"
-              aria-pressed={layout === item}
-              aria-label={translate(item === "grid" ? "drive.gridView" : "drive.listView")}
-              className={`inline-flex size-9 cursor-pointer items-center justify-center rounded-md ${layout === item ? "bg-admin-chip text-admin-ink" : "text-admin-soft hover:text-admin-ink"}`}
-              onClick={() => onLayout(item)}
-            >
-              <AdminIcon name={item} className="size-4" />
-            </button>
-          ))}
-        </div>
+        <LayoutSwitch layout={layout} onLayout={onLayout} />
       </div>
     </div>
   );

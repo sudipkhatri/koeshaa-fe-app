@@ -135,7 +135,7 @@ export function SchoolDetailsScreen({ organisationId }: { organisationId: string
                       <div className="rounded-xl bg-admin-subtle px-3.5 py-3">
                         <Link
                           href={`/school/${item.organisation_id}`}
-                          className="block text-caption font-semibold text-primary underline hover:text-primary-pressed"
+                          className="block text-caption font-semibold text-admin-ink hover:text-primary"
                         >
                           {item.name}
                         </Link>

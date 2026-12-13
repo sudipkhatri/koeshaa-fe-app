@@ -1,0 +1,66 @@
+import type { WidgetOption } from "@/components/admin/widgets";
+
+export const OVERVIEW_WIDGETS = [
+  {
+    id: "organisations",
+    label: "admin.organisations",
+    description: "admin.widgetAbout.organisations",
+    icon: "schools",
+    x: 0,
+    y: 0,
+    w: 3,
+    h: 3,
+  },
+  {
+    id: "seats",
+    label: "admin.seatsHeld",
+    description: "admin.widgetAbout.seats",
+    icon: "accounts",
+    x: 3,
+    y: 0,
+    w: 3,
+    h: 3,
+  },
+  {
+    id: "open_leads",
+    label: "admin.openLeads",
+    description: "admin.widgetAbout.openLeads",
+    icon: "leads",
+    x: 6,
+    y: 0,
+    w: 3,
+    h: 3,
+  },
+  {
+    id: "failed_deliveries",
+    label: "admin.failedDeliveriesLabel",
+    description: "admin.widgetAbout.failedDeliveries",
+    icon: "deliveries",
+    x: 9,
+    y: 0,
+    w: 3,
+    h: 3,
+  },
+  {
+    id: "leads_to_call",
+    label: "admin.leadsToCall",
+    description: "admin.widgetAbout.leadsToCall",
+    icon: "phone",
+    x: 0,
+    y: 4,
+    w: 8,
+    h: 9,
+  },
+  {
+    id: "needs_a_look",
+    label: "admin.needsALook",
+    description: "admin.widgetAbout.needsALook",
+    icon: "alert",
+    x: 8,
+    y: 4,
+    w: 4,
+    h: 9,
+  },
+] as const satisfies readonly WidgetOption<string>[];
+
+export type OverviewWidget = (typeof OVERVIEW_WIDGETS)[number]["id"];

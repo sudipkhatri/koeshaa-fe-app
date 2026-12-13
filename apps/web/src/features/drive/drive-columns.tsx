@@ -1,6 +1,7 @@
 "use client";
 
 import type { Locale, MessageKey } from "@keoshaa/i18n";
+import type { ReactNode } from "react";
 import { createColumnHelper } from "@tanstack/react-table";
 
 import { type DataTableFeatures } from "@/components/ui/data-table";
@@ -25,9 +26,11 @@ export function driveColumns(opts: {
   onAction: (action: NodeAction, node: DriveNode) => void;
   selected: ReadonlySet<string>;
   onToggle: (id: string, range: boolean) => void;
+  /** Trash: replaces the checkbox, folder link and "⋮" menu with this one action. */
+  rowAction?: (node: DriveNode) => ReactNode;
 }) {
-  const { locale, translate, onAction, selected, onToggle } = opts;
-  return helper.columns([
+  const { locale, translate, onAction, selected, onToggle, rowAction } = opts;
+  const columns = helper.columns([
     helper.display({
       id: "select",
       header: () => <span className="sr-only">{translate("drive.selection")}</span>,
@@ -49,7 +52,7 @@ export function driveColumns(opts: {
       header: translate("drive.name"),
       cell: (info) => {
         const node = info.row.original;
-        if (node.kind === "folder") {
+        if (node.kind === "folder" && !rowAction) {
           return (
             <button
               type="button"
@@ -83,8 +86,9 @@ export function driveColumns(opts: {
         return formatBytes(info.getValue(), locale);
       },
     }),
-    helper.accessor("updated_at", {
-      header: translate("drive.updated"),
+    helper.accessor((row) => (rowAction ? (row.trashed_at ?? row.updated_at) : row.updated_at), {
+      id: "updated",
+      header: translate(rowAction ? "drive.deleted" : "drive.updated"),
       meta: { muted: true },
       cell: (info) => formatDay(info.getValue(), locale),
     }),
@@ -92,7 +96,13 @@ export function driveColumns(opts: {
       id: "actions",
       header: () => <span className="sr-only">{translate("drive.actions")}</span>,
       meta: { align: "right" },
-      cell: (info) => <ItemMenu node={info.row.original} onAction={onAction} />,
+      cell: (info) =>
+        rowAction ? (
+          rowAction(info.row.original)
+        ) : (
+          <ItemMenu node={info.row.original} onAction={onAction} />
+        ),
     }),
   ]);
+  return rowAction ? columns.slice(1) : columns;
 }

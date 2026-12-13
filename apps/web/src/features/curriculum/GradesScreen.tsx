@@ -16,6 +16,7 @@ export function GradesScreen() {
       icon="curriculum"
       title={translate("admin.gradeLevels")}
       description={translate("admin.gradeLevelsSubtitle")}
+      gap="gap-4"
     >
       <GradeLevels
         includeRetired={showRetired}

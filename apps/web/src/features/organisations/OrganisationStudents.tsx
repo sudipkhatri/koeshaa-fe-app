@@ -50,7 +50,7 @@ export function OrganisationStudents({ organisationId }: { organisationId: strin
       </dl>
       <Link
         href={`/school/${organisationId}`}
-        className="text-caption font-semibold text-primary underline hover:text-primary-pressed"
+        className="text-caption font-semibold text-primary hover:text-primary-pressed"
       >
         {translate("admin.openSchoolView")}
       </Link>

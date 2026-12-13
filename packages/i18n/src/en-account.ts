@@ -4,7 +4,9 @@ export const enAccount = {
     tabs: {
       password: "Change password",
       authenticator: "Authenticator",
-      devices: "Devices",
+      devices: "Devices and sessions",
+      notificationSettings: "Notification settings",
+      inbox: "Notifications inbox",
       close: "Close account",
       on: "On",
       off: "Off",

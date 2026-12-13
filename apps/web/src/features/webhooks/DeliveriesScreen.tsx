@@ -138,6 +138,7 @@ export function DeliveriesScreen() {
             fetching={page.isFetching && !page.isLoading}
             footer={
               <TablePager
+                pageIndex={cursors.length - 1}
                 shown={deliveries.length}
                 pageSize={pageSize}
                 onPageSize={setPageSize}

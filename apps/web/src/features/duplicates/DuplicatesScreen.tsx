@@ -74,6 +74,7 @@ export function DuplicatesScreen() {
           ))}
           <div className="overflow-hidden rounded-2xl bg-admin-surface shadow-soft">
             <TablePager
+              pageIndex={cursors.length - 1}
               shown={items.length}
               pageSize={pageSize}
               pending={page.isFetching}

@@ -135,12 +135,28 @@ describe("admin subjects", () => {
     expect(screen.getByText("phy11")).toBeTruthy();
     expect(screen.getByText("Compulsory")).toBeTruthy();
     expect(screen.getByText("Optional")).toBeTruthy();
-    expect(screen.getByText("Not in the pool")).toBeTruthy();
+    expect(within(screen.getByRole("table")).getByText("Not in the pool")).toBeTruthy();
     expect(screen.getAllByText("Available").length).toBeGreaterThan(0);
     expect(screen.getByText("Partly ready")).toBeTruthy();
     expect(screen.getByText("1–3 of 3")).toBeTruthy();
     expect(screen.queryByText(/cannot be changed or removed once it exists/)).toBeNull();
     expect(screen.queryByText("Old Science")).toBeNull();
+  });
+
+  it("asks the server for subjects in the pool only", async () => {
+    const seen: (string | null)[] = [];
+    mockSubjects();
+    server.use(
+      http.get(`${API}/api/v1/curriculum/subjects`, ({ request }) => {
+        seen.push(new URL(request.url).searchParams.get("in_pool"));
+        return HttpResponse.json({ success: true, data: [] });
+      }),
+    );
+    renderAdmin(<SubjectsScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: "In the pool" }));
+    await waitFor(() => expect(seen).toContain("true"));
+    fireEvent.click(screen.getByRole("button", { name: "Not in the pool" }));
+    await waitFor(() => expect(seen).toContain("false"));
   });
 
   it("shows retired subjects when the toggle is on", async () => {

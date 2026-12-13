@@ -13,6 +13,7 @@ const buttonTone = {
 
 const buttonSize = {
   sm: "md:h-9 px-3 text-caption",
+  icon: "min-w-12 md:size-9 md:min-w-0",
   toolbar: "md:h-10 px-3.5 text-caption",
   compact: "md:h-10 px-3.5 text-caption",
   md: "md:h-10 px-4 text-small",

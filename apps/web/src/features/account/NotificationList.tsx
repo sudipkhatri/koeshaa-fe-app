@@ -115,6 +115,7 @@ export function NotificationList({ live }: { live: StreamStatus }) {
         </ul>
         <div className="border-t border-admin-rule">
           <TablePager
+            pageIndex={cursors.length - 1}
             shown={items.length}
             pageSize={pageSize}
             onPageSize={(next) => {

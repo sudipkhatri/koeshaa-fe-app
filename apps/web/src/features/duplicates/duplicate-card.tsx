@@ -233,7 +233,7 @@ function AccountColumn({
       {user ? (
         <Link
           href={`/admin/accounts/${user.id}`}
-          className="mt-3.5 inline-block text-caption font-semibold text-primary underline hover:text-primary-pressed"
+          className="mt-3.5 inline-block text-caption font-semibold text-primary hover:text-primary-pressed"
         >
           {openLabel}
         </Link>

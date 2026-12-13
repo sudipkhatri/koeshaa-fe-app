@@ -12,6 +12,7 @@ export function CurriculumScreen() {
       icon="curriculum"
       title={translate("admin.academicYears")}
       description={translate("admin.academicYearsSubtitle")}
+      gap="gap-4"
     >
       <AcademicYears />
     </AdminPage>

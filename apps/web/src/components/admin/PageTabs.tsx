@@ -10,6 +10,8 @@ export interface PageTab {
   icon: AdminIconName;
   /** A short line under the label, such as "On" or "3 devices". */
   hint?: string;
+  /** "alert" shows the hint as a red count (e.g. unread notifications). */
+  hintTone?: "alert";
   danger?: boolean;
   panel: ReactNode;
 }
@@ -96,7 +98,9 @@ export function PageTabs({
               )}
               {tab.label}
               {tab.hint ? (
-                <span className="ml-auto rounded-full bg-admin-chip px-2 text-tag font-semibold text-admin-soft">
+                <span
+                  className={`ml-auto rounded-full px-2 text-tag font-semibold ${tab.hintTone === "alert" ? "bg-danger-tint text-on-danger-tint" : "bg-admin-chip text-admin-soft"}`}
+                >
                   {tab.hint}
                 </span>
               ) : null}

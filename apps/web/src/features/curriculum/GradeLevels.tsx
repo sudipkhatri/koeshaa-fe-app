@@ -11,6 +11,7 @@ import {
   SelectionBar,
   dataTableFeatures,
   TableCard,
+  useClientPager,
 } from "@/components/ui/data-table";
 import { useMessages } from "@/lib/locale";
 
@@ -71,9 +72,10 @@ export function GradeLevels({
     },
     getRowId: (row) => row.id,
   });
+  const pager = useClientPager(table);
 
   return (
-    <section className="flex min-w-0 flex-col gap-3">
+    <section className="flex min-h-0 min-w-0 flex-col gap-4">
       {adding ? <GradeForm onDone={() => setAdding(false)} /> : null}
       {editing ? (
         <GradeForm key={editing.id} grade={editing} onDone={() => setEditingId(null)} />
@@ -88,10 +90,6 @@ export function GradeLevels({
           }
           actions={
             <>
-              <AdminButton size="toolbar" aria-expanded={adding} onClick={() => setAdding(!adding)}>
-                <AdminIcon name="plus" className="size-3.5" />
-                {translate("admin.addGrade")}
-              </AdminButton>
               <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 md:min-h-0">
                 <input
                   type="checkbox"
@@ -101,6 +99,10 @@ export function GradeLevels({
                 />
                 <span className="text-caption">{translate("admin.showRetired")}</span>
               </label>
+              <AdminButton size="toolbar" aria-expanded={adding} onClick={() => setAdding(!adding)}>
+                <AdminIcon name="plus" className="size-3.5" />
+                {translate("admin.addGrade")}
+              </AdminButton>
             </>
           }
         />
@@ -114,6 +116,8 @@ export function GradeLevels({
           <SelectionBar table={table} exportName="grades.csv" />
           <DataTable
             table={table}
+            pageWindow={pager.pageWindow}
+            footer={pager.footer}
             minWidth="min-w-150"
             fetching={grades.isFetching && !grades.isLoading}
           />

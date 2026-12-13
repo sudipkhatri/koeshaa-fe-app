@@ -26,7 +26,7 @@ export function settingsColumns(opts: { locale: Locale; translate: (key: Message
       cell: (info) => (
         <Link
           href={`/admin/settings/${encodeURIComponent(info.getValue())}`}
-          className="text-caption font-medium text-primary underline hover:text-primary-pressed"
+          className="text-caption font-semibold text-admin-ink hover:text-primary"
         >
           {info.getValue()}
         </Link>

@@ -7,7 +7,9 @@ export const neAccount: Widen<typeof enAccount> = {
     tabs: {
       password: "पासवर्ड बदल्नुहोस्",
       authenticator: "अथेन्टिकेटर",
-      devices: "उपकरण",
+      devices: "उपकरण र सत्रहरू",
+      notificationSettings: "सूचना सेटिङहरू",
+      inbox: "सूचना इनबक्स",
       close: "खाता बन्द गर्नुहोस्",
       on: "खुला",
       off: "बन्द",

@@ -11,8 +11,7 @@ import { AdminPage } from "@/components/admin/AdminPage";
 import { QueryGate } from "@/components/admin/QueryGate";
 import {
   DataTable,
-  TablePager,
-  type RowChoice,
+  useClientPager,
   DataTableToolbar,
   SelectionBar,
   TableCard,
@@ -48,13 +47,7 @@ export function RolesScreen({ roleId }: { roleId?: string }) {
   }, [all, scope, search]);
 
   const table = useRolesTable(shown);
-  const [pageSize, setPageSize] = useState<RowChoice>(20);
-  const [page, setPage] = useState(0);
-  const total = table.getRowModel().rows.length;
-  const pageCount = Math.ceil(total / pageSize);
-  const pageIndex = Math.min(page, Math.max(0, pageCount - 1));
-  const offset = pageIndex * pageSize;
-  const end = Math.min(offset + pageSize, total);
+  const pager = useClientPager(table);
   const open = roleId ? all.find((role) => role.id === roleId) : undefined;
   const missing = roleId !== undefined && roles.isSuccess && open === undefined;
 
@@ -101,34 +94,8 @@ export function RolesScreen({ roleId }: { roleId?: string }) {
                 </td>
               </tr>
             }
-            pageWindow={{ offset, size: pageSize }}
-            footer={
-              <TablePager
-                shown={end - offset}
-                pageSize={pageSize}
-                pending={false}
-                hasPrevious={pageIndex > 0}
-                hasNext={end < total}
-                pageIndex={pageIndex}
-                pageCount={pageCount}
-                onPage={setPage}
-                onPageSize={(size) => {
-                  setPageSize(size);
-                  setPage(0);
-                }}
-                onPrevious={() => setPage(pageIndex - 1)}
-                onNext={() => setPage(pageIndex + 1)}
-                summary={
-                  <p className="text-caption text-admin-soft tabular-nums">
-                    {translate("admin.showingRange", {
-                      start: String(total === 0 ? 0 : offset + 1),
-                      end: String(end),
-                      total: String(total),
-                    })}
-                  </p>
-                }
-              />
-            }
+            pageWindow={pager.pageWindow}
+            footer={pager.footer}
           />
         </QueryGate>
       </TableCard>
