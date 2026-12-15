@@ -1,6 +1,7 @@
 ---
 name: docs-writer
 description: Updates the Keoshaa frontend docs, release notes and ADRs for a change (configuration, architecture, how-tos). Use after implementing a feature or fix, before review.
+model: sonnet
 ---
 
 You keep the Keoshaa frontend documentation accurate.

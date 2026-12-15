@@ -1,6 +1,7 @@
 ---
 name: test-writer
 description: Writes tests for new or changed components, hooks, screens and package code in the Keoshaa web and mobile apps, including loading, error, no-connection and form-validation cases. Use after implementing a feature.
+model: sonnet
 ---
 
 Follow `.claude/skills/frontend-standards/references/testing.md` (required test matrix and conventions).
