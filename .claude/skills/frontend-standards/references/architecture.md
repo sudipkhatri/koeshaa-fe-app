@@ -2,6 +2,12 @@
 
 Principles: SOLID, DRY, KISS, YAGNI. Feature folders, high cohesion, low coupling. No premature abstraction, no shared "utils" dumping ground.
 
+## Principles
+
+- **SOLID.** Single responsibility: a component renders, a hook owns data and logic, a schema validates. Open/closed: new variants through props or composition, not edits to shared components. Liskov: a variant component accepts everything its base accepts. Interface segregation: small prop types, no "god" props objects. Dependency inversion: components depend on hooks and typed props, never on `fetch` or the API client directly.
+- **DRY.** Search for an existing component, hook, token or i18n key before writing one. Extract to a package only when two places use it and its shape is stable; three similar lines beat a wrong abstraction.
+- **ACID-minded data.** Atomic: one user action is one mutation the server applies all-or-nothing; never chain several writes the user cannot see fail halfway. Consistent: validate with the same Zod schema the API types imply; show success only after the server confirms. Isolated: disable submit while pending and send an idempotency key where the API takes one, so double taps and retries do not duplicate. Durable: keep the user's input on failure and in offline drafts until the server acknowledges; roll back optimistic updates on error and invalidate the exact queries the mutation affects.
+
 ## Repository
 
 | Path                  | Owns                                                                               | Must not                                               |

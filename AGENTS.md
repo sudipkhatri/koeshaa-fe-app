@@ -51,11 +51,12 @@ Each app has its own `AGENTS.md` from its framework (`apps/web/AGENTS.md`, `apps
 7. Every screen handles loading, empty, error and no-connection states, and keeps user input on failure.
 8. Code style: strict types, no `any`, small components and hooks, clear names, no narrating comments. Soft max ~250 lines per file, hard max 400.
 9. Every behaviour change ships with tests; `npm run verify` green before handing over.
+10. SOLID and DRY in every change; ACID-minded data handling (atomic mutations, no double submit, success only after the server confirms, rollback on failure). See `architecture.md` § Principles.
 
 ## Working agreement
 
 - Plan first for new features, new screens with server data, or work over ~3 files.
 - Ask when product requirements are ambiguous; do not invent screens or flows from incomplete specs.
 - Keep diffs small. Do not refactor unrelated code.
-- Skills: `frontend-standards`, `new-feature`, `update-api-client`. Subagents: `code-reviewer`, `test-writer`, `docs-writer`. The delivery agents (`planner`, `web-dev`, `mobile-dev`, `test-engineer`, `reviewer`, `release-engineer`) live in `../keoshaa-be/.claude/agents/` and follow this file when working here.
+- Skills: `task` (start any task), `frontend-standards`, `new-feature`, `update-api-client`. Subagents: `planner` (Opus, plans), `web-dev` and `mobile-dev` (Sonnet, build), `test-writer`, `docs-writer`, `code-reviewer` (Sonnet; only on `/review`).
 - Code review: developers run `/review` (scored against the standards via `code-reviewer`). It is the only official review and is never run automatically.
